@@ -1,0 +1,257 @@
+import { describe, expect, it } from "vitest";
+import {
+  applyMinuteOffset,
+  buildPrayerCacheKey,
+  calculateNextPrayer,
+  cleanAlAdhanTime,
+  formatPrayerClock,
+} from "@/lib/prayer/aladhan";
+import {
+  duaMatchesQuery,
+  formatDuaForCopy,
+  parseTagsInput,
+} from "@/lib/utils/dua-helpers";
+import {
+  duaSchema,
+  importBackupSchema,
+  tasbihPresetSchema,
+} from "@/lib/validations/noor";
+import { computeTasbihStats } from "@/lib/tasbih/stats";
+import { DEFAULT_PRAYER_ADJUSTMENTS } from "@/constants/defaults";
+import type { Dua } from "@/types/database";
+
+const SAMPLE_TIMINGS = {
+  Fajr: "05:00",
+  Sunrise: "06:18",
+  Dhuhr: "11:50",
+  Asr: "15:15",
+  Maghrib: "17:12",
+  Isha: "18:30",
+};
+
+describe("Prayer Times Engine", () => {
+  it("strips timezone annotations from AlAdhan times", () => {
+    expect(cleanAlAdhanTime("05:02 (+06)")).toBe("05:02");
+    expect(cleanAlAdhanTime("17:45 (BST)")).toBe("17:45");
+  });
+
+  it("applies positive and negative minute offsets cleanly across midnight", () => {
+    expect(applyMinuteOffset("00:05", -10)).toBe("23:55");
+    expect(applyMinuteOffset("23:55", 10)).toBe("00:05");
+    expect(applyMinuteOffset("12:00", 5)).toBe("12:05");
+  });
+
+  it("formats 12-hour and 24-hour clocks", () => {
+    expect(formatPrayerClock("00:05", "12h")).toBe("12:05 AM");
+    expect(formatPrayerClock("13:45", "12h")).toBe("1:45 PM");
+    expect(formatPrayerClock("13:45", "24h")).toBe("13:45");
+  });
+
+  it("never treats Sunrise as the next obligatory prayer", () => {
+    // 05:30 AM Asia/Dhaka == 23:30 UTC previous day
+    const nowAfterFajrBeforeSunrise = new Date("2026-11-24T23:30:00Z"); // 05:30 +06
+    const info = calculateNextPrayer(
+      SAMPLE_TIMINGS,
+      nowAfterFajrBeforeSunrise,
+      "Asia/Dhaka"
+    );
+    expect(info.nextPrayer).toBe("Dhuhr");
+    expect(info.isTomorrow).toBe(false);
+    expect(info.statuses.Fajr).toBe("passed");
+    expect(info.statuses.Sunrise).toBe("upcoming");
+    expect(info.statuses.Dhuhr).toBe("next");
+  });
+
+  it("rolls over to tomorrow Fajr after Isha and across midnight", () => {
+    // 22:00 +06 == 16:00 UTC
+    const afterIsha = new Date("2026-11-25T16:00:00Z");
+    const info = calculateNextPrayer(
+      SAMPLE_TIMINGS,
+      afterIsha,
+      "Asia/Dhaka",
+      "05:01"
+    );
+    expect(info.nextPrayer).toBe("Fajr");
+    expect(info.nextPrayerTime).toBe("05:01");
+    expect(info.isTomorrow).toBe(true);
+    expect(info.secondsRemaining).toBe(7 * 3600 + 60);
+    expect(info.countdownFormatted).toBe("07:01:00");
+  });
+
+  it("handles early morning before Fajr (after midnight)", () => {
+    // 02:30 +06 == 20:30 UTC previous day
+    const beforeFajr = new Date("2026-11-24T20:30:00Z");
+    const info = calculateNextPrayer(
+      SAMPLE_TIMINGS,
+      beforeFajr,
+      "Asia/Dhaka"
+    );
+    expect(info.nextPrayer).toBe("Fajr");
+    expect(info.isTomorrow).toBe(false);
+    expect(info.countdownFormatted).toBe("02:30:00");
+  });
+
+  it("produces distinct cache keys when location or calculation settings change", () => {
+    const k1 = buildPrayerCacheKey({
+      dateStr: "25-11-2026",
+      latitude: 23.8103,
+      longitude: 90.4125,
+      method: 1,
+      school: 1,
+      highLat: 0,
+      adjustments: DEFAULT_PRAYER_ADJUSTMENTS,
+    });
+    const k2 = buildPrayerCacheKey({
+      dateStr: "25-11-2026",
+      latitude: 23.8103,
+      longitude: 90.4125,
+      method: 3,
+      school: 0,
+      highLat: 0,
+      adjustments: DEFAULT_PRAYER_ADJUSTMENTS,
+    });
+    expect(k1).not.toBe(k2);
+  });
+});
+
+const SAMPLE_DUA_ID = "11111111-1111-4111-8111-111111111111";
+const SAMPLE_USER_ID = "22222222-2222-4222-8222-222222222222";
+const SAMPLE_CAT_ID = "33333333-3333-4333-8333-333333333333";
+
+describe("Dua Helpers & Search", () => {
+  const sampleDua: Dua = {
+    id: SAMPLE_DUA_ID,
+    user_id: SAMPLE_USER_ID,
+    category_id: SAMPLE_CAT_ID,
+    title: "Dua for Knowledge",
+    arabic_text: "رَبِّ زِدْنِي عِلْمًا",
+    bangla_pronunciation: "রাব্বি যিদনী ইলমা",
+    bangla_meaning: "হে আমার প্রতিপালক! আমার জ্ঞান বৃদ্ধি করে দিন।",
+    english_translation: "My Lord, increase me in knowledge.",
+    source_type: "Quran",
+    source_reference: "Surah Taha (20:114)",
+    personal_notes: "Before study",
+    tags: ["study", "quran"],
+    is_favorite: true,
+    is_sample: true,
+    created_at: "2026-11-25T00:00:00Z",
+    updated_at: "2026-11-25T00:00:00Z",
+  };
+
+  it("searches case-insensitively across English, Bangla, Arabic, and tags", () => {
+    expect(duaMatchesQuery(sampleDua, "KNOWLEDGE")).toBe(true);
+    expect(duaMatchesQuery(sampleDua, "রাব্বি")).toBe(true);
+    expect(duaMatchesQuery(sampleDua, "জ্ঞান বৃদ্ধি")).toBe(true);
+    expect(duaMatchesQuery(sampleDua, "زِدْنِي")).toBe(true);
+    expect(duaMatchesQuery(sampleDua, "quran")).toBe(true);
+    expect(duaMatchesQuery(sampleDua, "nonexistent")).toBe(false);
+  });
+
+  it("formats copy outputs cleanly", () => {
+    expect(formatDuaForCopy(sampleDua, "arabic")).toBe("رَبِّ زِدْنِي عِلْمًا");
+    const full = formatDuaForCopy(sampleDua, "complete");
+    expect(full).toContain("Dua for Knowledge");
+    expect(full).toContain("উচ্চারণ: রাব্বি যিদনী ইলমা");
+    expect(full).toContain("Source (Quran): Surah Taha (20:114)");
+  });
+
+  it("parses comma-separated tags without duplicates", () => {
+    expect(parseTagsInput("morning, Morning, sleep , ")).toEqual([
+      "morning",
+      "sleep",
+    ]);
+  });
+});
+
+describe("Validations & Tasbih Stats", () => {
+  it("validates dua creation payloads", () => {
+    const valid = duaSchema.safeParse({
+      title: "Dua Before Sleeping",
+      arabic_text: "بِاسْمِكَ اللَّهُمَّ أَمُوتُ وَأَحْيَا",
+      bangla_pronunciation: "বিসমিকা আল্লাহুম্মা আমূতু ওয়া আহ্ইয়া",
+      bangla_meaning: "হে আল্লাহ! আপনারই নামে আমি মৃত্যুবরণ করি ও জীবিত হই।",
+      category_id: "33333333-3333-4333-8333-333333333333",
+      source_type: "Hadith",
+    });
+    expect(valid.success).toBe(true);
+
+    const invalid = duaSchema.safeParse({
+      title: "",
+      arabic_text: "",
+      bangla_pronunciation: "test",
+      bangla_meaning: "test",
+      category_id: "not-a-uuid",
+    });
+    expect(invalid.success).toBe(false);
+  });
+
+  it("rejects empty or invalid JSON backup imports", () => {
+    expect(importBackupSchema.safeParse({ duas: [] }).success).toBe(false);
+    expect(
+      importBackupSchema.safeParse({
+        version: 1,
+        duas: [
+          {
+            title: "Test Dua",
+            arabic_text: "رَبِّ زِدْنِي عِلْمًا",
+            bangla_pronunciation: "রাব্বি যিদনী ইলমা",
+            bangla_meaning: "হে আমার রব, আমার জ্ঞান বৃদ্ধি করুন।",
+            source_type: "Quran",
+          },
+        ],
+      }).success
+    ).toBe(true);
+  });
+
+  it("validates Tasbih preset target bounds", () => {
+    expect(
+      tasbihPresetSchema.safeParse({
+        title: "SubhanAllah",
+        arabic_text: "سُبْحَانَ اللَّهِ",
+        target_count: 33,
+      }).success
+    ).toBe(true);
+    expect(
+      tasbihPresetSchema.safeParse({
+        title: "SubhanAllah",
+        arabic_text: "سُبْحَانَ اللَّهِ",
+        target_count: 0,
+      }).success
+    ).toBe(false);
+  });
+
+  it("computes today, weekly, and completed Tasbih stats", () => {
+    const now = new Date("2026-11-25T10:00:00");
+    const stats = computeTasbihStats(
+      [
+        {
+          current_count: 33,
+          is_completed: true,
+          started_at: "2026-11-25T06:00:00",
+          updated_at: "2026-11-25T06:05:00",
+          completed_at: "2026-11-25T06:05:00",
+        },
+        {
+          current_count: 100,
+          is_completed: true,
+          started_at: "2026-11-22T06:00:00",
+          updated_at: "2026-11-22T06:10:00",
+          completed_at: "2026-11-22T06:10:00",
+        },
+        {
+          current_count: 50,
+          is_completed: false,
+          started_at: "2026-11-10T06:00:00",
+          updated_at: "2026-11-10T06:10:00",
+          completed_at: null,
+        },
+      ],
+      now
+    );
+
+    expect(stats.todayCount).toBe(33);
+    expect(stats.weeklyCount).toBe(133);
+    expect(stats.completedSessionsCount).toBe(2);
+    expect(stats.totalRecordedCount).toBe(183);
+  });
+});
