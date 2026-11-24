@@ -1,0 +1,984 @@
+"use client";
+
+import * as React from "react";
+import {
+  CheckCircle2,
+  Edit3,
+  History,
+  Plus,
+  RotateCcw,
+  Sparkles,
+  Trash2,
+  Undo2,
+  Vibrate,
+} from "lucide-react";
+import { createClient } from "@/lib/supabase/client";
+import { tasbihPresetSchema } from "@/lib/validations/noor";
+import { computeTasbihStats } from "@/lib/tasbih/stats";
+import { formatDateTime } from "@/lib/utils/dua-helpers";
+import type { TasbihPreset, TasbihSession } from "@/types/database";
+import { Badge } from "@/components/ui/badge";
+import { Button } from "@/components/ui/button";
+import { ConfirmDialog } from "@/components/ui/confirm-dialog";
+import { Dialog } from "@/components/ui/dialog";
+import { Input, Label } from "@/components/ui/form-controls";
+import { Switch } from "@/components/ui/switch";
+import { useToast } from "@/components/ui/toast";
+import { cn } from "@/lib/utils/cn";
+
+interface TasbihClientProps {
+  userId: string;
+  initialPresets: TasbihPreset[];
+  initialSessions: TasbihSession[];
+}
+
+export function TasbihClient({
+  userId,
+  initialPresets,
+  initialSessions,
+}: TasbihClientProps) {
+  const { toast } = useToast();
+  const [presets, setPresets] = React.useState<TasbihPreset[]>(initialPresets);
+  const [sessions, setSessions] =
+    React.useState<TasbihSession[]>(initialSessions);
+
+  const unfinishedFromDb = React.useMemo(
+    () => initialSessions.find((s) => !s.is_completed) ?? null,
+    [initialSessions]
+  );
+
+  const [activeSessionId, setActiveSessionId] = React.useState<string | null>(
+    unfinishedFromDb?.id ?? null
+  );
+  const [selectedPresetId, setSelectedPresetId] = React.useState<string>(
+    unfinishedFromDb?.preset_id ?? initialPresets[0]?.id ?? ""
+  );
+  const [dhikrTitle, setDhikrTitle] = React.useState(
+    unfinishedFromDb?.dhikr_title ?? initialPresets[0]?.title ?? "SubhanAllah"
+  );
+  const [arabicText, setArabicText] = React.useState(
+    unfinishedFromDb?.arabic_text ??
+      initialPresets[0]?.arabic_text ??
+      "سُبْحَانَ اللَّهِ"
+  );
+  const [targetCount, setTargetCount] = React.useState<number>(
+    unfinishedFromDb?.target_count ?? initialPresets[0]?.target_count ?? 33
+  );
+  const [count, setCount] = React.useState<number>(
+    unfinishedFromDb?.current_count ?? 0
+  );
+  const [vibrationEnabled, setVibrationEnabled] = React.useState(true);
+  const [justCompleted, setJustCompleted] = React.useState(false);
+
+  const [resetConfirmOpen, setResetConfirmOpen] = React.useState(false);
+  const [targetModalOpen, setTargetModalOpen] = React.useState(false);
+  const [customTargetInput, setCustomTargetInput] = React.useState("33");
+
+  const [presetModalOpen, setPresetModalOpen] = React.useState(false);
+  const [editingPreset, setEditingPreset] = React.useState<TasbihPreset | null>(
+    null
+  );
+  const [presetTitle, setPresetTitle] = React.useState("");
+  const [presetArabic, setPresetArabic] = React.useState("");
+  const [presetPron, setPresetPron] = React.useState("");
+  const [presetMeaning, setPresetMeaning] = React.useState("");
+  const [presetTarget, setPresetTarget] = React.useState("33");
+  const [savingPreset, setSavingPreset] = React.useState(false);
+
+  const lastTapRef = React.useRef<number>(0);
+  const syncTimerRef = React.useRef<ReturnType<typeof setTimeout> | null>(null);
+  const activeSessionRef = React.useRef<string | null>(activeSessionId);
+
+  React.useEffect(() => {
+    activeSessionRef.current = activeSessionId;
+  }, [activeSessionId]);
+
+  const selectedPreset = React.useMemo(
+    () => presets.find((p) => p.id === selectedPresetId) ?? null,
+    [presets, selectedPresetId]
+  );
+
+  // Restore local unfinished snapshot if newer or if DB had none
+  React.useEffect(() => {
+    if (unfinishedFromDb) return;
+    const raf = window.requestAnimationFrame(() => {
+      try {
+        const savedDraft = window.localStorage.getItem(`noor:tasbih:${userId}`);
+        if (savedDraft) {
+          const parsed = JSON.parse(savedDraft) as {
+            presetId?: string;
+            dhikrTitle: string;
+            arabicText: string;
+            targetCount: number;
+            count: number;
+          };
+          if (parsed.count > 0) {
+            setSelectedPresetId(parsed.presetId ?? "");
+            setDhikrTitle(parsed.dhikrTitle);
+            setArabicText(parsed.arabicText);
+            setTargetCount(parsed.targetCount);
+            setCount(parsed.count);
+          }
+        }
+      } catch {
+        // Ignore storage errors
+      }
+    });
+    return () => window.cancelAnimationFrame(raf);
+  }, [userId, unfinishedFromDb]);
+
+  // Persist local draft immediately on count changes
+  React.useEffect(() => {
+    try {
+      window.localStorage.setItem(
+        `noor:tasbih:${userId}`,
+        JSON.stringify({
+          presetId: selectedPresetId,
+          dhikrTitle,
+          arabicText,
+          targetCount,
+          count,
+        })
+      );
+    } catch {
+      // Ignore storage errors
+    }
+  }, [userId, selectedPresetId, dhikrTitle, arabicText, targetCount, count]);
+
+  const syncSessionToSupabase = React.useCallback(
+    async (opts: {
+      nextCount: number;
+      nextTarget: number;
+      title: string;
+      arabic: string;
+      presetId: string | null;
+      completed: boolean;
+    }) => {
+      const supabase = createClient();
+      const nowIso = new Date().toISOString();
+
+      if (activeSessionRef.current) {
+        const { data, error } = await supabase
+          .from("tasbih_sessions")
+          .update({
+            current_count: opts.nextCount,
+            target_count: opts.nextTarget,
+            dhikr_title: opts.title,
+            arabic_text: opts.arabic,
+            preset_id: opts.presetId,
+            is_completed: opts.completed,
+            completed_at: opts.completed ? nowIso : null,
+          })
+          .eq("id", activeSessionRef.current)
+          .eq("user_id", userId)
+          .select("*")
+          .single();
+
+        if (!error && data) {
+          setSessions((prev) =>
+            prev.map((s) => (s.id === data.id ? (data as TasbihSession) : s))
+          );
+          if (opts.completed) {
+            setActiveSessionId(null);
+            activeSessionRef.current = null;
+          }
+        }
+      } else if (opts.nextCount > 0) {
+        const { data, error } = await supabase
+          .from("tasbih_sessions")
+          .insert({
+            user_id: userId,
+            preset_id: opts.presetId,
+            dhikr_title: opts.title,
+            arabic_text: opts.arabic,
+            target_count: opts.nextTarget,
+            current_count: opts.nextCount,
+            is_completed: opts.completed,
+            completed_at: opts.completed ? nowIso : null,
+          })
+          .select("*")
+          .single();
+
+        if (!error && data) {
+          setSessions((prev) => [data as TasbihSession, ...prev]);
+          if (!opts.completed) {
+            setActiveSessionId(data.id);
+            activeSessionRef.current = data.id;
+          }
+        }
+      }
+    },
+    [userId]
+  );
+
+  const scheduleSync = React.useCallback(
+    (
+      nextCount: number,
+      nextTarget: number,
+      title: string,
+      arabic: string,
+      presetId: string | null,
+      completed: boolean
+    ) => {
+      if (syncTimerRef.current) clearTimeout(syncTimerRef.current);
+      if (completed) {
+        void syncSessionToSupabase({
+          nextCount,
+          nextTarget,
+          title,
+          arabic,
+          presetId,
+          completed: true,
+        });
+        return;
+      }
+      syncTimerRef.current = setTimeout(() => {
+        void syncSessionToSupabase({
+          nextCount,
+          nextTarget,
+          title,
+          arabic,
+          presetId,
+          completed: false,
+        });
+      }, 450);
+    },
+    [syncSessionToSupabase]
+  );
+
+  React.useEffect(() => {
+    return () => {
+      if (syncTimerRef.current) clearTimeout(syncTimerRef.current);
+    };
+  }, []);
+
+  const handleTap = React.useCallback(() => {
+    const now = Date.now();
+    // Guard against accidental double-taps within 75ms
+    if (now - lastTapRef.current < 75) return;
+    lastTapRef.current = now;
+
+    const nextCount = count + 1;
+    const hitTarget = nextCount === targetCount;
+    setCount(nextCount);
+    setJustCompleted(hitTarget);
+
+    if (
+      vibrationEnabled &&
+      typeof navigator !== "undefined" &&
+      "vibrate" in navigator
+    ) {
+      navigator.vibrate(hitTarget ? [35, 60, 45] : 15);
+    }
+
+    if (hitTarget) {
+      toast({
+        title: `MashaAllah! ${dhikrTitle} completed`,
+        description: `Reached your target of ${targetCount}. Session saved to history.`,
+        variant: "success",
+      });
+      if (
+        typeof window !== "undefined" &&
+        "Notification" in window &&
+        Notification.permission === "granted"
+      ) {
+        new Notification("Noor — Tasbih Target Reached", {
+          body: `You completed ${targetCount}x ${dhikrTitle}.`,
+        });
+      }
+      scheduleSync(
+        nextCount,
+        targetCount,
+        dhikrTitle,
+        arabicText,
+        selectedPresetId || null,
+        true
+      );
+    } else {
+      scheduleSync(
+        nextCount,
+        targetCount,
+        dhikrTitle,
+        arabicText,
+        selectedPresetId || null,
+        false
+      );
+    }
+  }, [
+    count,
+    targetCount,
+    vibrationEnabled,
+    dhikrTitle,
+    arabicText,
+    selectedPresetId,
+    toast,
+    scheduleSync,
+  ]);
+
+  const handleUndo = () => {
+    if (count <= 0) return;
+    const nextCount = count - 1;
+    setCount(nextCount);
+    setJustCompleted(false);
+    scheduleSync(
+      nextCount,
+      targetCount,
+      dhikrTitle,
+      arabicText,
+      selectedPresetId || null,
+      false
+    );
+  };
+
+  const handleConfirmReset = async () => {
+    setCount(0);
+    setJustCompleted(false);
+    setResetConfirmOpen(false);
+    if (activeSessionRef.current) {
+      const supabase = createClient();
+      const idToDelete = activeSessionRef.current;
+      setActiveSessionId(null);
+      activeSessionRef.current = null;
+      await supabase
+        .from("tasbih_sessions")
+        .delete()
+        .eq("id", idToDelete)
+        .eq("user_id", userId);
+      setSessions((prev) => prev.filter((s) => s.id !== idToDelete));
+    }
+    toast({ title: "Counter reset to 0", variant: "info" });
+  };
+
+  const handleCompleteNow = async () => {
+    if (count <= 0) return;
+    await syncSessionToSupabase({
+      nextCount: count,
+      nextTarget: targetCount,
+      title: dhikrTitle,
+      arabic: arabicText,
+      presetId: selectedPresetId || null,
+      completed: true,
+    });
+    setCount(0);
+    setJustCompleted(false);
+    toast({
+      title: "Tasbih session saved",
+      description: `Recorded ${count}x ${dhikrTitle} in your history.`,
+      variant: "success",
+    });
+  };
+
+  const handleSelectPreset = async (preset: TasbihPreset) => {
+    if (count > 0 && activeSessionRef.current) {
+      await syncSessionToSupabase({
+        nextCount: count,
+        nextTarget: targetCount,
+        title: dhikrTitle,
+        arabic: arabicText,
+        presetId: selectedPresetId || null,
+        completed: count >= targetCount,
+      });
+    }
+    setActiveSessionId(null);
+    activeSessionRef.current = null;
+    setSelectedPresetId(preset.id);
+    setDhikrTitle(preset.title);
+    setArabicText(preset.arabic_text);
+    setTargetCount(preset.target_count);
+    setCount(0);
+    setJustCompleted(false);
+  };
+
+  const handleSavePreset = async (e: React.FormEvent) => {
+    e.preventDefault();
+    const parsed = tasbihPresetSchema.safeParse({
+      title: presetTitle,
+      arabic_text: presetArabic,
+      bangla_pronunciation: presetPron,
+      bangla_meaning: presetMeaning,
+      target_count: Number(presetTarget),
+    });
+
+    if (!parsed.success) {
+      toast({
+        title: "Invalid Dhikr preset",
+        description: parsed.error.issues[0]?.message,
+        variant: "error",
+      });
+      return;
+    }
+
+    setSavingPreset(true);
+    try {
+      const supabase = createClient();
+      if (editingPreset) {
+        const { data, error } = await supabase
+          .from("tasbih_presets")
+          .update(parsed.data)
+          .eq("id", editingPreset.id)
+          .eq("user_id", userId)
+          .select("*")
+          .single();
+        if (error) throw error;
+        const updated = data as TasbihPreset;
+        setPresets((prev) =>
+          prev.map((p) => (p.id === updated.id ? updated : p))
+        );
+        if (selectedPresetId === updated.id) {
+          setDhikrTitle(updated.title);
+          setArabicText(updated.arabic_text);
+          setTargetCount(updated.target_count);
+        }
+        toast({ title: "Dhikr preset updated", variant: "success" });
+      } else {
+        const { data, error } = await supabase
+          .from("tasbih_presets")
+          .insert({
+            ...parsed.data,
+            user_id: userId,
+            is_default: false,
+          })
+          .select("*")
+          .single();
+        if (error) throw error;
+        const created = data as TasbihPreset;
+        setPresets((prev) => [...prev, created]);
+        toast({ title: "Custom Dhikr added", variant: "success" });
+      }
+      setPresetModalOpen(false);
+    } catch (err) {
+      toast({
+        title: "Could not save preset",
+        description: err instanceof Error ? err.message : "Try again.",
+        variant: "error",
+      });
+    } finally {
+      setSavingPreset(false);
+    }
+  };
+
+  const handleDeletePreset = async (preset: TasbihPreset) => {
+    if (preset.is_default) return;
+    const supabase = createClient();
+    const { error } = await supabase
+      .from("tasbih_presets")
+      .delete()
+      .eq("id", preset.id)
+      .eq("user_id", userId);
+    if (error) {
+      toast({
+        title: "Delete failed",
+        description: error.message,
+        variant: "error",
+      });
+      return;
+    }
+    const nextPresets = presets.filter((p) => p.id !== preset.id);
+    setPresets(nextPresets);
+    if (selectedPresetId === preset.id && nextPresets[0]) {
+      void handleSelectPreset(nextPresets[0]);
+    }
+    toast({ title: "Custom Dhikr removed", variant: "info" });
+  };
+
+  // Compute live stats including any unsynced in-progress count
+  const stats = React.useMemo(() => {
+    const base = computeTasbihStats(sessions);
+    if (!activeSessionId && count > 0) {
+      return {
+        ...base,
+        todayCount: base.todayCount + count,
+        weeklyCount: base.weeklyCount + count,
+      };
+    }
+    return base;
+  }, [sessions, activeSessionId, count]);
+
+  const progress = Math.min(1, targetCount > 0 ? count / targetCount : 0);
+  const radius = 104;
+  const circumference = 2 * Math.PI * radius;
+  const strokeDashoffset = circumference * (1 - progress);
+
+  return (
+    <div className="space-y-8">
+      <div className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
+        <div>
+          <h1 className="font-heading text-3xl font-semibold text-foreground">
+            Digital Tasbih
+          </h1>
+          <p className="mt-1 text-sm text-muted-foreground">
+            Quiet, tactile Dhikr counter with saved sessions and daily
+            statistics.
+          </p>
+        </div>
+
+        <div className="flex items-center gap-3">
+          <div className="flex items-center gap-2 rounded-xl border border-border bg-card px-3.5 py-2">
+            <Vibrate className="h-4 w-4 text-primary" />
+            <span className="text-xs font-medium">Vibration</span>
+            <Switch
+              checked={vibrationEnabled}
+              onCheckedChange={setVibrationEnabled}
+              aria-label="Toggle vibration feedback"
+            />
+          </div>
+          <Button
+            variant="outline"
+            onClick={() => {
+              setEditingPreset(null);
+              setPresetTitle("");
+              setPresetArabic("");
+              setPresetPron("");
+              setPresetMeaning("");
+              setPresetTarget("33");
+              setPresetModalOpen(true);
+            }}
+          >
+            <Plus className="h-4 w-4" />
+            Custom Dhikr
+          </Button>
+        </div>
+      </div>
+
+      {/* Stats Row */}
+      <div className="grid gap-4 sm:grid-cols-3">
+        <div className="rounded-2xl border border-border bg-card p-5 shadow-xs">
+          <p className="text-xs font-medium text-muted-foreground uppercase">
+            Today&apos;s Dhikr
+          </p>
+          <p className="font-heading mt-2 text-3xl font-semibold text-primary">
+            {stats.todayCount}
+          </p>
+        </div>
+        <div className="rounded-2xl border border-border bg-card p-5 shadow-xs">
+          <p className="text-xs font-medium text-muted-foreground uppercase">
+            Last 7 Days
+          </p>
+          <p className="font-heading mt-2 text-3xl font-semibold text-foreground">
+            {stats.weeklyCount}
+          </p>
+        </div>
+        <div className="rounded-2xl border border-border bg-card p-5 shadow-xs">
+          <p className="text-xs font-medium text-muted-foreground uppercase">
+            Completed Rounds
+          </p>
+          <p className="font-heading mt-2 text-3xl font-semibold text-accent">
+            {stats.completedSessionsCount}
+          </p>
+        </div>
+      </div>
+
+      <div className="grid gap-6 lg:grid-cols-12">
+        {/* Main Interactive Counter */}
+        <section className="lg:col-span-7 rounded-3xl border border-border bg-card p-6 shadow-xs sm:p-8 flex flex-col items-center text-center">
+          <div className="flex w-full items-center justify-between">
+            <Badge variant="gold">
+              <Sparkles className="h-3 w-3" />
+              {dhikrTitle}
+            </Badge>
+            <button
+              type="button"
+              onClick={() => {
+                setCustomTargetInput(String(targetCount));
+                setTargetModalOpen(true);
+              }}
+              className="inline-flex items-center gap-1 text-xs font-medium text-primary hover:underline"
+            >
+              Target: {targetCount} <Edit3 className="h-3 w-3" />
+            </button>
+          </div>
+
+          <p
+            dir="rtl"
+            lang="ar"
+            className="font-arabic mt-6 text-4xl leading-[1.9] text-foreground sm:text-5xl"
+          >
+            {arabicText}
+          </p>
+
+          {selectedPreset?.bangla_pronunciation && (
+            <p className="font-bengali mt-2 text-lg font-medium text-primary">
+              {selectedPreset.bangla_pronunciation}
+            </p>
+          )}
+          {selectedPreset?.bangla_meaning && (
+            <p className="font-bengali mt-1 text-sm text-muted-foreground">
+              {selectedPreset.bangla_meaning}
+            </p>
+          )}
+
+          {/* Circular Tap Button */}
+          <div className="relative my-8 flex items-center justify-center">
+            <svg
+              className="h-60 w-60 -rotate-90 sm:h-64 sm:w-64"
+              viewBox="0 0 240 240"
+              aria-hidden="true"
+            >
+              <circle
+                cx="120"
+                cy="120"
+                r={radius}
+                fill="none"
+                stroke="currentColor"
+                strokeWidth="12"
+                className="text-muted"
+              />
+              <circle
+                cx="120"
+                cy="120"
+                r={radius}
+                fill="none"
+                stroke="currentColor"
+                strokeWidth="12"
+                strokeLinecap="round"
+                strokeDasharray={circumference}
+                strokeDashoffset={strokeDashoffset}
+                className={cn(
+                  "transition-all duration-200",
+                  justCompleted ? "text-accent" : "text-primary"
+                )}
+              />
+            </svg>
+
+            <button
+              type="button"
+              onClick={handleTap}
+              onKeyDown={(e) => {
+                if (e.repeat) return;
+                if (e.key === " " || e.key === "Enter") {
+                  e.preventDefault();
+                  handleTap();
+                }
+              }}
+              aria-label={`Count ${dhikrTitle}. Current count ${count} of ${targetCount}`}
+              className="absolute flex h-44 w-44 flex-col items-center justify-center rounded-full bg-card-soft shadow-inner transition-transform duration-100 hover:bg-secondary/40 active:scale-95 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring sm:h-48 sm:w-48 cursor-pointer select-none"
+            >
+              <span className="font-heading text-5xl font-semibold text-foreground sm:text-6xl">
+                {count}
+              </span>
+              <span className="mt-1 text-xs font-medium text-muted-foreground">
+                of {targetCount}
+              </span>
+              <span className="mt-3 text-[11px] font-semibold tracking-wider text-primary uppercase">
+                Tap to Count
+              </span>
+            </button>
+          </div>
+
+          {justCompleted && (
+            <div className="mb-5 flex items-center gap-2 rounded-xl border border-accent/40 bg-accent/15 px-4 py-2 text-sm font-medium text-foreground">
+              <CheckCircle2 className="h-4 w-4 text-primary" />
+              Target reached! Start another round or choose a new Dhikr.
+            </div>
+          )}
+
+          {/* Controls */}
+          <div className="flex flex-wrap items-center justify-center gap-3">
+            <Button
+              type="button"
+              variant="outline"
+              onClick={handleUndo}
+              disabled={count <= 0}
+            >
+              <Undo2 className="h-4 w-4" />
+              Undo
+            </Button>
+
+            <Button
+              type="button"
+              variant="outline"
+              onClick={() => setResetConfirmOpen(true)}
+              disabled={count <= 0}
+            >
+              <RotateCcw className="h-4 w-4" />
+              Reset
+            </Button>
+
+            {count > 0 && (
+              <Button type="button" variant="secondary" onClick={handleCompleteNow}>
+                <CheckCircle2 className="h-4 w-4" />
+                Save & Finish Round
+              </Button>
+            )}
+          </div>
+        </section>
+
+        {/* Presets & History */}
+        <div className="lg:col-span-5 space-y-6">
+          <section className="rounded-2xl border border-border bg-card p-5 shadow-xs">
+            <h2 className="font-heading text-lg font-semibold text-foreground">
+              Dhikr Presets
+            </h2>
+            <p className="mt-0.5 text-xs text-muted-foreground">
+              Tap a preset to switch your active Tasbih.
+            </p>
+            <div className="mt-4 space-y-2.5">
+              {presets.map((preset) => {
+                const active = preset.id === selectedPresetId;
+                return (
+                  <div
+                    key={preset.id}
+                    className={cn(
+                      "flex items-center justify-between gap-2 rounded-xl border p-3 transition-colors",
+                      active
+                        ? "border-primary bg-secondary/45"
+                        : "border-border bg-card hover:bg-muted/50"
+                    )}
+                  >
+                    <button
+                      type="button"
+                      onClick={() => handleSelectPreset(preset)}
+                      className="flex min-w-0 flex-1 items-center justify-between gap-3 text-left"
+                    >
+                      <div className="min-w-0">
+                        <p className="truncate text-sm font-semibold text-foreground">
+                          {preset.title}
+                        </p>
+                        {preset.bangla_pronunciation && (
+                          <p className="font-bengali truncate text-xs text-muted-foreground">
+                            {preset.bangla_pronunciation}
+                          </p>
+                        )}
+                      </div>
+                      <div className="text-right shrink-0">
+                        <p
+                          dir="rtl"
+                          className="font-arabic text-base text-primary"
+                        >
+                          {preset.arabic_text}
+                        </p>
+                        <span className="text-[11px] text-muted-foreground">
+                          Target {preset.target_count}
+                        </span>
+                      </div>
+                    </button>
+
+                    <div className="flex items-center gap-0.5 shrink-0">
+                      <button
+                        type="button"
+                        aria-label={`Edit ${preset.title}`}
+                        onClick={() => {
+                          setEditingPreset(preset);
+                          setPresetTitle(preset.title);
+                          setPresetArabic(preset.arabic_text);
+                          setPresetPron(preset.bangla_pronunciation);
+                          setPresetMeaning(preset.bangla_meaning);
+                          setPresetTarget(String(preset.target_count));
+                          setPresetModalOpen(true);
+                        }}
+                        className="rounded-lg p-1.5 text-muted-foreground hover:bg-muted hover:text-foreground"
+                      >
+                        <Edit3 className="h-3.5 w-3.5" />
+                      </button>
+                      {!preset.is_default && (
+                        <button
+                          type="button"
+                          aria-label={`Delete ${preset.title}`}
+                          onClick={() => handleDeletePreset(preset)}
+                          className="rounded-lg p-1.5 text-muted-foreground hover:bg-destructive/10 hover:text-destructive"
+                        >
+                          <Trash2 className="h-3.5 w-3.5" />
+                        </button>
+                      )}
+                    </div>
+                  </div>
+                );
+              })}
+            </div>
+          </section>
+
+          <section className="rounded-2xl border border-border bg-card p-5 shadow-xs">
+            <div className="flex items-center gap-2">
+              <History className="h-4 w-4 text-accent" />
+              <h2 className="font-heading text-lg font-semibold text-foreground">
+                Recent Sessions
+              </h2>
+            </div>
+            {sessions.length === 0 ? (
+              <p className="mt-3 text-sm text-muted-foreground">
+                Your completed and in-progress Tasbih sessions will appear here.
+              </p>
+            ) : (
+              <div className="mt-3 space-y-2.5 max-h-72 overflow-y-auto pr-1">
+                {sessions.slice(0, 12).map((session) => (
+                  <div
+                    key={session.id}
+                    className="flex items-center justify-between rounded-xl border border-border/80 bg-card-soft px-3.5 py-2.5"
+                  >
+                    <div>
+                      <p className="text-sm font-medium text-foreground">
+                        {session.dhikr_title}
+                      </p>
+                      <p className="text-[11px] text-muted-foreground">
+                        {formatDateTime(
+                          session.completed_at ?? session.updated_at
+                        )}
+                      </p>
+                    </div>
+                    <div className="text-right">
+                      <p className="text-sm font-semibold text-primary">
+                        {session.current_count} / {session.target_count}
+                      </p>
+                      <Badge
+                        variant={session.is_completed ? "default" : "gold"}
+                      >
+                        {session.is_completed ? "Completed" : "In progress"}
+                      </Badge>
+                    </div>
+                  </div>
+                ))}
+              </div>
+            )}
+          </section>
+        </div>
+      </div>
+
+      {/* Reset Confirmation */}
+      <ConfirmDialog
+        open={resetConfirmOpen}
+        onClose={() => setResetConfirmOpen(false)}
+        onConfirm={handleConfirmReset}
+        title="Reset Current Count?"
+        description={`Reset your current ${dhikrTitle} count (${count}) back to 0?`}
+        confirmLabel="Reset to 0"
+      />
+
+      {/* Target Editor */}
+      <Dialog
+        open={targetModalOpen}
+        onClose={() => setTargetModalOpen(false)}
+        title="Customize Target Count"
+      >
+        <form
+          onSubmit={(e) => {
+            e.preventDefault();
+            const val = Number(customTargetInput);
+            if (!Number.isInteger(val) || val < 1 || val > 100000) {
+              toast({
+                title: "Invalid target",
+                description: "Please enter a whole number between 1 and 100,000.",
+                variant: "error",
+              });
+              return;
+            }
+            setTargetCount(val);
+            setTargetModalOpen(false);
+          }}
+          className="space-y-4"
+        >
+          <div className="space-y-1.5">
+            <Label htmlFor="custom-target">Target Count</Label>
+            <Input
+              id="custom-target"
+              type="number"
+              min={1}
+              max={100000}
+              required
+              value={customTargetInput}
+              onChange={(e) => setCustomTargetInput(e.target.value)}
+            />
+          </div>
+          <div className="flex flex-wrap gap-2">
+            {[33, 34, 99, 100, 300, 1000].map((presetNum) => (
+              <Button
+                key={presetNum}
+                type="button"
+                size="sm"
+                variant="outline"
+                onClick={() => setCustomTargetInput(String(presetNum))}
+              >
+                {presetNum}
+              </Button>
+            ))}
+          </div>
+          <div className="flex justify-end gap-3 pt-2">
+            <Button
+              type="button"
+              variant="outline"
+              onClick={() => setTargetModalOpen(false)}
+            >
+              Cancel
+            </Button>
+            <Button type="submit">Apply Target</Button>
+          </div>
+        </form>
+      </Dialog>
+
+      {/* Add/Edit Preset Modal */}
+      <Dialog
+        open={presetModalOpen}
+        onClose={() => setPresetModalOpen(false)}
+        title={editingPreset ? "Edit Dhikr Preset" : "Add Custom Dhikr"}
+      >
+        <form onSubmit={handleSavePreset} className="space-y-4">
+          <div className="space-y-1.5">
+            <Label htmlFor="preset-title">Dhikr Title *</Label>
+            <Input
+              id="preset-title"
+              required
+              placeholder="e.g., SubhanAllahi wa bihamdihi"
+              value={presetTitle}
+              onChange={(e) => setPresetTitle(e.target.value)}
+            />
+          </div>
+          <div className="space-y-1.5">
+            <Label htmlFor="preset-arabic">Arabic Text *</Label>
+            <Input
+              id="preset-arabic"
+              dir="rtl"
+              required
+              className="font-arabic text-xl"
+              placeholder="سُبْحَانَ اللَّهِ وَبِحَمْدِهِ"
+              value={presetArabic}
+              onChange={(e) => setPresetArabic(e.target.value)}
+            />
+          </div>
+          <div className="space-y-1.5">
+            <Label htmlFor="preset-pron">Bangla Pronunciation</Label>
+            <Input
+              id="preset-pron"
+              className="font-bengali"
+              placeholder="সুবহানাল্লাহি ওয়া বিহামদিহি"
+              value={presetPron}
+              onChange={(e) => setPresetPron(e.target.value)}
+            />
+          </div>
+          <div className="space-y-1.5">
+            <Label htmlFor="preset-meaning">Bangla Meaning</Label>
+            <Input
+              id="preset-meaning"
+              className="font-bengali"
+              placeholder="আল্লাহর পবিত্রতা ও প্রশংসা"
+              value={presetMeaning}
+              onChange={(e) => setPresetMeaning(e.target.value)}
+            />
+          </div>
+          <div className="space-y-1.5">
+            <Label htmlFor="preset-target">Target Count *</Label>
+            <Input
+              id="preset-target"
+              type="number"
+              min={1}
+              max={100000}
+              required
+              value={presetTarget}
+              onChange={(e) => setPresetTarget(e.target.value)}
+            />
+          </div>
+          <div className="flex justify-end gap-3 pt-2">
+            <Button
+              type="button"
+              variant="outline"
+              onClick={() => setPresetModalOpen(false)}
+            >
+              Cancel
+            </Button>
+            <Button type="submit" disabled={savingPreset}>
+              {savingPreset ? "Saving..." : "Save Preset"}
+            </Button>
+          </div>
+        </form>
+      </Dialog>
+    </div>
+  );
+}
