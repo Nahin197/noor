@@ -1,9 +1,9 @@
 import { notFound, redirect } from "next/navigation";
-import { createClient } from "@/lib/supabase/server";
-import { ensureUserBootstrapped } from "@/lib/supabase/bootstrap";
+import { ensureUserBootstrapped } from "@/db/bootstrap";
+import { getSingleDuaWithCategory, recordDuaRead } from "@/db/queries";
+import { getSession } from "@/lib/auth/session";
 import { AppShell } from "@/components/layout/app-shell";
 import { DuaReaderClient } from "@/components/reading/dua-reader-client";
-import type { Dua } from "@/types/database";
 
 export default async function DuaReadingPage({
   params,
@@ -11,51 +11,35 @@ export default async function DuaReadingPage({
   params: Promise<{ id: string }>;
 }) {
   const { id } = await params;
-  const supabase = await createClient();
-  const {
-    data: { user },
-  } = await supabase.auth.getUser();
-
-  if (!user) {
+  const session = await getSession();
+  if (!session) {
     redirect("/login");
   }
 
-  const [{ profile, settings, prayerSettings }, { data: dua }] =
-    await Promise.all([
-      ensureUserBootstrapped(user),
-      supabase
-        .from("duas")
-        .select("*, category:categories(*)")
-        .eq("id", id)
-        .eq("user_id", user.id)
-        .maybeSingle(),
-    ]);
+  const [{ profile, settings, prayerSettings }, dua] = await Promise.all([
+    ensureUserBootstrapped(
+      session.userId,
+      session.email.split("@")[0] || "Reader"
+    ),
+    getSingleDuaWithCategory(session.userId, id),
+  ]);
 
   if (!dua) {
     notFound();
   }
 
-  // Record reading history ONLY when the reading page is actually opened
-  await supabase.from("reading_history").upsert(
-    {
-      user_id: user.id,
-      dua_id: dua.id,
-      last_read_at: new Date().toISOString(),
-    },
-    { onConflict: "user_id,dua_id" }
-  );
+  await recordDuaRead(session.userId, dua.id);
 
   return (
     <AppShell
-      userId={user.id}
-      userEmail={user.email ?? ""}
+      userEmail={session.email}
       profile={profile}
       initialSettings={settings}
       prayerSettings={prayerSettings}
     >
       <DuaReaderClient
-        userId={user.id}
-        initialDua={dua as Dua}
+        userId={session.userId}
+        initialDua={dua}
         initialSettings={settings}
       />
     </AppShell>

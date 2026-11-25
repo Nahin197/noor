@@ -3,7 +3,6 @@
 import * as React from "react";
 import Link from "next/link";
 import { ArrowRight, Edit3, FolderHeart, Plus, Trash2 } from "lucide-react";
-import { createClient } from "@/lib/supabase/client";
 import { categorySchema } from "@/lib/validations/noor";
 import type { Category } from "@/types/database";
 import { Button } from "@/components/ui/button";
@@ -18,13 +17,11 @@ import { EmptyState } from "@/components/ui/empty-state";
 import { useToast } from "@/components/ui/toast";
 
 interface CategoriesClientProps {
-  userId: string;
   initialCategories: Category[];
   duaCounts: Record<string, number>;
 }
 
 export function CategoriesClient({
-  userId,
   initialCategories,
   duaCounts: initialCounts,
 }: CategoriesClientProps) {
@@ -74,32 +71,29 @@ export function CategoriesClient({
 
     setSaving(true);
     try {
-      const supabase = createClient();
       if (editing) {
-        const { data, error } = await supabase
-          .from("categories")
-          .update(parsed.data)
-          .eq("id", editing.id)
-          .eq("user_id", userId)
-          .select("*")
-          .single();
-        if (error) throw error;
+        const res = await fetch(`/api/categories/${editing.id}`, {
+          method: "PATCH",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify(parsed.data),
+        });
+        const json = await res.json();
+        if (!res.ok) throw new Error(json.error || "Could not update category.");
         setCategories((prev) =>
-          prev.map((c) => (c.id === editing.id ? (data as Category) : c))
+          prev.map((c) =>
+            c.id === editing.id ? (json.category as Category) : c
+          )
         );
         toast({ title: "Category updated", variant: "success" });
       } else {
-        const { data, error } = await supabase
-          .from("categories")
-          .insert({
-            ...parsed.data,
-            user_id: userId,
-            is_default: false,
-          })
-          .select("*")
-          .single();
-        if (error) throw error;
-        setCategories((prev) => [...prev, data as Category]);
+        const res = await fetch("/api/categories", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify(parsed.data),
+        });
+        const json = await res.json();
+        if (!res.ok) throw new Error(json.error || "Could not create category.");
+        setCategories((prev) => [...prev, json.category as Category]);
         toast({ title: "Category created", variant: "success" });
       }
       setFormOpen(false);
@@ -133,28 +127,23 @@ export function CategoriesClient({
 
     setDeleting(true);
     try {
-      const supabase = createClient();
-      if (count > 0 && reassignToId) {
-        const { error: moveError } = await supabase
-          .from("duas")
-          .update({ category_id: reassignToId })
-          .eq("category_id", deleteTarget.id)
-          .eq("user_id", userId);
-        if (moveError) throw moveError;
+      const qs =
+        count > 0 && reassignToId
+          ? `?reassignTo=${encodeURIComponent(reassignToId)}`
+          : "";
+      const res = await fetch(`/api/categories/${deleteTarget.id}${qs}`, {
+        method: "DELETE",
+      });
+      const json = await res.json();
+      if (!res.ok) throw new Error(json.error || "Could not delete category.");
 
+      if (count > 0 && reassignToId) {
         setDuaCounts((prev) => ({
           ...prev,
           [reassignToId]: (prev[reassignToId] ?? 0) + count,
           [deleteTarget.id]: 0,
         }));
       }
-
-      const { error: delError } = await supabase
-        .from("categories")
-        .delete()
-        .eq("id", deleteTarget.id)
-        .eq("user_id", userId);
-      if (delError) throw delError;
 
       setCategories((prev) => prev.filter((c) => c.id !== deleteTarget.id));
       toast({

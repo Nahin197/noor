@@ -3,8 +3,6 @@
 import * as React from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
-import { createClient } from "@/lib/supabase/client";
-import { getSupabaseEnv } from "@/lib/supabase/env";
 import { Button } from "@/components/ui/button";
 import { Input, Label } from "@/components/ui/form-controls";
 import { useToast } from "@/components/ui/toast";
@@ -12,7 +10,6 @@ import { useToast } from "@/components/ui/toast";
 export default function LoginPage() {
   const router = useRouter();
   const { toast } = useToast();
-  const { isConfigured } = getSupabaseEnv();
 
   const [email, setEmail] = React.useState("");
   const [password, setPassword] = React.useState("");
@@ -22,23 +19,16 @@ export default function LoginPage() {
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
     setErrorMsg(null);
-    if (!isConfigured) {
-      setErrorMsg(
-        "Supabase environment variables are not configured yet. Please check .env.local."
-      );
-      return;
-    }
-
     setLoading(true);
     try {
-      const supabase = createClient();
-      const { error } = await supabase.auth.signInWithPassword({
-        email: email.trim(),
-        password,
+      const res = await fetch("/api/auth/login", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ email: email.trim(), password }),
       });
-
-      if (error) {
-        setErrorMsg(error.message);
+      const json = await res.json();
+      if (!res.ok) {
+        setErrorMsg(json.error || "Invalid email or password.");
         return;
       }
 

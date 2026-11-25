@@ -8,19 +8,16 @@ import {
   ShieldCheck,
   Sparkles,
 } from "lucide-react";
-import { createClient } from "@/lib/supabase/server";
-import { getSupabaseEnv } from "@/lib/supabase/env";
+import { getDatabaseEnv } from "@/db";
+import { getSession } from "@/lib/auth/session";
 import { Button } from "@/components/ui/button";
 
 export default async function LandingPage() {
-  const { isConfigured } = getSupabaseEnv();
+  const { isConfigured } = getDatabaseEnv();
 
   if (isConfigured) {
-    const supabase = await createClient();
-    const {
-      data: { user },
-    } = await supabase.auth.getUser();
-    if (user) {
+    const session = await getSession();
+    if (session) {
       redirect("/dashboard");
     }
   }
@@ -56,18 +53,21 @@ export default async function LandingPage() {
           <div className="mb-8 rounded-2xl border border-accent/40 bg-accent/10 px-5 py-4 text-sm text-foreground">
             <strong>Setup notice:</strong> Configure{" "}
             <code className="rounded bg-card px-1.5 py-0.5 text-xs">
-              NEXT_PUBLIC_SUPABASE_URL
+              DATABASE_URL
             </code>{" "}
             and{" "}
             <code className="rounded bg-card px-1.5 py-0.5 text-xs">
-              NEXT_PUBLIC_SUPABASE_ANON_KEY
+              AUTH_SECRET
             </code>{" "}
-            in <code className="rounded bg-card px-1.5 py-0.5 text-xs">.env.local</code>{" "}
-            and apply the SQL migration in{" "}
+            in{" "}
             <code className="rounded bg-card px-1.5 py-0.5 text-xs">
-              supabase/migrations/
+              .env.local
             </code>{" "}
-            to enable authentication and cloud persistence.
+            and apply{" "}
+            <code className="rounded bg-card px-1.5 py-0.5 text-xs">
+              drizzle/0001_initial_neon_schema.sql
+            </code>{" "}
+            to your Neon PostgreSQL database.
           </div>
         )}
 
@@ -149,8 +149,8 @@ export default async function LandingPage() {
               Private by Design
             </h2>
             <p className="mt-2 text-sm leading-relaxed text-muted-foreground">
-              Protected with Supabase Row Level Security so your personal
-              supplications and notes belong strictly to you.
+              Stored in your private Neon PostgreSQL database with encrypted
+              sessions and strict server-side isolation.
             </p>
           </div>
         </section>

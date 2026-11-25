@@ -1,5 +1,9 @@
 import { describe, expect, it } from "vitest";
 import {
+  createSessionToken,
+  verifySessionToken,
+} from "@/lib/auth/session";
+import {
   applyMinuteOffset,
   buildPrayerCacheKey,
   calculateNextPrayer,
@@ -253,5 +257,24 @@ describe("Validations & Tasbih Stats", () => {
     expect(stats.weeklyCount).toBe(133);
     expect(stats.completedSessionsCount).toBe(2);
     expect(stats.totalRecordedCount).toBe(183);
+  });
+});
+
+describe("Session JWT Auth", () => {
+  it("signs and verifies a user session token cleanly", async () => {
+    const token = await createSessionToken({
+      userId: "11111111-1111-4111-8111-111111111111",
+      email: "reader@noor.app",
+    });
+    const verified = await verifySessionToken(token);
+    expect(verified).toEqual({
+      userId: "11111111-1111-4111-8111-111111111111",
+      email: "reader@noor.app",
+    });
+  });
+
+  it("rejects tampered tokens", async () => {
+    const verified = await verifySessionToken("invalid.jwt.token");
+    expect(verified).toBeNull();
   });
 });

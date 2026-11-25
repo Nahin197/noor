@@ -1,24 +1,12 @@
-import { createClient } from "@/lib/supabase/server";
-import type { ReadingHistoryItem } from "@/types/database";
+import { getUserReadingHistory } from "@/db/queries";
+import { getSession } from "@/lib/auth/session";
 import { RecentlyReadClient } from "@/components/duas/recently-read-client";
 
 export default async function RecentlyReadPage() {
-  const supabase = await createClient();
-  const {
-    data: { user },
-  } = await supabase.auth.getUser();
-  if (!user) return null;
+  const session = await getSession();
+  if (!session) return null;
 
-  const { data: history } = await supabase
-    .from("reading_history")
-    .select("*, dua:duas(*, category:categories(*))")
-    .eq("user_id", user.id)
-    .order("last_read_at", { ascending: false });
+  const history = await getUserReadingHistory(session.userId);
 
-  return (
-    <RecentlyReadClient
-      userId={user.id}
-      initialHistory={(history as ReadingHistoryItem[]) ?? []}
-    />
-  );
+  return <RecentlyReadClient initialHistory={history} />;
 }

@@ -13,8 +13,6 @@ import {
   Trash2,
   X,
 } from "lucide-react";
-import { createClient } from "@/lib/supabase/client";
-import { AUTHENTIC_SAMPLE_DUAS } from "@/constants/defaults";
 import { duaMatchesQuery } from "@/lib/utils/dua-helpers";
 import type { Category, Dua } from "@/types/database";
 import { Button } from "@/components/ui/button";
@@ -26,7 +24,6 @@ import { DuaFormModal } from "@/components/duas/dua-form-modal";
 import { useToast } from "@/components/ui/toast";
 
 interface MyDuasClientProps {
-  userId: string;
   initialDuas: Dua[];
   categories: Category[];
   readTimestamps: Record<string, string>;
@@ -37,7 +34,6 @@ interface MyDuasClientProps {
 type SortOption = "recent" | "alphabetical" | "recently-read";
 
 export function MyDuasClient({
-  userId,
   initialDuas,
   categories,
   readTimestamps,
@@ -109,14 +105,14 @@ export function MyDuasClient({
         item.id === dua.id ? { ...item, is_favorite: nextVal } : item
       )
     );
-    const supabase = createClient();
-    const { error } = await supabase
-      .from("duas")
-      .update({ is_favorite: nextVal })
-      .eq("id", dua.id)
-      .eq("user_id", userId);
-
-    if (error) {
+    try {
+      const res = await fetch(`/api/duas/${dua.id}`, {
+        method: "PATCH",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ is_favorite: nextVal }),
+      });
+      if (!res.ok) throw new Error("Failed to update favorite");
+    } catch (err) {
       setDuas((prev) =>
         prev.map((item) =>
           item.id === dua.id ? { ...item, is_favorite: !nextVal } : item
@@ -124,7 +120,7 @@ export function MyDuasClient({
       );
       toast({
         title: "Could not update favorite",
-        description: error.message,
+        description: err instanceof Error ? err.message : "Try again.",
         variant: "error",
       });
     }
@@ -134,13 +130,11 @@ export function MyDuasClient({
     if (!deletingDua) return;
     setDeleting(true);
     try {
-      const supabase = createClient();
-      const { error } = await supabase
-        .from("duas")
-        .delete()
-        .eq("id", deletingDua.id)
-        .eq("user_id", userId);
-      if (error) throw error;
+      const res = await fetch(`/api/duas/${deletingDua.id}`, {
+        method: "DELETE",
+      });
+      const json = await res.json();
+      if (!res.ok) throw new Error(json.error || "Could not delete dua.");
       setDuas((prev) => prev.filter((item) => item.id !== deletingDua.id));
       toast({
         title: "Dua deleted",
@@ -163,35 +157,10 @@ export function MyDuasClient({
   const handleLoadSamples = async () => {
     setLoadingSamples(true);
     try {
-      const supabase = createClient();
-      const categoryByName = new Map(
-        categories.map((c) => [c.name, c.id])
-      );
-      const fallbackId = categories[0]?.id ?? null;
-
-      const rows = AUTHENTIC_SAMPLE_DUAS.map((sample) => ({
-        user_id: userId,
-        category_id: categoryByName.get(sample.categoryName) ?? fallbackId,
-        title: sample.title,
-        arabic_text: sample.arabic_text,
-        bangla_pronunciation: sample.bangla_pronunciation,
-        bangla_meaning: sample.bangla_meaning,
-        english_translation: sample.english_translation,
-        source_type: sample.source_type,
-        source_reference: sample.source_reference,
-        personal_notes: sample.personal_notes,
-        tags: sample.tags,
-        is_favorite: false,
-        is_sample: true,
-      }));
-
-      const { data, error } = await supabase
-        .from("duas")
-        .insert(rows)
-        .select("*, category:categories(*)");
-
-      if (error) throw error;
-      setDuas((prev) => [...((data as Dua[]) ?? []), ...prev]);
+      const res = await fetch("/api/duas/samples", { method: "POST" });
+      const json = await res.json();
+      if (!res.ok) throw new Error(json.error || "Could not add samples.");
+      setDuas((prev) => [...((json.duas as Dua[]) ?? []), ...prev]);
       toast({
         title: "Authentic sample duas added",
         description:
@@ -212,13 +181,9 @@ export function MyDuasClient({
   const handleRemoveSamples = async () => {
     setLoadingSamples(true);
     try {
-      const supabase = createClient();
-      const { error } = await supabase
-        .from("duas")
-        .delete()
-        .eq("user_id", userId)
-        .eq("is_sample", true);
-      if (error) throw error;
+      const res = await fetch("/api/duas/samples", { method: "DELETE" });
+      const json = await res.json();
+      if (!res.ok) throw new Error(json.error || "Could not remove samples.");
       setDuas((prev) => prev.filter((d) => !d.is_sample));
       toast({
         title: "Sample duas removed",
@@ -502,7 +467,6 @@ export function MyDuasClient({
         open={formOpen}
         onClose={() => setFormOpen(false)}
         categories={categories}
-        userId={userId}
         editingDua={editingDua}
         defaultCategoryId={
           categoryFilter !== "all" ? categoryFilter : undefined

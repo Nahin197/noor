@@ -12,7 +12,6 @@ import {
   Undo2,
   Vibrate,
 } from "lucide-react";
-import { createClient } from "@/lib/supabase/client";
 import { tasbihPresetSchema } from "@/lib/validations/noor";
 import { computeTasbihStats } from "@/lib/tasbih/stats";
 import { formatDateTime } from "@/lib/utils/dua-helpers";
@@ -154,29 +153,31 @@ export function TasbihClient({
       presetId: string | null;
       completed: boolean;
     }) => {
-      const supabase = createClient();
       const nowIso = new Date().toISOString();
 
       if (activeSessionRef.current) {
-        const { data, error } = await supabase
-          .from("tasbih_sessions")
-          .update({
-            current_count: opts.nextCount,
-            target_count: opts.nextTarget,
-            dhikr_title: opts.title,
-            arabic_text: opts.arabic,
-            preset_id: opts.presetId,
-            is_completed: opts.completed,
-            completed_at: opts.completed ? nowIso : null,
-          })
-          .eq("id", activeSessionRef.current)
-          .eq("user_id", userId)
-          .select("*")
-          .single();
+        const res = await fetch(
+          `/api/tasbih/sessions/${activeSessionRef.current}`,
+          {
+            method: "PATCH",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify({
+              current_count: opts.nextCount,
+              target_count: opts.nextTarget,
+              dhikr_title: opts.title,
+              arabic_text: opts.arabic,
+              preset_id: opts.presetId,
+              is_completed: opts.completed,
+              completed_at: opts.completed ? nowIso : null,
+            }),
+          }
+        );
 
-        if (!error && data) {
+        if (res.ok) {
+          const json = await res.json();
+          const data = json.session as TasbihSession;
           setSessions((prev) =>
-            prev.map((s) => (s.id === data.id ? (data as TasbihSession) : s))
+            prev.map((s) => (s.id === data.id ? data : s))
           );
           if (opts.completed) {
             setActiveSessionId(null);
@@ -184,10 +185,10 @@ export function TasbihClient({
           }
         }
       } else if (opts.nextCount > 0) {
-        const { data, error } = await supabase
-          .from("tasbih_sessions")
-          .insert({
-            user_id: userId,
+        const res = await fetch("/api/tasbih/sessions", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({
             preset_id: opts.presetId,
             dhikr_title: opts.title,
             arabic_text: opts.arabic,
@@ -195,12 +196,13 @@ export function TasbihClient({
             current_count: opts.nextCount,
             is_completed: opts.completed,
             completed_at: opts.completed ? nowIso : null,
-          })
-          .select("*")
-          .single();
+          }),
+        });
 
-        if (!error && data) {
-          setSessions((prev) => [data as TasbihSession, ...prev]);
+        if (res.ok) {
+          const json = await res.json();
+          const data = json.session as TasbihSession;
+          setSessions((prev) => [data, ...prev]);
           if (!opts.completed) {
             setActiveSessionId(data.id);
             activeSessionRef.current = data.id;
@@ -208,7 +210,7 @@ export function TasbihClient({
         }
       }
     },
-    [userId]
+    []
   );
 
   const scheduleSync = React.useCallback(
@@ -335,15 +337,10 @@ export function TasbihClient({
     setJustCompleted(false);
     setResetConfirmOpen(false);
     if (activeSessionRef.current) {
-      const supabase = createClient();
       const idToDelete = activeSessionRef.current;
       setActiveSessionId(null);
       activeSessionRef.current = null;
-      await supabase
-        .from("tasbih_sessions")
-        .delete()
-        .eq("id", idToDelete)
-        .eq("user_id", userId);
+      await fetch(`/api/tasbih/sessions/${idToDelete}`, { method: "DELETE" });
       setSessions((prev) => prev.filter((s) => s.id !== idToDelete));
     }
     toast({ title: "Counter reset to 0", variant: "info" });
@@ -410,17 +407,15 @@ export function TasbihClient({
 
     setSavingPreset(true);
     try {
-      const supabase = createClient();
       if (editingPreset) {
-        const { data, error } = await supabase
-          .from("tasbih_presets")
-          .update(parsed.data)
-          .eq("id", editingPreset.id)
-          .eq("user_id", userId)
-          .select("*")
-          .single();
-        if (error) throw error;
-        const updated = data as TasbihPreset;
+        const res = await fetch(`/api/tasbih/presets/${editingPreset.id}`, {
+          method: "PATCH",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify(parsed.data),
+        });
+        const json = await res.json();
+        if (!res.ok) throw new Error(json.error || "Could not update preset.");
+        const updated = json.preset as TasbihPreset;
         setPresets((prev) =>
           prev.map((p) => (p.id === updated.id ? updated : p))
         );
@@ -431,17 +426,14 @@ export function TasbihClient({
         }
         toast({ title: "Dhikr preset updated", variant: "success" });
       } else {
-        const { data, error } = await supabase
-          .from("tasbih_presets")
-          .insert({
-            ...parsed.data,
-            user_id: userId,
-            is_default: false,
-          })
-          .select("*")
-          .single();
-        if (error) throw error;
-        const created = data as TasbihPreset;
+        const res = await fetch("/api/tasbih/presets", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify(parsed.data),
+        });
+        const json = await res.json();
+        if (!res.ok) throw new Error(json.error || "Could not create preset.");
+        const created = json.preset as TasbihPreset;
         setPresets((prev) => [...prev, created]);
         toast({ title: "Custom Dhikr added", variant: "success" });
       }
@@ -459,16 +451,14 @@ export function TasbihClient({
 
   const handleDeletePreset = async (preset: TasbihPreset) => {
     if (preset.is_default) return;
-    const supabase = createClient();
-    const { error } = await supabase
-      .from("tasbih_presets")
-      .delete()
-      .eq("id", preset.id)
-      .eq("user_id", userId);
-    if (error) {
+    const res = await fetch(`/api/tasbih/presets/${preset.id}`, {
+      method: "DELETE",
+    });
+    if (!res.ok) {
+      const json = await res.json().catch(() => ({}));
       toast({
         title: "Delete failed",
-        description: error.message,
+        description: json.error || "Could not delete preset.",
         variant: "error",
       });
       return;

@@ -13,7 +13,6 @@ import {
   RefreshCw,
   SlidersHorizontal,
 } from "lucide-react";
-import { createClient } from "@/lib/supabase/client";
 import {
   CALCULATION_METHODS,
   DEFAULT_PRAYER_ADJUSTMENTS,
@@ -235,10 +234,10 @@ export function PrayerTimesClient({
   const persistPrayerSettings = async (next: PrayerSettings) => {
     setSavingSettings(true);
     try {
-      const supabase = createClient();
-      const { error } = await supabase
-        .from("prayer_settings")
-        .update({
+      const res = await fetch("/api/prayer-settings", {
+        method: "PATCH",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
           country: next.country,
           city: next.city,
           latitude: next.latitude,
@@ -252,9 +251,12 @@ export function PrayerTimesClient({
           notifications_enabled: next.notifications_enabled,
           prayer_notifications: next.prayer_notifications,
           notification_lead_minutes: next.notification_lead_minutes,
-        })
-        .eq("user_id", userId);
-      if (error) throw error;
+        }),
+      });
+      if (!res.ok) {
+        const json = await res.json().catch(() => ({}));
+        throw new Error(json.error || "Could not save prayer settings.");
+      }
       toast({
         title: "Prayer settings saved",
         variant: "success",

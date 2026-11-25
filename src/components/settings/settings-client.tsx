@@ -12,13 +12,10 @@ import {
   Upload,
   User,
 } from "lucide-react";
-import { createClient } from "@/lib/supabase/client";
 import { DEFAULT_USER_SETTINGS } from "@/constants/defaults";
 import { importBackupSchema, userSettingsSchema } from "@/lib/validations/noor";
 import type {
   ArabicFontPreference,
-  Category,
-  Dua,
   Profile,
   ThemePreference,
   UserSettings,
@@ -31,14 +28,12 @@ import { Switch } from "@/components/ui/switch";
 import { useToast } from "@/components/ui/toast";
 
 interface SettingsClientProps {
-  userId: string;
   userEmail: string;
   initialProfile: Profile | null;
   initialSettings: UserSettings | null;
 }
 
 export function SettingsClient({
-  userId,
   userEmail,
   initialProfile,
   initialSettings,
@@ -157,20 +152,16 @@ export function SettingsClient({
 
     setSavingAll(true);
     try {
-      const supabase = createClient();
-      const [profileRes, settingsRes] = await Promise.all([
-        supabase
-          .from("profiles")
-          .update({ display_name: displayName.trim() || null })
-          .eq("id", userId),
-        supabase
-          .from("user_settings")
-          .update(parsed.data)
-          .eq("user_id", userId),
-      ]);
-
-      if (profileRes.error) throw profileRes.error;
-      if (settingsRes.error) throw settingsRes.error;
+      const res = await fetch("/api/settings", {
+        method: "PATCH",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          ...parsed.data,
+          display_name: displayName.trim() || null,
+        }),
+      });
+      const json = await res.json();
+      if (!res.ok) throw new Error(json.error || "Could not save settings.");
 
       setTheme(themePref);
       toast({
@@ -210,11 +201,13 @@ export function SettingsClient({
 
     setUpdatingPassword(true);
     try {
-      const supabase = createClient();
-      const { error } = await supabase.auth.updateUser({
-        password: newPassword,
+      const res = await fetch("/api/auth/reset-password", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ password: newPassword }),
       });
-      if (error) throw error;
+      const json = await res.json();
+      if (!res.ok) throw new Error(json.error || "Password update failed.");
       setNewPassword("");
       setConfirmPassword("");
       toast({
@@ -235,43 +228,9 @@ export function SettingsClient({
   const handleExportJson = async () => {
     setExporting(true);
     try {
-      const supabase = createClient();
-      const [{ data: duas, error: duaErr }, { data: cats, error: catErr }] =
-        await Promise.all([
-          supabase
-            .from("duas")
-            .select("*, category:categories(name)")
-            .eq("user_id", userId)
-            .order("created_at", { ascending: true }),
-          supabase
-            .from("categories")
-            .select("name, description, icon")
-            .eq("user_id", userId),
-        ]);
-
-      if (duaErr) throw duaErr;
-      if (catErr) throw catErr;
-
-      const payload = {
-        version: 1,
-        exported_at: new Date().toISOString(),
-        categories: (cats as Pick<Category, "name" | "description" | "icon">[]) ?? [],
-        duas: ((duas as (Dua & { category?: { name: string } | null })[]) ?? []).map(
-          (d) => ({
-            title: d.title,
-            arabic_text: d.arabic_text,
-            bangla_pronunciation: d.bangla_pronunciation,
-            bangla_meaning: d.bangla_meaning,
-            english_translation: d.english_translation,
-            category_name: d.category?.name ?? "Personal Duas",
-            source_type: d.source_type,
-            source_reference: d.source_reference,
-            personal_notes: d.personal_notes,
-            tags: d.tags ?? [],
-            is_favorite: d.is_favorite,
-          })
-        ),
-      };
+      const res = await fetch("/api/settings/export");
+      const payload = await res.json();
+      if (!res.ok) throw new Error(payload.error || "Export failed.");
 
       const blob = new Blob([JSON.stringify(payload, null, 2)], {
         type: "application/json",
@@ -285,7 +244,7 @@ export function SettingsClient({
 
       toast({
         title: "Backup exported",
-        description: `Downloaded ${payload.duas.length} duas as JSON.`,
+        description: `Downloaded ${payload.duas?.length ?? 0} duas as JSON.`,
         variant: "success",
       });
     } catch (err) {
@@ -314,76 +273,17 @@ export function SettingsClient({
         );
       }
 
-      const supabase = createClient();
-      const { data: existingCats } = await supabase
-        .from("categories")
-        .select("*")
-        .eq("user_id", userId);
-
-      const categoryMap = new Map<string, string>(
-        ((existingCats as Category[]) ?? []).map((c) => [c.name.toLowerCase(), c.id])
-      );
-
-      // Ensure any missing categories from the backup exist
-      const neededNames = new Set<string>();
-      for (const item of parsed.data.duas) {
-        if (item.category_name) {
-          neededNames.add(item.category_name.trim());
-        }
-      }
-      for (const catName of neededNames) {
-        if (!categoryMap.has(catName.toLowerCase())) {
-          const meta = parsed.data.categories?.find(
-            (c) => c.name.toLowerCase() === catName.toLowerCase()
-          );
-          const { data: createdCat } = await supabase
-            .from("categories")
-            .insert({
-              user_id: userId,
-              name: catName,
-              description: meta?.description ?? null,
-              icon: meta?.icon ?? "BookOpen",
-              is_default: false,
-            })
-            .select("*")
-            .single();
-          if (createdCat) {
-            categoryMap.set(catName.toLowerCase(), createdCat.id);
-          }
-        }
-      }
-
-      const fallbackCategoryId =
-        categoryMap.get("personal duas") ??
-        ((existingCats as Category[])?.[0]?.id ?? null);
-
-      const rowsToInsert = parsed.data.duas.map((d) => ({
-        user_id: userId,
-        category_id:
-          (d.category_name
-            ? categoryMap.get(d.category_name.toLowerCase())
-            : undefined) ?? fallbackCategoryId,
-        title: d.title,
-        arabic_text: d.arabic_text,
-        bangla_pronunciation: d.bangla_pronunciation,
-        bangla_meaning: d.bangla_meaning,
-        english_translation: d.english_translation ?? null,
-        source_type: d.source_type,
-        source_reference: d.source_reference ?? null,
-        personal_notes: d.personal_notes ?? null,
-        tags: d.tags ?? [],
-        is_favorite: d.is_favorite ?? false,
-        is_sample: false,
-      }));
-
-      const { error: insertErr } = await supabase
-        .from("duas")
-        .insert(rowsToInsert);
-      if (insertErr) throw insertErr;
+      const res = await fetch("/api/settings/import", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify(parsed.data),
+      });
+      const json = await res.json();
+      if (!res.ok) throw new Error(json.error || "Import failed.");
 
       toast({
         title: "Backup imported",
-        description: `Successfully imported ${rowsToInsert.length} duas.`,
+        description: `Successfully imported ${json.imported} duas.`,
         variant: "success",
       });
       router.refresh();
@@ -401,8 +301,7 @@ export function SettingsClient({
   };
 
   const handleLogout = async () => {
-    const supabase = createClient();
-    await supabase.auth.signOut();
+    await fetch("/api/auth/logout", { method: "POST" });
     router.push("/login");
     router.refresh();
   };
@@ -415,17 +314,13 @@ export function SettingsClient({
       if (!res.ok) {
         throw new Error(json.error || "Could not delete account.");
       }
-      const supabase = createClient();
-      await supabase.auth.signOut();
       router.push("/");
       router.refresh();
     } catch (err) {
       toast({
-        title: "Account deletion unavailable",
+        title: "Account deletion failed",
         description:
-          err instanceof Error
-            ? err.message
-            : "Configure SUPABASE_SERVICE_ROLE_KEY on the server to enable self-service deletion.",
+          err instanceof Error ? err.message : "Could not delete account.",
         variant: "error",
       });
       setDeleteDialogOpen(false);

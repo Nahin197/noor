@@ -21,7 +21,6 @@ import {
   X,
 } from "lucide-react";
 import { cn } from "@/lib/utils/cn";
-import { createClient } from "@/lib/supabase/client";
 import { useTheme } from "@/components/providers/theme-provider";
 import { useToast } from "@/components/ui/toast";
 import { Switch } from "@/components/ui/switch";
@@ -49,7 +48,6 @@ const MOBILE_PRIMARY_TABS = [
 interface AppShellProps {
   children: React.ReactNode;
   userEmail: string;
-  userId: string;
   profile: Profile | null;
   initialSettings: UserSettings | null;
   prayerSettings: PrayerSettings | null;
@@ -58,7 +56,6 @@ interface AppShellProps {
 export function AppShell({
   children,
   userEmail,
-  userId,
   profile,
   initialSettings,
   prayerSettings,
@@ -117,13 +114,13 @@ export function AppShell({
         }
       }
 
-      const supabase = createClient();
-      const { error } = await supabase
-        .from("user_settings")
-        .update({ reminder_enabled: next })
-        .eq("user_id", userId);
+      const res = await fetch("/api/settings", {
+        method: "PATCH",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ reminder_enabled: next }),
+      });
 
-      if (error) throw error;
+      if (!res.ok) throw new Error("Failed to update reminder");
       setReminderOverride(next);
       toast({
         title: next ? "Daily reminder enabled" : "Daily reminder paused",
@@ -148,19 +145,18 @@ export function AppShell({
     const next = resolvedTheme === "dark" ? "light" : "dark";
     setTheme(next);
     try {
-      const supabase = createClient();
-      await supabase
-        .from("user_settings")
-        .update({ theme: next })
-        .eq("user_id", userId);
+      await fetch("/api/settings", {
+        method: "PATCH",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ theme: next }),
+      });
     } catch {
       // Local theme still applies immediately
     }
   };
 
   const handleLogout = async () => {
-    const supabase = createClient();
-    await supabase.auth.signOut();
+    await fetch("/api/auth/logout", { method: "POST" });
     router.push("/login");
     router.refresh();
   };

@@ -1,7 +1,6 @@
 "use client";
 
 import * as React from "react";
-import { createClient } from "@/lib/supabase/client";
 import { duaSchema } from "@/lib/validations/noor";
 import { parseTagsInput } from "@/lib/utils/dua-helpers";
 import type { Category, Dua, SourceType } from "@/types/database";
@@ -15,7 +14,6 @@ interface DuaFormModalProps {
   open: boolean;
   onClose: () => void;
   categories: Category[];
-  userId: string;
   editingDua?: Dua | null;
   defaultCategoryId?: string;
   onSaved: (saved: Dua) => void;
@@ -24,7 +22,6 @@ interface DuaFormModalProps {
 function DuaFormInner({
   onClose,
   categories,
-  userId,
   editingDua,
   defaultCategoryId,
   onSaved,
@@ -91,43 +88,38 @@ function DuaFormInner({
 
     setSaving(true);
     try {
-      const supabase = createClient();
       const payload = parsed.data;
 
       if (editingDua) {
-        const { data, error } = await supabase
-          .from("duas")
-          .update(payload)
-          .eq("id", editingDua.id)
-          .eq("user_id", userId)
-          .select("*, category:categories(*)")
-          .single();
-
-        if (error) throw error;
+        const res = await fetch(`/api/duas/${editingDua.id}`, {
+          method: "PATCH",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify(payload),
+        });
+        const json = await res.json();
+        if (!res.ok) throw new Error(json.error || "Could not update dua.");
+        const data = json.dua as Dua;
         toast({
           title: "Dua updated",
           description: `"${data.title}" has been saved.`,
           variant: "success",
         });
-        onSaved(data as Dua);
+        onSaved(data);
       } else {
-        const { data, error } = await supabase
-          .from("duas")
-          .insert({
-            ...payload,
-            user_id: userId,
-            is_sample: false,
-          })
-          .select("*, category:categories(*)")
-          .single();
-
-        if (error) throw error;
+        const res = await fetch("/api/duas", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify(payload),
+        });
+        const json = await res.json();
+        if (!res.ok) throw new Error(json.error || "Could not add dua.");
+        const data = json.dua as Dua;
         toast({
           title: "Dua added",
           description: `"${data.title}" is now in your library.`,
           variant: "success",
         });
-        onSaved(data as Dua);
+        onSaved(data);
       }
       onClose();
     } catch (err) {
@@ -318,7 +310,6 @@ export function DuaFormModal({
   open,
   onClose,
   categories,
-  userId,
   editingDua,
   defaultCategoryId,
   onSaved,
@@ -336,7 +327,6 @@ export function DuaFormModal({
           key={editingDua?.id ?? `new-${defaultCategoryId ?? "default"}`}
           onClose={onClose}
           categories={categories}
-          userId={userId}
           editingDua={editingDua}
           defaultCategoryId={defaultCategoryId}
           onSaved={onSaved}

@@ -1,39 +1,35 @@
 import { NextResponse } from "next/server";
-import { createClient as createAdminClient } from "@supabase/supabase-js";
-import { createClient } from "@/lib/supabase/server";
-import { getSupabaseEnv } from "@/lib/supabase/env";
+import { eq } from "drizzle-orm";
+import { getDb } from "@/db";
+import { users } from "@/db/schema";
+import { getSession, SESSION_COOKIE_NAME } from "@/lib/auth/session";
 
 export async function DELETE() {
-  const supabase = await createClient();
-  const {
-    data: { user },
-  } = await supabase.auth.getUser();
-
-  if (!user) {
+  const session = await getSession();
+  if (!session) {
     return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
   }
 
-  const { url } = getSupabaseEnv();
-  const serviceRoleKey = process.env.SUPABASE_SERVICE_ROLE_KEY;
+  try {
+    const db = getDb();
+    await db.delete(users).where(eq(users.id, session.userId));
 
-  if (!serviceRoleKey || serviceRoleKey.includes("your-supabase-service-role")) {
+    const res = NextResponse.json({ success: true });
+    res.cookies.set(SESSION_COOKIE_NAME, "", {
+      httpOnly: true,
+      sameSite: "lax",
+      secure: process.env.NODE_ENV === "production",
+      path: "/",
+      maxAge: 0,
+    });
+    return res;
+  } catch (err) {
     return NextResponse.json(
       {
         error:
-          "Server-side account deletion requires SUPABASE_SERVICE_ROLE_KEY in environment configuration.",
+          err instanceof Error ? err.message : "Could not delete account.",
       },
-      { status: 501 }
+      { status: 500 }
     );
   }
-
-  const admin = createAdminClient(url, serviceRoleKey, {
-    auth: { autoRefreshToken: false, persistSession: false },
-  });
-
-  const { error } = await admin.auth.admin.deleteUser(user.id);
-  if (error) {
-    return NextResponse.json({ error: error.message }, { status: 500 });
-  }
-
-  return NextResponse.json({ success: true });
 }

@@ -1,24 +1,17 @@
-import { createClient } from "@/lib/supabase/server";
-import type { PrayerSettings } from "@/types/database";
+import { getUserProfileAndSettings } from "@/db/queries";
+import { getSession } from "@/lib/auth/session";
 import { PrayerTimesClient } from "@/components/prayer/prayer-times-client";
 
 export default async function PrayerTimesPage() {
-  const supabase = await createClient();
-  const {
-    data: { user },
-  } = await supabase.auth.getUser();
-  if (!user) return null;
+  const session = await getSession();
+  if (!session) return null;
 
-  const { data: prayerSettings } = await supabase
-    .from("prayer_settings")
-    .select("*")
-    .eq("user_id", user.id)
-    .maybeSingle();
+  const { prayerSettings } = await getUserProfileAndSettings(session.userId);
 
   return (
     <PrayerTimesClient
-      userId={user.id}
-      initialSettings={(prayerSettings as PrayerSettings) ?? null}
+      userId={session.userId}
+      initialSettings={prayerSettings}
     />
   );
 }

@@ -1,7 +1,7 @@
 import { redirect } from "next/navigation";
-import { createClient } from "@/lib/supabase/server";
-import { getSupabaseEnv } from "@/lib/supabase/env";
-import { ensureUserBootstrapped } from "@/lib/supabase/bootstrap";
+import { getDatabaseEnv } from "@/db";
+import { ensureUserBootstrapped } from "@/db/bootstrap";
+import { getSession } from "@/lib/auth/session";
 import { AppShell } from "@/components/layout/app-shell";
 
 export default async function DashboardLayout({
@@ -9,28 +9,23 @@ export default async function DashboardLayout({
 }: {
   children: React.ReactNode;
 }) {
-  const { isConfigured } = getSupabaseEnv();
-  if (!isConfigured) {
+  if (!getDatabaseEnv().isConfigured) {
     redirect("/");
   }
 
-  const supabase = await createClient();
-  const {
-    data: { user },
-  } = await supabase.auth.getUser();
-
-  if (!user) {
+  const session = await getSession();
+  if (!session) {
     redirect("/login");
   }
 
   const { profile, settings, prayerSettings } = await ensureUserBootstrapped(
-    user
+    session.userId,
+    session.email.split("@")[0] || "Reader"
   );
 
   return (
     <AppShell
-      userId={user.id}
-      userEmail={user.email ?? ""}
+      userEmail={session.email}
       profile={profile}
       initialSettings={settings}
       prayerSettings={prayerSettings}

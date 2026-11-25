@@ -3,7 +3,6 @@
 import * as React from "react";
 import Link from "next/link";
 import { BookOpen, Clock, History, Trash2 } from "lucide-react";
-import { createClient } from "@/lib/supabase/client";
 import { formatDateTime } from "@/lib/utils/dua-helpers";
 import type { ReadingHistoryItem } from "@/types/database";
 import { Badge } from "@/components/ui/badge";
@@ -13,10 +12,8 @@ import { ConfirmDialog } from "@/components/ui/confirm-dialog";
 import { useToast } from "@/components/ui/toast";
 
 export function RecentlyReadClient({
-  userId,
   initialHistory,
 }: {
-  userId: string;
   initialHistory: ReadingHistoryItem[];
 }) {
   const { toast } = useToast();
@@ -28,12 +25,8 @@ export function RecentlyReadClient({
   const handleClearHistory = async () => {
     setClearing(true);
     try {
-      const supabase = createClient();
-      const { error } = await supabase
-        .from("reading_history")
-        .delete()
-        .eq("user_id", userId);
-      if (error) throw error;
+      const res = await fetch("/api/reading-history", { method: "DELETE" });
+      if (!res.ok) throw new Error("Could not clear reading history");
       setHistory([]);
       setConfirmOpen(false);
       toast({

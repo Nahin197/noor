@@ -17,7 +17,6 @@ import {
   Volume2,
   VolumeX,
 } from "lucide-react";
-import { createClient } from "@/lib/supabase/client";
 import { formatDuaForCopy } from "@/lib/utils/dua-helpers";
 import type { Dua, UserSettings } from "@/types/database";
 import { DEFAULT_USER_SETTINGS } from "@/constants/defaults";
@@ -111,8 +110,11 @@ export function DuaReaderClient({
       show_english_translation: boolean;
     }>
   ) => {
-    const supabase = createClient();
-    await supabase.from("user_settings").update(patch).eq("user_id", userId);
+    await fetch("/api/settings", {
+      method: "PATCH",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify(patch),
+    });
   };
 
   const adjustSize = (
@@ -152,23 +154,23 @@ export function DuaReaderClient({
   const handleToggleFavorite = async () => {
     const nextVal = !dua.is_favorite;
     setDua((prev) => ({ ...prev, is_favorite: nextVal }));
-    const supabase = createClient();
-    const { error } = await supabase
-      .from("duas")
-      .update({ is_favorite: nextVal })
-      .eq("id", dua.id)
-      .eq("user_id", userId);
-    if (error) {
-      setDua((prev) => ({ ...prev, is_favorite: !nextVal }));
-      toast({
-        title: "Could not update favorite",
-        description: error.message,
-        variant: "error",
+    try {
+      const res = await fetch(`/api/duas/${dua.id}`, {
+        method: "PATCH",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ is_favorite: nextVal }),
       });
-    } else {
+      if (!res.ok) throw new Error("Could not update favorite");
       toast({
         title: nextVal ? "Added to Favorites" : "Removed from Favorites",
         variant: "success",
+      });
+    } catch (err) {
+      setDua((prev) => ({ ...prev, is_favorite: !nextVal }));
+      toast({
+        title: "Could not update favorite",
+        description: err instanceof Error ? err.message : "Try again.",
+        variant: "error",
       });
     }
   };
@@ -262,13 +264,12 @@ export function DuaReaderClient({
     setSavingNotes(true);
     try {
       const cleaned = notesDraft.trim() || null;
-      const supabase = createClient();
-      const { error } = await supabase
-        .from("duas")
-        .update({ personal_notes: cleaned })
-        .eq("id", dua.id)
-        .eq("user_id", userId);
-      if (error) throw error;
+      const res = await fetch(`/api/duas/${dua.id}`, {
+        method: "PATCH",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ personal_notes: cleaned }),
+      });
+      if (!res.ok) throw new Error("Failed to save notes");
       setDua((prev) => ({ ...prev, personal_notes: cleaned }));
       setEditingNotes(false);
       toast({

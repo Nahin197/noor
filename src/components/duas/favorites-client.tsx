@@ -3,7 +3,6 @@
 import * as React from "react";
 import Link from "next/link";
 import { BookOpen, Heart, Search, X } from "lucide-react";
-import { createClient } from "@/lib/supabase/client";
 import { duaMatchesQuery } from "@/lib/utils/dua-helpers";
 import type { Dua } from "@/types/database";
 import { DuaCard } from "@/components/duas/dua-card";
@@ -13,10 +12,8 @@ import { EmptyState } from "@/components/ui/empty-state";
 import { useToast } from "@/components/ui/toast";
 
 export function FavoritesClient({
-  userId,
   initialFavorites,
 }: {
-  userId: string;
   initialFavorites: Dua[];
 }) {
   const { toast } = useToast();
@@ -38,25 +35,24 @@ export function FavoritesClient({
 
   const handleRemoveFavorite = async (dua: Dua) => {
     setDuas((prev) => prev.filter((item) => item.id !== dua.id));
-    const supabase = createClient();
-    const { error } = await supabase
-      .from("duas")
-      .update({ is_favorite: false })
-      .eq("id", dua.id)
-      .eq("user_id", userId);
-
-    if (error) {
-      setDuas((prev) => [dua, ...prev]);
-      toast({
-        title: "Could not update favorite",
-        description: error.message,
-        variant: "error",
+    try {
+      const res = await fetch(`/api/duas/${dua.id}`, {
+        method: "PATCH",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ is_favorite: false }),
       });
-    } else {
+      if (!res.ok) throw new Error("Could not update favorite");
       toast({
         title: "Removed from favorites",
         description: `"${dua.title}" is still in My Duas.`,
         variant: "info",
+      });
+    } catch (err) {
+      setDuas((prev) => [dua, ...prev]);
+      toast({
+        title: "Could not update favorite",
+        description: err instanceof Error ? err.message : "Try again.",
+        variant: "error",
       });
     }
   };
