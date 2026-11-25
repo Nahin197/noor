@@ -21,6 +21,12 @@ import {
   tasbihPresetSchema,
 } from "@/lib/validations/noor";
 import { computeTasbihStats } from "@/lib/tasbih/stats";
+import {
+  localizeCategoryName,
+  localizePrayerName,
+  localizeSourceType,
+  UI_TEXT,
+} from "@/constants/i18n";
 import { DEFAULT_PRAYER_ADJUSTMENTS } from "@/constants/defaults";
 import type { Dua } from "@/types/database";
 
@@ -276,5 +282,31 @@ describe("Session JWT Auth", () => {
   it("rejects tampered tokens", async () => {
     const verified = await verifySessionToken("invalid.jwt.token");
     expect(verified).toBeNull();
+  });
+});
+
+describe("Bilingual i18n (English / Bangla)", () => {
+  it("localizes default categories, prayers, and source types to Bangla", () => {
+    expect(localizeCategoryName("Morning & Evening", "bn")).toBe(
+      "সকাল ও সন্ধ্যা"
+    );
+    expect(localizeCategoryName("Custom Tag", "bn")).toBe("Custom Tag");
+    expect(localizePrayerName("Fajr", "bn")).toBe("ফজর");
+    expect(localizePrayerName("Fajr", "en")).toBe("Fajr");
+    expect(localizeSourceType("Quran", "bn")).toBe("কুরআন");
+  });
+
+  it("keeps top-level UI_TEXT dictionary keys aligned between English and Bangla", () => {
+    expect(Object.keys(UI_TEXT.bn)).toEqual(Object.keys(UI_TEXT.en));
+    expect(Object.keys(UI_TEXT.bn.nav)).toEqual(Object.keys(UI_TEXT.en.nav));
+    expect(Object.keys(UI_TEXT.bn.dashboard)).toEqual(
+      Object.keys(UI_TEXT.en.dashboard)
+    );
+    expect(Object.keys(UI_TEXT.bn.tasbih)).toEqual(
+      Object.keys(UI_TEXT.en.tasbih)
+    );
+    expect(Object.keys(UI_TEXT.bn.prayer)).toEqual(
+      Object.keys(UI_TEXT.en.prayer)
+    );
   });
 });

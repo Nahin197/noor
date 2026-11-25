@@ -14,6 +14,8 @@ import {
   X,
 } from "lucide-react";
 import { duaMatchesQuery } from "@/lib/utils/dua-helpers";
+import { localizeCategoryName } from "@/constants/i18n";
+import { useLanguage } from "@/components/providers/language-provider";
 import type { Category, Dua } from "@/types/database";
 import { Button } from "@/components/ui/button";
 import { Input, Select } from "@/components/ui/form-controls";
@@ -41,6 +43,7 @@ export function MyDuasClient({
   initialQuery = "",
 }: MyDuasClientProps) {
   const { toast } = useToast();
+  const { lang, t } = useLanguage();
   const [duas, setDuas] = React.useState<Dua[]>(initialDuas);
   const [query, setQuery] = React.useState(initialQuery);
   const [showSuggestions, setShowSuggestions] = React.useState(false);
@@ -216,11 +219,14 @@ export function MyDuasClient({
       <div className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
         <div>
           <h1 className="font-heading text-3xl font-semibold text-foreground">
-            My Duas
+            {t.duas.title}
           </h1>
           <p className="mt-1 text-sm text-muted-foreground">
-            Your private sanctuary of {duas.length} saved{" "}
-            {duas.length === 1 ? "supplication" : "supplications"}.
+            {t.duas.subtitlePrefix} {duas.length}{" "}
+            {duas.length === 1
+              ? t.duas.savedCountSingle
+              : t.duas.savedCountPlural}
+            .
           </p>
         </div>
 
@@ -232,7 +238,7 @@ export function MyDuasClient({
               disabled={loadingSamples}
             >
               <Sparkles className="h-4 w-4 text-accent" />
-              {loadingSamples ? "Adding..." : "Load Sample Duas"}
+              {loadingSamples ? "..." : t.duas.loadSamples}
             </Button>
           ) : (
             <Button
@@ -241,7 +247,7 @@ export function MyDuasClient({
               disabled={loadingSamples}
             >
               <Trash2 className="h-4 w-4" />
-              Remove Samples
+              {t.duas.removeSamples}
             </Button>
           )}
 
@@ -252,7 +258,7 @@ export function MyDuasClient({
             }}
           >
             <Plus className="h-4 w-4" />
-            Add New Dua
+            {t.duas.addNewDua}
           </Button>
         </div>
       </div>
@@ -264,7 +270,7 @@ export function MyDuasClient({
             <Search className="pointer-events-none absolute top-1/2 left-3.5 h-4 w-4 -translate-y-1/2 text-muted-foreground" />
             <Input
               aria-label="Search duas"
-              placeholder="Search title, Arabic, Bangla pronunciation, meaning, or tags..."
+              placeholder={t.duas.searchPlaceholder}
               className="pl-10 pr-9"
               value={query}
               onFocus={() => setShowSuggestions(true)}
@@ -312,10 +318,10 @@ export function MyDuasClient({
               value={categoryFilter}
               onChange={(e) => setCategoryFilter(e.target.value)}
             >
-              <option value="all">All Categories</option>
+              <option value="all">{t.duas.allCategories}</option>
               {categories.map((cat) => (
                 <option key={cat.id} value={cat.id}>
-                  {cat.name}
+                  {localizeCategoryName(cat.name, lang)}
                 </option>
               ))}
             </Select>
@@ -326,9 +332,9 @@ export function MyDuasClient({
               value={sortBy}
               onChange={(e) => setSortBy(e.target.value as SortOption)}
             >
-              <option value="recent">Recently Added</option>
-              <option value="alphabetical">Alphabetical (A-Z)</option>
-              <option value="recently-read">Recently Read</option>
+              <option value="recent">{t.duas.sortRecent}</option>
+              <option value="alphabetical">{t.duas.sortAlpha}</option>
+              <option value="recently-read">{t.duas.sortRecentlyRead}</option>
             </Select>
 
             <Button
@@ -340,7 +346,7 @@ export function MyDuasClient({
               <Heart
                 className={`h-4 w-4 ${favoritesOnly ? "fill-current" : ""}`}
               />
-              Favorites
+              {t.duas.favoritesOnly}
             </Button>
 
             <div className="flex items-center rounded-xl border border-border bg-card-soft p-1">
@@ -375,8 +381,8 @@ export function MyDuasClient({
         {(query || categoryFilter !== "all" || favoritesOnly) && (
           <div className="flex items-center justify-between text-xs text-muted-foreground">
             <span>
-              Showing <strong>{filteredDuas.length}</strong>{" "}
-              {filteredDuas.length === 1 ? "result" : "results"}
+              {t.duas.showing} <strong>{filteredDuas.length}</strong>{" "}
+              {filteredDuas.length === 1 ? t.duas.result : t.duas.results}
             </span>
             <button
               type="button"
@@ -387,7 +393,7 @@ export function MyDuasClient({
               }}
               className="font-medium text-primary hover:underline"
             >
-              Reset filters
+              {t.duas.resetFilters}
             </button>
           </div>
         )}
@@ -397,8 +403,8 @@ export function MyDuasClient({
       {duas.length === 0 ? (
         <EmptyState
           icon={<BookOpen className="h-6 w-6" />}
-          title="Your dua collection is empty"
-          description="Begin by adding a personal dua with its Arabic text, Bangla pronunciation, and meaning—or load 4 verified sample duas to explore."
+          title={t.duas.emptyTitle}
+          description={t.duas.emptyDesc}
           action={
             <div className="flex flex-wrap justify-center gap-3">
               <Button
@@ -408,7 +414,7 @@ export function MyDuasClient({
                 }}
               >
                 <Plus className="h-4 w-4" />
-                Add Your First Dua
+                {t.duas.addFirstDua}
               </Button>
               <Button
                 variant="outline"
@@ -416,7 +422,7 @@ export function MyDuasClient({
                 disabled={loadingSamples}
               >
                 <Sparkles className="h-4 w-4 text-accent" />
-                Load Sample Duas
+                {t.duas.loadSamples}
               </Button>
             </div>
           }
@@ -424,8 +430,8 @@ export function MyDuasClient({
       ) : filteredDuas.length === 0 ? (
         <EmptyState
           icon={<Search className="h-6 w-6" />}
-          title="No matching duas found"
-          description="Try adjusting your search keywords, clearing category filters, or turning off the favorites filter."
+          title={t.duas.noMatchTitle}
+          description={t.duas.noMatchDesc}
           action={
             <Button
               variant="outline"
@@ -435,7 +441,7 @@ export function MyDuasClient({
                 setFavoritesOnly(false);
               }}
             >
-              Clear Search & Filters
+              {t.duas.clearFilters}
             </Button>
           }
         />
@@ -478,9 +484,9 @@ export function MyDuasClient({
         open={Boolean(deletingDua)}
         onClose={() => setDeletingDua(null)}
         onConfirm={handleConfirmDelete}
-        title="Delete Dua?"
-        description={`Are you sure you want to permanently delete "${deletingDua?.title ?? ""}"? This action cannot be undone.`}
-        confirmLabel="Delete Permanently"
+        title={t.duas.deleteTitle}
+        description={`Are you sure you want to permanently delete "${deletingDua?.title ?? ""}"?`}
+        confirmLabel={t.duas.deleteBtn}
         loading={deleting}
       />
     </div>

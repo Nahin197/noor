@@ -1,0 +1,67 @@
+"use client";
+
+import * as React from "react";
+import { UI_TEXT, type AppLanguage } from "@/constants/i18n";
+
+interface LanguageContextValue {
+  lang: AppLanguage;
+  setLang: (lang: AppLanguage) => void;
+  toggleLang: () => void;
+  t: (typeof UI_TEXT)[AppLanguage];
+}
+
+const LanguageContext = React.createContext<LanguageContextValue | null>(null);
+
+export function LanguageProvider({ children }: { children: React.ReactNode }) {
+  const [lang, setLangState] = React.useState<AppLanguage>("en");
+
+  React.useEffect(() => {
+    const syncStored = () => {
+      const stored = window.localStorage.getItem("noor-language");
+      if (stored === "bn" || stored === "en") {
+        setLangState(stored);
+        document.documentElement.lang = stored;
+      }
+    };
+    const raf = window.requestAnimationFrame(syncStored);
+    return () => window.cancelAnimationFrame(raf);
+  }, []);
+
+  const setLang = React.useCallback((next: AppLanguage) => {
+    setLangState(next);
+    if (typeof window !== "undefined") {
+      window.localStorage.setItem("noor-language", next);
+    }
+    if (typeof document !== "undefined") {
+      document.documentElement.lang = next;
+    }
+  }, []);
+
+  const toggleLang = React.useCallback(() => {
+    setLang(lang === "en" ? "bn" : "en");
+  }, [lang, setLang]);
+
+  const value = React.useMemo(
+    () => ({
+      lang,
+      setLang,
+      toggleLang,
+      t: UI_TEXT[lang],
+    }),
+    [lang, setLang, toggleLang]
+  );
+
+  return (
+    <LanguageContext.Provider value={value}>
+      {children}
+    </LanguageContext.Provider>
+  );
+}
+
+export function useLanguage() {
+  const ctx = React.useContext(LanguageContext);
+  if (!ctx) {
+    throw new Error("useLanguage must be used within LanguageProvider");
+  }
+  return ctx;
+}

@@ -3,6 +3,8 @@
 import Link from "next/link";
 import { BookOpen, Edit3, Heart, Trash2 } from "lucide-react";
 import { cn } from "@/lib/utils/cn";
+import { localizeCategoryName } from "@/constants/i18n";
+import { useLanguage } from "@/components/providers/language-provider";
 import type { Dua } from "@/types/database";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
@@ -22,6 +24,7 @@ export function DuaCard({
   onEdit,
   onDelete,
 }: DuaCardProps) {
+  const { lang, t } = useLanguage();
   const isList = viewMode === "list";
 
   return (
@@ -34,8 +37,10 @@ export function DuaCard({
       <div className={cn("min-w-0 flex-1", isList && "space-y-2")}>
         <div className="flex items-start justify-between gap-3">
           <div className="flex flex-wrap items-center gap-2">
-            {dua.category && <Badge>{dua.category.name}</Badge>}
-            {dua.is_sample && <Badge variant="gold">Sample</Badge>}
+            {dua.category && (
+              <Badge>{localizeCategoryName(dua.category.name, lang)}</Badge>
+            )}
+            {dua.is_sample && <Badge variant="gold">{t.duas.sampleBadge}</Badge>}
           </div>
           {!isList && (
             <button
@@ -88,7 +93,7 @@ export function DuaCard({
         <Link href={`/dua/${dua.id}`}>
           <Button size="sm" variant="secondary">
             <BookOpen className="h-3.5 w-3.5" />
-            Read
+            {t.duas.read}
           </Button>
         </Link>
 

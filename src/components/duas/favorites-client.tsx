@@ -4,6 +4,7 @@ import * as React from "react";
 import Link from "next/link";
 import { BookOpen, Heart, Search, X } from "lucide-react";
 import { duaMatchesQuery } from "@/lib/utils/dua-helpers";
+import { useLanguage } from "@/components/providers/language-provider";
 import type { Dua } from "@/types/database";
 import { DuaCard } from "@/components/duas/dua-card";
 import { Input, Select } from "@/components/ui/form-controls";
@@ -17,6 +18,7 @@ export function FavoritesClient({
   initialFavorites: Dua[];
 }) {
   const { toast } = useToast();
+  const { t } = useLanguage();
   const [duas, setDuas] = React.useState<Dua[]>(initialFavorites);
   const [query, setQuery] = React.useState("");
   const [sortBy, setSortBy] = React.useState<"recent" | "alphabetical">("recent");
@@ -61,10 +63,10 @@ export function FavoritesClient({
     <div className="space-y-6">
       <div>
         <h1 className="font-heading text-3xl font-semibold text-foreground">
-          Favorites
+          {t.favoritesPage.title}
         </h1>
         <p className="mt-1 text-sm text-muted-foreground">
-          Duas you keep closest for daily recitation and reflection.
+          {t.favoritesPage.subtitle}
         </p>
       </div>
 
@@ -74,7 +76,7 @@ export function FavoritesClient({
             <Search className="pointer-events-none absolute top-1/2 left-3.5 h-4 w-4 -translate-y-1/2 text-muted-foreground" />
             <Input
               aria-label="Search favorites"
-              placeholder="Search your favorite duas..."
+              placeholder={t.favoritesPage.searchPlaceholder}
               className="pl-10 pr-9"
               value={query}
               onChange={(e) => setQuery(e.target.value)}
@@ -98,8 +100,8 @@ export function FavoritesClient({
               setSortBy(e.target.value as "recent" | "alphabetical")
             }
           >
-            <option value="recent">Recently Updated</option>
-            <option value="alphabetical">Alphabetical (A-Z)</option>
+            <option value="recent">{t.favoritesPage.recentlyUpdated}</option>
+            <option value="alphabetical">{t.favoritesPage.alphabetical}</option>
           </Select>
         </div>
       )}
@@ -107,13 +109,13 @@ export function FavoritesClient({
       {duas.length === 0 ? (
         <EmptyState
           icon={<Heart className="h-6 w-6" />}
-          title="No favorite duas yet"
-          description="Tap the heart icon on any dua in your library to pin it here for effortless access."
+          title={t.favoritesPage.emptyTitle}
+          description={t.favoritesPage.emptyDesc}
           action={
             <Link href="/duas">
               <Button>
                 <BookOpen className="h-4 w-4" />
-                Browse My Duas
+                {t.favoritesPage.browseMyDuas}
               </Button>
             </Link>
           }
@@ -121,11 +123,11 @@ export function FavoritesClient({
       ) : filtered.length === 0 ? (
         <EmptyState
           icon={<Search className="h-6 w-6" />}
-          title="No matching favorites"
-          description="No favorited duas matched your search query."
+          title={t.favoritesPage.noMatchTitle}
+          description={t.favoritesPage.noMatchDesc}
           action={
             <Button variant="outline" onClick={() => setQuery("")}>
-              Clear Search
+              {t.favoritesPage.clearSearch}
             </Button>
           }
         />

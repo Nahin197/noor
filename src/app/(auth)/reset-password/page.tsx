@@ -3,15 +3,18 @@
 import * as React from "react";
 import { Suspense } from "react";
 import { useRouter, useSearchParams } from "next/navigation";
+import { useLanguage } from "@/components/providers/language-provider";
 import { Button } from "@/components/ui/button";
 import { Input, Label } from "@/components/ui/form-controls";
 import { useToast } from "@/components/ui/toast";
+import { cn } from "@/lib/utils/cn";
 
 function ResetPasswordForm() {
   const router = useRouter();
   const searchParams = useSearchParams();
   const token = searchParams.get("token") ?? undefined;
   const { toast } = useToast();
+  const { lang, t } = useLanguage();
 
   const [password, setPassword] = React.useState("");
   const [confirmPassword, setConfirmPassword] = React.useState("");
@@ -58,12 +61,12 @@ function ResetPasswordForm() {
   };
 
   return (
-    <div>
+    <div className={cn(lang === "bn" && "font-bengali")}>
       <h1 className="font-heading text-2xl font-semibold text-foreground">
-        Choose a New Password
+        {t.auth.chooseNewPw}
       </h1>
       <p className="mt-1 text-sm text-muted-foreground">
-        Enter your new password below.
+        {t.auth.enterNewPw}
       </p>
 
       {errorMsg && (
@@ -77,7 +80,7 @@ function ResetPasswordForm() {
 
       <form onSubmit={handleSubmit} className="mt-6 space-y-4">
         <div className="space-y-1.5">
-          <Label htmlFor="password">New Password</Label>
+          <Label htmlFor="password">{t.auth.newPw}</Label>
           <Input
             id="password"
             type="password"
@@ -88,18 +91,18 @@ function ResetPasswordForm() {
           />
         </div>
         <div className="space-y-1.5">
-          <Label htmlFor="confirmPassword">Confirm New Password</Label>
+          <Label htmlFor="confirmPassword">{t.auth.confirmNewPw}</Label>
           <Input
             id="confirmPassword"
             type="password"
             required
-            placeholder="Re-enter password"
+            placeholder="••••••••"
             value={confirmPassword}
             onChange={(e) => setConfirmPassword(e.target.value)}
           />
         </div>
         <Button type="submit" className="w-full" disabled={loading}>
-          {loading ? "Updating..." : "Update Password"}
+          {loading ? t.auth.updating : t.auth.updatePw}
         </Button>
       </form>
     </div>
@@ -108,7 +111,9 @@ function ResetPasswordForm() {
 
 export default function ResetPasswordPage() {
   return (
-    <Suspense fallback={<div className="text-sm text-muted-foreground">Loading...</div>}>
+    <Suspense
+      fallback={<div className="text-sm text-muted-foreground">Loading...</div>}
+    >
       <ResetPasswordForm />
     </Suspense>
   );

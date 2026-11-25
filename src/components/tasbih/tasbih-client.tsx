@@ -13,6 +13,7 @@ import {
   Vibrate,
 } from "lucide-react";
 import { tasbihPresetSchema } from "@/lib/validations/noor";
+import { useLanguage } from "@/components/providers/language-provider";
 import { computeTasbihStats } from "@/lib/tasbih/stats";
 import { formatDateTime } from "@/lib/utils/dua-helpers";
 import type { TasbihPreset, TasbihSession } from "@/types/database";
@@ -37,6 +38,7 @@ export function TasbihClient({
   initialSessions,
 }: TasbihClientProps) {
   const { toast } = useToast();
+  const { t } = useLanguage();
   const [presets, setPresets] = React.useState<TasbihPreset[]>(initialPresets);
   const [sessions, setSessions] =
     React.useState<TasbihSession[]>(initialSessions);
@@ -494,18 +496,17 @@ export function TasbihClient({
       <div className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
         <div>
           <h1 className="font-heading text-3xl font-semibold text-foreground">
-            Digital Tasbih
+            {t.tasbih.title}
           </h1>
           <p className="mt-1 text-sm text-muted-foreground">
-            Quiet, tactile Dhikr counter with saved sessions and daily
-            statistics.
+            {t.tasbih.subtitle}
           </p>
         </div>
 
         <div className="flex items-center gap-3">
           <div className="flex items-center gap-2 rounded-xl border border-border bg-card px-3.5 py-2">
             <Vibrate className="h-4 w-4 text-primary" />
-            <span className="text-xs font-medium">Vibration</span>
+            <span className="text-xs font-medium">{t.tasbih.vibration}</span>
             <Switch
               checked={vibrationEnabled}
               onCheckedChange={setVibrationEnabled}
@@ -525,7 +526,7 @@ export function TasbihClient({
             }}
           >
             <Plus className="h-4 w-4" />
-            Custom Dhikr
+            {t.tasbih.customDhikr}
           </Button>
         </div>
       </div>
@@ -534,7 +535,7 @@ export function TasbihClient({
       <div className="grid gap-4 sm:grid-cols-3">
         <div className="rounded-2xl border border-border bg-card p-5 shadow-xs">
           <p className="text-xs font-medium text-muted-foreground uppercase">
-            Today&apos;s Dhikr
+            {t.tasbih.todaysDhikr}
           </p>
           <p className="font-heading mt-2 text-3xl font-semibold text-primary">
             {stats.todayCount}
@@ -542,7 +543,7 @@ export function TasbihClient({
         </div>
         <div className="rounded-2xl border border-border bg-card p-5 shadow-xs">
           <p className="text-xs font-medium text-muted-foreground uppercase">
-            Last 7 Days
+            {t.tasbih.last7Days}
           </p>
           <p className="font-heading mt-2 text-3xl font-semibold text-foreground">
             {stats.weeklyCount}
@@ -550,7 +551,7 @@ export function TasbihClient({
         </div>
         <div className="rounded-2xl border border-border bg-card p-5 shadow-xs">
           <p className="text-xs font-medium text-muted-foreground uppercase">
-            Completed Rounds
+            {t.tasbih.completedRounds}
           </p>
           <p className="font-heading mt-2 text-3xl font-semibold text-accent">
             {stats.completedSessionsCount}
@@ -574,7 +575,7 @@ export function TasbihClient({
               }}
               className="inline-flex items-center gap-1 text-xs font-medium text-primary hover:underline"
             >
-              Target: {targetCount} <Edit3 className="h-3 w-3" />
+              {t.tasbih.target}: {targetCount} <Edit3 className="h-3 w-3" />
             </button>
           </div>
 
@@ -647,10 +648,10 @@ export function TasbihClient({
                 {count}
               </span>
               <span className="mt-1 text-xs font-medium text-muted-foreground">
-                of {targetCount}
+                {t.tasbih.of} {targetCount}
               </span>
               <span className="mt-3 text-[11px] font-semibold tracking-wider text-primary uppercase">
-                Tap to Count
+                {t.tasbih.tapToCount}
               </span>
             </button>
           </div>
@@ -658,7 +659,7 @@ export function TasbihClient({
           {justCompleted && (
             <div className="mb-5 flex items-center gap-2 rounded-xl border border-accent/40 bg-accent/15 px-4 py-2 text-sm font-medium text-foreground">
               <CheckCircle2 className="h-4 w-4 text-primary" />
-              Target reached! Start another round or choose a new Dhikr.
+              {t.tasbih.targetReached}
             </div>
           )}
 
@@ -671,7 +672,7 @@ export function TasbihClient({
               disabled={count <= 0}
             >
               <Undo2 className="h-4 w-4" />
-              Undo
+              {t.tasbih.undo}
             </Button>
 
             <Button
@@ -681,13 +682,13 @@ export function TasbihClient({
               disabled={count <= 0}
             >
               <RotateCcw className="h-4 w-4" />
-              Reset
+              {t.tasbih.reset}
             </Button>
 
             {count > 0 && (
               <Button type="button" variant="secondary" onClick={handleCompleteNow}>
                 <CheckCircle2 className="h-4 w-4" />
-                Save & Finish Round
+                {t.tasbih.saveFinish}
               </Button>
             )}
           </div>
@@ -697,10 +698,10 @@ export function TasbihClient({
         <div className="lg:col-span-5 space-y-6">
           <section className="rounded-2xl border border-border bg-card p-5 shadow-xs">
             <h2 className="font-heading text-lg font-semibold text-foreground">
-              Dhikr Presets
+              {t.tasbih.presetsTitle}
             </h2>
             <p className="mt-0.5 text-xs text-muted-foreground">
-              Tap a preset to switch your active Tasbih.
+              {t.tasbih.presetsSub}
             </p>
             <div className="mt-4 space-y-2.5">
               {presets.map((preset) => {
@@ -781,12 +782,12 @@ export function TasbihClient({
             <div className="flex items-center gap-2">
               <History className="h-4 w-4 text-accent" />
               <h2 className="font-heading text-lg font-semibold text-foreground">
-                Recent Sessions
+                {t.tasbih.recentSessions}
               </h2>
             </div>
             {sessions.length === 0 ? (
               <p className="mt-3 text-sm text-muted-foreground">
-                Your completed and in-progress Tasbih sessions will appear here.
+                {t.tasbih.noSessions}
               </p>
             ) : (
               <div className="mt-3 space-y-2.5 max-h-72 overflow-y-auto pr-1">
@@ -812,7 +813,9 @@ export function TasbihClient({
                       <Badge
                         variant={session.is_completed ? "default" : "gold"}
                       >
-                        {session.is_completed ? "Completed" : "In progress"}
+                        {session.is_completed
+                          ? t.tasbih.completed
+                          : t.tasbih.inProgress}
                       </Badge>
                     </div>
                   </div>

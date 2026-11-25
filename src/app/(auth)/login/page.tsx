@@ -3,13 +3,16 @@
 import * as React from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
+import { useLanguage } from "@/components/providers/language-provider";
 import { Button } from "@/components/ui/button";
 import { Input, Label } from "@/components/ui/form-controls";
 import { useToast } from "@/components/ui/toast";
+import { cn } from "@/lib/utils/cn";
 
 export default function LoginPage() {
   const router = useRouter();
   const { toast } = useToast();
+  const { lang, t } = useLanguage();
 
   const [email, setEmail] = React.useState("");
   const [password, setPassword] = React.useState("");
@@ -33,8 +36,11 @@ export default function LoginPage() {
       }
 
       toast({
-        title: "Assalamu Alaikum!",
-        description: "Welcome back to your Noor Dua Library.",
+        title: lang === "bn" ? "আসসালামু আলাইকুম!" : "Assalamu Alaikum!",
+        description:
+          lang === "bn"
+            ? "আপনার নূর দোয়া লাইব্রেরিতে স্বাগতম।"
+            : "Welcome back to your Noor Dua Library.",
         variant: "success",
       });
       router.push("/dashboard");
@@ -47,13 +53,11 @@ export default function LoginPage() {
   };
 
   return (
-    <div>
+    <div className={cn(lang === "bn" && "font-bengali")}>
       <h1 className="font-heading text-2xl font-semibold text-foreground">
-        Welcome Back
+        {t.auth.welcomeBack}
       </h1>
-      <p className="mt-1 text-sm text-muted-foreground">
-        Sign in to access your personal duas, Tasbih counter, and prayer times.
-      </p>
+      <p className="mt-1 text-sm text-muted-foreground">{t.auth.signInSub}</p>
 
       {errorMsg && (
         <div
@@ -66,7 +70,7 @@ export default function LoginPage() {
 
       <form onSubmit={handleSubmit} className="mt-6 space-y-4">
         <div className="space-y-1.5">
-          <Label htmlFor="email">Email Address</Label>
+          <Label htmlFor="email">{t.auth.email}</Label>
           <Input
             id="email"
             type="email"
@@ -80,12 +84,12 @@ export default function LoginPage() {
 
         <div className="space-y-1.5">
           <div className="flex items-center justify-between">
-            <Label htmlFor="password">Password</Label>
+            <Label htmlFor="password">{t.auth.password}</Label>
             <Link
               href="/forgot-password"
               className="text-xs font-medium text-primary hover:underline"
             >
-              Forgot password?
+              {t.auth.forgotPassword}
             </Link>
           </div>
           <Input
@@ -93,24 +97,24 @@ export default function LoginPage() {
             type="password"
             autoComplete="current-password"
             required
-            placeholder="Enter your password"
+            placeholder="••••••••"
             value={password}
             onChange={(e) => setPassword(e.target.value)}
           />
         </div>
 
         <Button type="submit" className="w-full" disabled={loading}>
-          {loading ? "Signing in..." : "Sign In"}
+          {loading ? t.auth.signingIn : t.auth.signInBtn}
         </Button>
       </form>
 
       <p className="mt-6 text-center text-sm text-muted-foreground">
-        New to Noor?{" "}
+        {t.auth.newToNoor}{" "}
         <Link
           href="/signup"
           className="font-medium text-primary hover:underline"
         >
-          Create an account
+          {t.auth.createAccountLink}
         </Link>
       </p>
     </div>

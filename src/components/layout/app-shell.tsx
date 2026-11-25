@@ -22,28 +22,12 @@ import {
 } from "lucide-react";
 import { cn } from "@/lib/utils/cn";
 import { useTheme } from "@/components/providers/theme-provider";
+import { useLanguage } from "@/components/providers/language-provider";
+import { LanguageToggle } from "@/components/ui/language-toggle";
 import { useToast } from "@/components/ui/toast";
 import { Switch } from "@/components/ui/switch";
 import { ReminderScheduler } from "@/components/layout/reminder-scheduler";
 import type { PrayerSettings, Profile, UserSettings } from "@/types/database";
-
-const NAV_ITEMS = [
-  { href: "/dashboard", label: "Home", icon: Home },
-  { href: "/duas", label: "My Duas", icon: BookOpen },
-  { href: "/categories", label: "Categories", icon: FolderHeart },
-  { href: "/favorites", label: "Favorites", icon: Heart },
-  { href: "/recently-read", label: "Recently Read", icon: History },
-  { href: "/tasbih", label: "Tasbih", icon: Sparkles },
-  { href: "/prayer-times", label: "Prayer Times", icon: Clock },
-  { href: "/settings", label: "Settings", icon: Settings },
-] as const;
-
-const MOBILE_PRIMARY_TABS = [
-  { href: "/dashboard", label: "Home", icon: Home },
-  { href: "/duas", label: "Duas", icon: BookOpen },
-  { href: "/tasbih", label: "Tasbih", icon: Sparkles },
-  { href: "/prayer-times", label: "Prayer", icon: Clock },
-] as const;
 
 interface AppShellProps {
   children: React.ReactNode;
@@ -63,6 +47,7 @@ export function AppShell({
   const pathname = usePathname();
   const router = useRouter();
   const { resolvedTheme, setTheme } = useTheme();
+  const { lang, t } = useLanguage();
   const { toast } = useToast();
 
   const [mobileMenuOpen, setMobileMenuOpen] = React.useState(false);
@@ -81,6 +66,24 @@ export function AppShell({
       }
     }
   }, [initialSettings?.theme, setTheme]);
+
+  const navItems = [
+    { href: "/dashboard", label: t.nav.home, icon: Home },
+    { href: "/duas", label: t.nav.myDuas, icon: BookOpen },
+    { href: "/categories", label: t.nav.categories, icon: FolderHeart },
+    { href: "/favorites", label: t.nav.favorites, icon: Heart },
+    { href: "/recently-read", label: t.nav.recentlyRead, icon: History },
+    { href: "/tasbih", label: t.nav.tasbih, icon: Sparkles },
+    { href: "/prayer-times", label: t.nav.prayerTimes, icon: Clock },
+    { href: "/settings", label: t.nav.settings, icon: Settings },
+  ] as const;
+
+  const mobilePrimaryTabs = [
+    { href: "/dashboard", label: t.nav.home, icon: Home },
+    { href: "/duas", label: t.nav.duasShort, icon: BookOpen },
+    { href: "/tasbih", label: t.nav.tasbih, icon: Sparkles },
+    { href: "/prayer-times", label: t.nav.prayerShort, icon: Clock },
+  ] as const;
 
   const displayName =
     profile?.display_name?.trim() || userEmail.split("@")[0] || "Reader";
@@ -174,10 +177,10 @@ export function AppShell({
           </div>
           <div>
             <span className="font-heading text-xl font-semibold text-foreground">
-              Noor
+              {t.brandName}
             </span>
             <p className="text-[11px] tracking-wider text-muted-foreground uppercase">
-              Dua Library
+              {t.duaLibrary}
             </p>
           </div>
         </Link>
@@ -195,8 +198,12 @@ export function AppShell({
         </button>
       </div>
 
+      <div className="px-4 pb-2">
+        <LanguageToggle className="w-full justify-between px-1 py-1" />
+      </div>
+
       <nav className="flex-1 space-y-1 px-3 py-2" aria-label="Main navigation">
-        {NAV_ITEMS.map((item) => {
+        {navItems.map((item) => {
           const active =
             pathname === item.href ||
             (item.href === "/duas" && pathname.startsWith("/dua/"));
@@ -226,7 +233,7 @@ export function AppShell({
             <Bell className="h-4 w-4 text-accent" />
             <div>
               <p className="text-xs font-medium text-foreground">
-                Daily Reminder
+                {t.nav.dailyReminder}
               </p>
               <p className="text-[11px] text-muted-foreground">
                 {initialSettings?.reminder_time ?? "06:30"}
@@ -262,8 +269,8 @@ export function AppShell({
           <button
             type="button"
             onClick={handleLogout}
-            aria-label="Logout"
-            title="Logout"
+            aria-label={t.nav.logout}
+            title={t.nav.logout}
             className="rounded-lg p-1.5 text-muted-foreground transition-colors hover:bg-muted hover:text-destructive"
           >
             <LogOut className="h-4 w-4" />
@@ -274,7 +281,12 @@ export function AppShell({
   );
 
   return (
-    <div className="min-h-screen bg-background text-foreground flex">
+    <div
+      className={cn(
+        "min-h-screen bg-background text-foreground flex",
+        lang === "bn" && "font-bengali"
+      )}
+    >
       <ReminderScheduler
         userSettings={initialSettings}
         prayerSettings={prayerSettings}
@@ -293,9 +305,12 @@ export function AppShell({
             <div className="flex h-8 w-8 items-center justify-center rounded-lg bg-primary text-primary-foreground">
               <MoonStar className="h-4 w-4" />
             </div>
-            <span className="font-heading text-lg font-semibold">Noor</span>
+            <span className="font-heading text-lg font-semibold">
+              {t.brandName}
+            </span>
           </Link>
           <div className="flex items-center gap-2">
+            <LanguageToggle compact />
             <button
               type="button"
               onClick={handleToggleTheme}
@@ -329,7 +344,7 @@ export function AppShell({
         aria-label="Mobile navigation"
         className="fixed inset-x-0 bottom-0 z-30 flex items-center justify-around border-t border-border bg-card/95 px-2 py-2 backdrop-blur-sm md:hidden"
       >
-        {MOBILE_PRIMARY_TABS.map((tab) => {
+        {mobilePrimaryTabs.map((tab) => {
           const active = pathname === tab.href;
           const Icon = tab.icon;
           return (
@@ -352,7 +367,7 @@ export function AppShell({
           className="flex flex-col items-center gap-1 rounded-xl px-3 py-1 text-[11px] font-medium text-muted-foreground"
         >
           <Menu className="h-4 w-4" />
-          <span>More</span>
+          <span>{t.nav.more}</span>
         </button>
       </nav>
 

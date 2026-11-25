@@ -47,6 +47,8 @@ import { Skeleton } from "@/components/ui/skeleton";
 import { Switch } from "@/components/ui/switch";
 import { useToast } from "@/components/ui/toast";
 import { cn } from "@/lib/utils/cn";
+import { localizePrayerName } from "@/constants/i18n";
+import { useLanguage } from "@/components/providers/language-provider";
 
 export function PrayerTimesClient({
   userId,
@@ -56,6 +58,7 @@ export function PrayerTimesClient({
   initialSettings: PrayerSettings | null;
 }) {
   const { toast } = useToast();
+  const { lang, t } = useLanguage();
 
   const [settings, setSettings] = React.useState<PrayerSettings>(() => ({
     id: initialSettings?.id ?? "",
@@ -402,7 +405,7 @@ export function PrayerTimesClient({
       <div className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
         <div>
           <h1 className="font-heading text-3xl font-semibold text-foreground">
-            Daily Prayer Times
+            {t.prayer.title}
           </h1>
           <p className="mt-1 flex flex-wrap items-center gap-2 text-sm text-muted-foreground">
             <span className="inline-flex items-center gap-1">
@@ -430,7 +433,7 @@ export function PrayerTimesClient({
             onClick={() => setActiveTab("today")}
           >
             <Clock className="h-4 w-4" />
-            Today
+            {t.prayer.today}
           </Button>
           <Button
             type="button"
@@ -439,7 +442,7 @@ export function PrayerTimesClient({
             onClick={() => setActiveTab("calendar")}
           >
             <Calendar className="h-4 w-4" />
-            Monthly Calendar
+            {t.prayer.monthlyCalendar}
           </Button>
           <Button
             type="button"
@@ -448,7 +451,7 @@ export function PrayerTimesClient({
             onClick={() => setActiveTab("settings")}
           >
             <SlidersHorizontal className="h-4 w-4" />
-            Location & Calculation
+            {t.prayer.locationCalculation}
           </Button>
         </div>
       </div>
@@ -478,18 +481,18 @@ export function PrayerTimesClient({
                 <div className="inline-flex items-center gap-2 rounded-full bg-white/15 px-3 py-1 text-xs font-medium">
                   <Compass className="h-3.5 w-3.5 text-accent" />
                   {nextPrayerInfo.isTomorrow
-                    ? "Next Prayer (Tomorrow)"
-                    : "Next Upcoming Prayer"}
+                    ? t.prayer.nextTomorrow
+                    : t.prayer.nextUpcoming}
                 </div>
                 <h2 className="font-heading mt-3 text-3xl font-semibold sm:text-4xl">
-                  {nextPrayerInfo.nextPrayer} at{" "}
+                  {localizePrayerName(nextPrayerInfo.nextPrayer, lang)} •{" "}
                   {formatPrayerClock(
                     nextPrayerInfo.nextPrayerTime,
                     settings.clock_format
                   )}
                 </h2>
                 <p className="mt-2 text-xs text-primary-foreground/80">
-                  Method: {selectedMethodName} •{" "}
+                  {t.prayer.method}: {selectedMethodName} •{" "}
                   {settings.asr_madhhab === 1 ? "Hanafi" : "Shafi'i"} Asr •{" "}
                   {settings.timezone}
                 </p>
@@ -497,7 +500,7 @@ export function PrayerTimesClient({
 
               <div className="rounded-2xl bg-black/20 px-6 py-4 text-center backdrop-blur-xs">
                 <p className="text-[11px] tracking-wider uppercase text-primary-foreground/75">
-                  Time Remaining
+                  {t.prayer.timeRemaining}
                 </p>
                 <p className="mt-1 font-mono text-3xl font-semibold tracking-wider sm:text-4xl">
                   {nextPrayerInfo.countdownFormatted}
@@ -527,12 +530,15 @@ export function PrayerTimesClient({
                 <div className="flex items-center justify-between">
                   <div>
                     <h3 className="font-heading text-lg font-semibold text-foreground">
-                      {isSunrise ? "Sunrise (Shuruq)" : prayer}
+                      {localizePrayerName(
+                        isSunrise ? "Sunrise (Shuruq)" : prayer,
+                        lang
+                      )}
                     </h3>
                     <p className="text-xs text-muted-foreground">
                       {isSunrise
-                        ? "End of Fajr window"
-                        : "Obligatory daily prayer"}
+                        ? t.prayer.endFajrWindow
+                        : t.prayer.obligatoryPrayer}
                     </p>
                   </div>
                   <Badge
@@ -545,10 +551,10 @@ export function PrayerTimesClient({
                     }
                   >
                     {isNext
-                      ? "Next"
+                      ? t.prayer.next
                       : status === "passed"
-                      ? "Passed"
-                      : "Upcoming"}
+                      ? t.prayer.passed
+                      : t.prayer.upcoming}
                   </Badge>
                 </div>
 
@@ -568,7 +574,7 @@ export function PrayerTimesClient({
         <section className="rounded-2xl border border-border bg-card p-5 shadow-xs space-y-4">
           <div className="flex items-center justify-between">
             <h2 className="font-heading text-xl font-semibold text-foreground">
-              Monthly Timetable — {monthLabel}
+              {t.prayer.monthlyTimetable} — {monthLabel}
             </h2>
             <div className="flex items-center gap-2">
               <Button
@@ -615,14 +621,24 @@ export function PrayerTimesClient({
               <table className="w-full text-left text-sm">
                 <thead>
                   <tr className="border-b border-border text-xs uppercase text-muted-foreground">
-                    <th className="py-3 pr-4">Date</th>
-                    <th className="py-3 pr-4">Hijri</th>
-                    <th className="py-3 pr-4">Fajr</th>
-                    <th className="py-3 pr-4">Sunrise</th>
-                    <th className="py-3 pr-4">Dhuhr</th>
-                    <th className="py-3 pr-4">Asr</th>
-                    <th className="py-3 pr-4">Maghrib</th>
-                    <th className="py-3">Isha</th>
+                    <th className="py-3 pr-4">{t.prayer.dateCol}</th>
+                    <th className="py-3 pr-4">{t.prayer.hijriCol}</th>
+                    <th className="py-3 pr-4">
+                      {localizePrayerName("Fajr", lang)}
+                    </th>
+                    <th className="py-3 pr-4">
+                      {localizePrayerName("Sunrise", lang)}
+                    </th>
+                    <th className="py-3 pr-4">
+                      {localizePrayerName("Dhuhr", lang)}
+                    </th>
+                    <th className="py-3 pr-4">
+                      {localizePrayerName("Asr", lang)}
+                    </th>
+                    <th className="py-3 pr-4">
+                      {localizePrayerName("Maghrib", lang)}
+                    </th>
+                    <th className="py-3">{localizePrayerName("Isha", lang)}</th>
                   </tr>
                 </thead>
                 <tbody className="divide-y divide-border/70">
@@ -665,7 +681,9 @@ export function PrayerTimesClient({
           {/* Location Settings */}
           <section className="rounded-2xl border border-border bg-card p-6 shadow-xs space-y-4">
             <div className="flex items-center justify-between">
-              <h2 className="font-heading text-lg font-semibold">Location</h2>
+              <h2 className="font-heading text-lg font-semibold">
+                {t.prayer.locationHeader}
+              </h2>
               <Button
                 type="button"
                 variant="outline"
@@ -674,13 +692,13 @@ export function PrayerTimesClient({
                 disabled={detectingLoc}
               >
                 <LocateFixed className="h-4 w-4 text-primary" />
-                {detectingLoc ? "Detecting..." : "Use My Location"}
+                {detectingLoc ? t.prayer.detecting : t.prayer.useMyLocation}
               </Button>
             </div>
 
             <div className="grid gap-4 sm:grid-cols-2">
               <div className="space-y-1.5">
-                <Label htmlFor="prayer-country">Country</Label>
+                <Label htmlFor="prayer-country">{t.prayer.country}</Label>
                 <Select
                   id="prayer-country"
                   value={
@@ -699,7 +717,7 @@ export function PrayerTimesClient({
               </div>
 
               <div className="space-y-1.5">
-                <Label htmlFor="prayer-city">City</Label>
+                <Label htmlFor="prayer-city">{t.prayer.city}</Label>
                 <Select
                   id="prayer-city"
                   value={
@@ -720,7 +738,7 @@ export function PrayerTimesClient({
 
             <div className="grid gap-4 sm:grid-cols-3">
               <div className="space-y-1.5">
-                <Label htmlFor="prayer-lat">Latitude</Label>
+                <Label htmlFor="prayer-lat">{t.prayer.latitude}</Label>
                 <Input
                   id="prayer-lat"
                   type="number"
@@ -735,7 +753,7 @@ export function PrayerTimesClient({
                 />
               </div>
               <div className="space-y-1.5">
-                <Label htmlFor="prayer-lng">Longitude</Label>
+                <Label htmlFor="prayer-lng">{t.prayer.longitude}</Label>
                 <Input
                   id="prayer-lng"
                   type="number"
@@ -750,7 +768,7 @@ export function PrayerTimesClient({
                 />
               </div>
               <div className="space-y-1.5">
-                <Label htmlFor="prayer-tz">Timezone</Label>
+                <Label htmlFor="prayer-tz">{t.prayer.timezone}</Label>
                 <Input
                   id="prayer-tz"
                   value={settings.timezone}
@@ -765,11 +783,11 @@ export function PrayerTimesClient({
           {/* Calculation & Clock Settings */}
           <section className="rounded-2xl border border-border bg-card p-6 shadow-xs space-y-4">
             <h2 className="font-heading text-lg font-semibold">
-              Calculation Method & Format
+              {t.prayer.calcFormatHeader}
             </h2>
 
             <div className="space-y-1.5">
-              <Label htmlFor="calc-method">Calculation Method</Label>
+              <Label htmlFor="calc-method">{t.prayer.calcMethod}</Label>
               <Select
                 id="calc-method"
                 value={settings.calculation_method}
@@ -790,7 +808,7 @@ export function PrayerTimesClient({
 
             <div className="grid gap-4 sm:grid-cols-3">
               <div className="space-y-1.5">
-                <Label htmlFor="asr-madhhab">Asr Madhhab</Label>
+                <Label htmlFor="asr-madhhab">{t.prayer.asrMadhhab}</Label>
                 <Select
                   id="asr-madhhab"
                   value={settings.asr_madhhab}
@@ -807,7 +825,7 @@ export function PrayerTimesClient({
               </div>
 
               <div className="space-y-1.5">
-                <Label htmlFor="high-lat">High Latitude</Label>
+                <Label htmlFor="high-lat">{t.prayer.highLat}</Label>
                 <Select
                   id="high-lat"
                   value={settings.high_latitude_method}
@@ -831,7 +849,7 @@ export function PrayerTimesClient({
               </div>
 
               <div className="space-y-1.5">
-                <Label htmlFor="clock-format">Clock Format</Label>
+                <Label htmlFor="clock-format">{t.prayer.clockFormat}</Label>
                 <Select
                   id="clock-format"
                   value={settings.clock_format}
@@ -849,14 +867,12 @@ export function PrayerTimesClient({
             </div>
 
             <div>
-              <Label className="mb-2 block">
-                Manual Minute Adjustments (-60 to +60)
-              </Label>
+              <Label className="mb-2 block">{t.prayer.manualAdj}</Label>
               <div className="grid grid-cols-3 gap-2 sm:grid-cols-6">
                 {PRAYER_ORDER.map((prayer) => (
                   <div key={prayer} className="space-y-1">
                     <span className="text-[11px] text-muted-foreground">
-                      {prayer}
+                      {localizePrayerName(prayer, lang)}
                     </span>
                     <Input
                       type="number"
@@ -886,11 +902,10 @@ export function PrayerTimesClient({
                 <Bell className="h-5 w-5 text-accent" />
                 <div>
                   <h2 className="font-heading text-lg font-semibold">
-                    Prayer Reminders
+                    {t.prayer.prayerReminders}
                   </h2>
                   <p className="text-xs text-muted-foreground">
-                    Uses browser notifications while Noor is open in a browser
-                    tab.
+                    {t.prayer.prayerRemindersSub}
                   </p>
                 </div>
               </div>
@@ -922,14 +937,14 @@ export function PrayerTimesClient({
                           }))
                         }
                       >
-                        {prayer}
+                        {localizePrayerName(prayer, lang)}
                       </Button>
                     );
                   })}
                 </div>
                 <div className="flex items-center gap-3">
                   <Label htmlFor="lead-mins" className="whitespace-nowrap">
-                    Lead Time (minutes before)
+                    {t.prayer.leadTime}
                   </Label>
                   <Select
                     id="lead-mins"
@@ -958,7 +973,7 @@ export function PrayerTimesClient({
                 onClick={() => void persistPrayerSettings(settings)}
                 disabled={savingSettings}
               >
-                {savingSettings ? "Saving..." : "Save All Prayer Preferences"}
+                {savingSettings ? t.prayer.saving : t.prayer.saveAllPrefs}
               </Button>
             </div>
           </section>

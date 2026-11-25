@@ -26,6 +26,7 @@ import {
   type PrayerScheduleDay,
 } from "@/lib/prayer/aladhan";
 import { DEFAULT_PRAYER_SETTINGS } from "@/constants/defaults";
+import { localizeCategoryName, localizePrayerName } from "@/constants/i18n";
 import { duaMatchesQuery } from "@/lib/utils/dua-helpers";
 import type {
   Category,
@@ -35,6 +36,8 @@ import type {
   UserSettings,
 } from "@/types/database";
 import { useTheme } from "@/components/providers/theme-provider";
+import { useLanguage } from "@/components/providers/language-provider";
+import { LanguageToggle } from "@/components/ui/language-toggle";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { CategoryIcon } from "@/components/ui/category-icon";
@@ -67,6 +70,7 @@ export function DashboardClient({
 }: DashboardClientProps) {
   const router = useRouter();
   const { resolvedTheme, setTheme } = useTheme();
+  const { lang, t } = useLanguage();
 
   const [query, setQuery] = React.useState("");
   const [searchFocused, setSearchFocused] = React.useState(false);
@@ -105,7 +109,7 @@ export function DashboardClient({
       try {
         const todayDate = new Date();
         const tomorrowDate = new Date(todayDate.getTime() + 86400 * 1000);
-        const [t, tm] = await Promise.all([
+        const [tDay, tmDay] = await Promise.all([
           fetchDailyPrayerSchedule({
             date: todayDate,
             latitude: effectivePrayer.latitude,
@@ -128,8 +132,8 @@ export function DashboardClient({
           }),
         ]);
         if (!cancelled) {
-          setTodaySchedule(t);
-          setTomorrowSchedule(tm);
+          setTodaySchedule(tDay);
+          setTomorrowSchedule(tmDay);
         }
       } catch {
         if (!cancelled) setPrayerError(true);
@@ -194,14 +198,16 @@ export function DashboardClient({
               السَّلَامُ عَلَيْكُمْ وَرَحْمَةُ اللَّهِ
             </p>
             <h1 className="font-heading mt-1 text-3xl font-semibold text-foreground sm:text-4xl">
-              Assalamu Alaikum, {displayName}
+              {t.dashboard.assalamuAlaikum}, {displayName}
             </h1>
             <p className="mt-1.5 text-sm text-muted-foreground">
-              Keep the duas close to your heart.
+              {t.dashboard.keepClose}
             </p>
           </div>
 
           <div className="flex flex-wrap items-center gap-2.5">
+            <LanguageToggle />
+
             <Button
               type="button"
               variant="outline"
@@ -233,7 +239,7 @@ export function DashboardClient({
             <Link href="/duas">
               <Button size="sm">
                 <Plus className="h-4 w-4" />
-                My Duas
+                {t.nav.myDuas}
               </Button>
             </Link>
           </div>
@@ -244,7 +250,7 @@ export function DashboardClient({
           <Search className="pointer-events-none absolute top-1/2 left-4 h-4 w-4 -translate-y-1/2 text-muted-foreground" />
           <Input
             aria-label="Search across your duas"
-            placeholder="Search your duas by title, Arabic, Bangla pronunciation, meaning, or tags..."
+            placeholder={t.dashboard.searchPlaceholder}
             className="h-11 rounded-2xl bg-card-soft pl-11 pr-24"
             value={query}
             onFocus={() => setSearchFocused(true)}
@@ -256,7 +262,7 @@ export function DashboardClient({
             size="sm"
             className="absolute top-1/2 right-1.5 -translate-y-1/2"
           >
-            Search
+            {t.dashboard.searchBtn}
           </Button>
 
           {searchFocused && searchMatches.length > 0 && (
@@ -288,14 +294,16 @@ export function DashboardClient({
         </form>
       </section>
 
-      {/* Statistics Cards (Real Database Values) */}
+      {/* Statistics Cards */}
       <section className="grid gap-4 sm:grid-cols-2 lg:grid-cols-5">
         <Link
           href="/duas"
           className="rounded-2xl border border-border bg-card p-5 shadow-xs transition-all hover:border-primary/40"
         >
           <div className="flex items-center justify-between text-muted-foreground">
-            <span className="text-xs font-medium uppercase">Total Duas</span>
+            <span className="text-xs font-medium uppercase">
+              {t.dashboard.totalDuas}
+            </span>
             <BookOpen className="h-4 w-4 text-primary" />
           </div>
           <p className="font-heading mt-2 text-3xl font-semibold text-foreground">
@@ -308,7 +316,9 @@ export function DashboardClient({
           className="rounded-2xl border border-border bg-card p-5 shadow-xs transition-all hover:border-primary/40"
         >
           <div className="flex items-center justify-between text-muted-foreground">
-            <span className="text-xs font-medium uppercase">Favorites</span>
+            <span className="text-xs font-medium uppercase">
+              {t.dashboard.favorites}
+            </span>
             <Heart className="h-4 w-4 text-accent" />
           </div>
           <p className="font-heading mt-2 text-3xl font-semibold text-foreground">
@@ -321,7 +331,9 @@ export function DashboardClient({
           className="rounded-2xl border border-border bg-card p-5 shadow-xs transition-all hover:border-primary/40"
         >
           <div className="flex items-center justify-between text-muted-foreground">
-            <span className="text-xs font-medium uppercase">Categories</span>
+            <span className="text-xs font-medium uppercase">
+              {t.dashboard.categories}
+            </span>
             <FolderHeart className="h-4 w-4 text-primary" />
           </div>
           <p className="font-heading mt-2 text-3xl font-semibold text-foreground">
@@ -334,7 +346,9 @@ export function DashboardClient({
           className="rounded-2xl border border-border bg-card p-5 shadow-xs transition-all hover:border-primary/40"
         >
           <div className="flex items-center justify-between text-muted-foreground">
-            <span className="text-xs font-medium uppercase">Today&apos;s Tasbih</span>
+            <span className="text-xs font-medium uppercase">
+              {t.dashboard.todaysTasbih}
+            </span>
             <Sparkles className="h-4 w-4 text-accent" />
           </div>
           <p className="font-heading mt-2 text-3xl font-semibold text-primary">
@@ -347,25 +361,26 @@ export function DashboardClient({
           className="rounded-2xl border border-border bg-card p-5 shadow-xs transition-all hover:border-primary/40"
         >
           <div className="flex items-center justify-between text-muted-foreground">
-            <span className="text-xs font-medium uppercase">Next Reminder</span>
+            <span className="text-xs font-medium uppercase">
+              {t.dashboard.nextReminder}
+            </span>
             <Bell className="h-4 w-4 text-accent" />
           </div>
           <p className="font-heading mt-2 text-xl font-semibold text-foreground">
             {userSettings?.reminder_enabled
               ? userSettings.reminder_time
-              : "Paused"}
+              : t.dashboard.paused}
           </p>
           <p className="mt-0.5 text-[11px] text-muted-foreground">
             {userSettings?.reminder_enabled
               ? userSettings.timezone
-              : "Tap to configure"}
+              : t.dashboard.tapToConfigure}
           </p>
         </Link>
       </section>
 
-      {/* Prayer Times + Tasbih & Continue Reading */}
+      {/* Prayer Times + Continue Reading */}
       <section className="grid gap-6 lg:grid-cols-12">
-        {/* Today's Prayer Schedule & Countdown */}
         <div className="lg:col-span-7 rounded-2xl border border-border bg-card p-6 shadow-xs">
           <div className="flex flex-wrap items-start justify-between gap-3">
             <div>
@@ -376,7 +391,7 @@ export function DashboardClient({
                 </span>
               </div>
               <h2 className="font-heading mt-1 text-xl font-semibold text-foreground">
-                Today&apos;s Prayer Schedule
+                {t.dashboard.todaysPrayerSchedule}
               </h2>
             </div>
 
@@ -384,7 +399,7 @@ export function DashboardClient({
               href="/prayer-times"
               className="inline-flex items-center gap-1 text-xs font-semibold text-primary hover:underline"
             >
-              Full Schedule <ArrowRight className="h-3.5 w-3.5" />
+              {t.dashboard.fullSchedule} <ArrowRight className="h-3.5 w-3.5" />
             </Link>
           </div>
 
@@ -394,7 +409,7 @@ export function DashboardClient({
             <div className="mt-4 rounded-xl border border-border bg-card-soft p-4 text-sm text-muted-foreground">
               Unable to load live prayer times right now.{" "}
               <Link href="/prayer-times" className="text-primary underline">
-                Open Prayer Times
+                {t.nav.prayerTimes}
               </Link>
             </div>
           ) : (
@@ -403,11 +418,11 @@ export function DashboardClient({
                 <div>
                   <p className="text-[11px] uppercase tracking-wider text-primary-foreground/80">
                     {nextPrayerInfo.isTomorrow
-                      ? "Next Prayer (Tomorrow)"
-                      : "Next Upcoming Prayer"}
+                      ? t.dashboard.nextPrayerTomorrow
+                      : t.dashboard.nextUpcomingPrayer}
                   </p>
                   <p className="font-heading text-2xl font-semibold">
-                    {nextPrayerInfo.nextPrayer} •{" "}
+                    {localizePrayerName(nextPrayerInfo.nextPrayer, lang)} •{" "}
                     {formatPrayerClock(
                       nextPrayerInfo.nextPrayerTime,
                       effectivePrayer.clock_format
@@ -416,7 +431,7 @@ export function DashboardClient({
                 </div>
                 <div className="text-right">
                   <p className="text-[11px] uppercase tracking-wider text-primary-foreground/80">
-                    Countdown
+                    {t.dashboard.countdown}
                   </p>
                   <p className="font-mono text-2xl font-semibold">
                     {nextPrayerInfo.countdownFormatted}
@@ -438,7 +453,7 @@ export function DashboardClient({
                       )}
                     >
                       <p className="text-[11px] font-medium text-muted-foreground">
-                        {prayer}
+                        {localizePrayerName(prayer, lang)}
                       </p>
                       <p className="mt-1 font-mono text-xs font-semibold text-foreground">
                         {formatPrayerClock(
@@ -454,37 +469,36 @@ export function DashboardClient({
           )}
         </div>
 
-        {/* Continue Reading + Quick Tasbih Access */}
         <div className="lg:col-span-5 flex flex-col gap-4">
           <div className="flex-1 rounded-2xl border border-border bg-card p-6 shadow-xs flex flex-col justify-between">
             <div>
               <div className="flex items-center justify-between">
                 <span className="text-xs font-semibold uppercase tracking-wider text-muted-foreground">
-                  Continue Reading
+                  {t.dashboard.continueReading}
                 </span>
                 <Clock className="h-4 w-4 text-accent" />
               </div>
 
               {lastRead?.dua ? (
-                <>
-                  <div className="mt-3">
-                    {lastRead.dua.category && (
-                      <Badge>{lastRead.dua.category.name}</Badge>
-                    )}
-                    <h3 className="font-heading mt-2 text-xl font-semibold text-foreground">
-                      {lastRead.dua.title}
-                    </h3>
-                    <p
-                      dir="rtl"
-                      className="font-arabic mt-2 line-clamp-2 text-right text-xl leading-[2] text-foreground/90"
-                    >
-                      {lastRead.dua.arabic_text}
-                    </p>
-                  </div>
-                </>
+                <div className="mt-3">
+                  {lastRead.dua.category && (
+                    <Badge>
+                      {localizeCategoryName(lastRead.dua.category.name, lang)}
+                    </Badge>
+                  )}
+                  <h3 className="font-heading mt-2 text-xl font-semibold text-foreground">
+                    {lastRead.dua.title}
+                  </h3>
+                  <p
+                    dir="rtl"
+                    className="font-arabic mt-2 line-clamp-2 text-right text-xl leading-[2] text-foreground/90"
+                  >
+                    {lastRead.dua.arabic_text}
+                  </p>
+                </div>
               ) : (
                 <p className="mt-3 text-sm text-muted-foreground">
-                  Open any dua from your library to resume where you left off.
+                  {t.dashboard.continueReadingEmpty}
                 </p>
               )}
             </div>
@@ -493,18 +507,19 @@ export function DashboardClient({
               {lastRead?.dua ? (
                 <Link href={`/dua/${lastRead.dua.id}`}>
                   <Button size="sm">
-                    Continue Reading <ArrowRight className="h-3.5 w-3.5" />
+                    {t.dashboard.continueReading}{" "}
+                    <ArrowRight className="h-3.5 w-3.5" />
                   </Button>
                 </Link>
               ) : (
                 <Link href="/duas">
-                  <Button size="sm">Open My Duas</Button>
+                  <Button size="sm">{t.dashboard.openMyDuas}</Button>
                 </Link>
               )}
               <Link href="/tasbih">
                 <Button size="sm" variant="secondary">
                   <Sparkles className="h-3.5 w-3.5" />
-                  Open Tasbih ({todayTasbihCount})
+                  {t.dashboard.openTasbih} ({todayTasbihCount})
                 </Button>
               </Link>
             </div>
@@ -516,13 +531,14 @@ export function DashboardClient({
       <section className="space-y-4">
         <div className="flex items-center justify-between">
           <h2 className="font-heading text-2xl font-semibold text-foreground">
-            Categories
+            {t.dashboard.categories}
           </h2>
           <Link
             href="/categories"
             className="inline-flex items-center gap-1 text-xs font-semibold text-primary hover:underline"
           >
-            Manage Categories <ArrowRight className="h-3.5 w-3.5" />
+            {t.dashboard.manageCategories}{" "}
+            <ArrowRight className="h-3.5 w-3.5" />
           </Link>
         </div>
 
@@ -538,10 +554,10 @@ export function DashboardClient({
               </div>
               <div className="min-w-0">
                 <p className="truncate text-sm font-medium text-foreground">
-                  {cat.name}
+                  {localizeCategoryName(cat.name, lang)}
                 </p>
                 <p className="text-xs text-muted-foreground">
-                  {categoryCounts[cat.id] ?? 0} duas
+                  {categoryCounts[cat.id] ?? 0} {t.dashboard.duasCount}
                 </p>
               </div>
             </Link>
@@ -554,18 +570,18 @@ export function DashboardClient({
         <div className="rounded-2xl border border-border bg-card p-6 shadow-xs">
           <div className="flex items-center justify-between">
             <h2 className="font-heading text-xl font-semibold text-foreground">
-              Recently Added Duas
+              {t.dashboard.recentlyAddedDuas}
             </h2>
             <Link
               href="/duas"
               className="text-xs font-semibold text-primary hover:underline"
             >
-              View All
+              {t.dashboard.viewAll}
             </Link>
           </div>
           {recentDuas.length === 0 ? (
             <p className="mt-4 text-sm text-muted-foreground">
-              No duas saved yet. Add your first dua in My Duas.
+              {t.dashboard.noDuasSavedYet}
             </p>
           ) : (
             <div className="mt-4 space-y-3">
@@ -580,7 +596,10 @@ export function DashboardClient({
                       {dua.title}
                     </p>
                     <p className="text-xs text-muted-foreground">
-                      {dua.category?.name ?? "Personal"}
+                      {localizeCategoryName(
+                        dua.category?.name ?? "Personal Duas",
+                        lang
+                      )}
                     </p>
                   </div>
                   <span
@@ -598,18 +617,18 @@ export function DashboardClient({
         <div className="rounded-2xl border border-border bg-card p-6 shadow-xs">
           <div className="flex items-center justify-between">
             <h2 className="font-heading text-xl font-semibold text-foreground">
-              My Favorites
+              {t.dashboard.myFavorites}
             </h2>
             <Link
               href="/favorites"
               className="text-xs font-semibold text-primary hover:underline"
             >
-              View All
+              {t.dashboard.viewAll}
             </Link>
           </div>
           {favorites.length === 0 ? (
             <p className="mt-4 text-sm text-muted-foreground">
-              Favorite any dua while browsing or reading to see it here.
+              {t.dashboard.noFavoritesYet}
             </p>
           ) : (
             <div className="mt-4 space-y-3">

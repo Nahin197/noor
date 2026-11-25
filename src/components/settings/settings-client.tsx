@@ -21,6 +21,8 @@ import type {
   UserSettings,
 } from "@/types/database";
 import { useTheme } from "@/components/providers/theme-provider";
+import { useLanguage } from "@/components/providers/language-provider";
+import { LanguageToggle } from "@/components/ui/language-toggle";
 import { Button } from "@/components/ui/button";
 import { ConfirmDialog } from "@/components/ui/confirm-dialog";
 import { Input, Label, Select } from "@/components/ui/form-controls";
@@ -40,6 +42,7 @@ export function SettingsClient({
 }: SettingsClientProps) {
   const router = useRouter();
   const { setTheme } = useTheme();
+  const { t } = useLanguage();
   const { toast } = useToast();
 
   const [displayName, setDisplayName] = React.useState(
@@ -333,26 +336,34 @@ export function SettingsClient({
     <div className="space-y-8 max-w-4xl">
       <div>
         <h1 className="font-heading text-3xl font-semibold text-foreground">
-          Settings
+          {t.settings.title}
         </h1>
         <p className="mt-1 text-sm text-muted-foreground">
-          Personalize your reading experience, reminders, account, and backups.
+          {t.settings.subtitle}
         </p>
       </div>
 
       <form onSubmit={handleSavePreferences} className="space-y-6">
         {/* Profile & Appearance */}
         <section className="rounded-2xl border border-border bg-card p-6 shadow-xs space-y-4">
-          <div className="flex items-center gap-2.5">
-            <Palette className="h-5 w-5 text-primary" />
-            <h2 className="font-heading text-xl font-semibold">
-              Appearance & Profile
-            </h2>
+          <div className="flex flex-wrap items-center justify-between gap-3">
+            <div className="flex items-center gap-2.5">
+              <Palette className="h-5 w-5 text-primary" />
+              <h2 className="font-heading text-xl font-semibold">
+                {t.settings.appearanceProfile}
+              </h2>
+            </div>
+            <div className="flex items-center gap-2">
+              <span className="text-xs text-muted-foreground">
+                {t.settings.interfaceLanguage}
+              </span>
+              <LanguageToggle />
+            </div>
           </div>
 
           <div className="grid gap-4 sm:grid-cols-2">
             <div className="space-y-1.5">
-              <Label htmlFor="settings-name">Display Name</Label>
+              <Label htmlFor="settings-name">{t.settings.displayName}</Label>
               <Input
                 id="settings-name"
                 value={displayName}
@@ -362,7 +373,7 @@ export function SettingsClient({
             </div>
 
             <div className="space-y-1.5">
-              <Label htmlFor="settings-theme">Theme</Label>
+              <Label htmlFor="settings-theme">{t.settings.theme}</Label>
               <Select
                 id="settings-theme"
                 value={themePref}
@@ -372,9 +383,9 @@ export function SettingsClient({
                   setTheme(val);
                 }}
               >
-                <option value="light">Light Mode</option>
-                <option value="dark">Dark Mode</option>
-                <option value="system">System Default</option>
+                <option value="light">{t.settings.lightMode}</option>
+                <option value="dark">{t.settings.darkMode}</option>
+                <option value="system">{t.settings.systemDefault}</option>
               </Select>
             </div>
           </div>
@@ -385,13 +396,13 @@ export function SettingsClient({
           <div className="flex items-center gap-2.5">
             <BookOpen className="h-5 w-5 text-primary" />
             <h2 className="font-heading text-xl font-semibold">
-              Reading Preferences
+              {t.settings.readingPrefs}
             </h2>
           </div>
 
           <div className="grid gap-4 sm:grid-cols-4">
             <div className="space-y-1.5">
-              <Label htmlFor="arabic-font">Arabic Font</Label>
+              <Label htmlFor="arabic-font">{t.settings.arabicFont}</Label>
               <Select
                 id="arabic-font"
                 value={arabicFont}
@@ -405,7 +416,7 @@ export function SettingsClient({
             </div>
 
             <div className="space-y-1.5">
-              <Label htmlFor="arabic-size">Arabic Size (px)</Label>
+              <Label htmlFor="arabic-size">{t.settings.arabicSize}</Label>
               <Input
                 id="arabic-size"
                 type="number"
@@ -417,7 +428,7 @@ export function SettingsClient({
             </div>
 
             <div className="space-y-1.5">
-              <Label htmlFor="bangla-size">Bangla Size (px)</Label>
+              <Label htmlFor="bangla-size">{t.settings.banglaSize}</Label>
               <Input
                 id="bangla-size"
                 type="number"
@@ -429,7 +440,7 @@ export function SettingsClient({
             </div>
 
             <div className="space-y-1.5">
-              <Label htmlFor="english-size">English Size (px)</Label>
+              <Label htmlFor="english-size">{t.settings.englishSize}</Label>
               <Input
                 id="english-size"
                 type="number"
@@ -443,7 +454,9 @@ export function SettingsClient({
 
           <div className="grid gap-3 pt-2 sm:grid-cols-2">
             <div className="flex items-center justify-between rounded-xl border border-border bg-card-soft px-4 py-3">
-              <span className="text-sm font-medium">Show Arabic Text</span>
+              <span className="text-sm font-medium">
+                {t.settings.showArabic}
+              </span>
               <Switch
                 checked={showArabic}
                 onCheckedChange={setShowArabic}
@@ -452,7 +465,7 @@ export function SettingsClient({
             </div>
             <div className="flex items-center justify-between rounded-xl border border-border bg-card-soft px-4 py-3">
               <span className="text-sm font-medium">
-                Show Bangla Pronunciation
+                {t.settings.showBanglaPron}
               </span>
               <Switch
                 checked={showPronunciation}
@@ -461,7 +474,9 @@ export function SettingsClient({
               />
             </div>
             <div className="flex items-center justify-between rounded-xl border border-border bg-card-soft px-4 py-3">
-              <span className="text-sm font-medium">Show Bangla Meaning</span>
+              <span className="text-sm font-medium">
+                {t.settings.showBanglaMeaning}
+              </span>
               <Switch
                 checked={showMeaning}
                 onCheckedChange={setShowMeaning}
@@ -470,7 +485,7 @@ export function SettingsClient({
             </div>
             <div className="flex items-center justify-between rounded-xl border border-border bg-card-soft px-4 py-3">
               <span className="text-sm font-medium">
-                Show English Translation
+                {t.settings.showEnglish}
               </span>
               <Switch
                 checked={showEnglish}
@@ -488,11 +503,10 @@ export function SettingsClient({
               <Bell className="h-5 w-5 text-accent" />
               <div>
                 <h2 className="font-heading text-xl font-semibold">
-                  Daily Dua Reminder
+                  {t.settings.dailyReminder}
                 </h2>
                 <p className="text-xs text-muted-foreground">
-                  Browser notifications fire at your chosen time while Noor is
-                  open.
+                  {t.settings.dailyReminderSub}
                 </p>
               </div>
             </div>
@@ -505,7 +519,7 @@ export function SettingsClient({
 
           <div className="grid gap-4 sm:grid-cols-2">
             <div className="space-y-1.5">
-              <Label htmlFor="rem-time">Reminder Time</Label>
+              <Label htmlFor="rem-time">{t.settings.reminderTime}</Label>
               <Input
                 id="rem-time"
                 type="time"
@@ -515,7 +529,7 @@ export function SettingsClient({
             </div>
             <div className="space-y-1.5">
               <div className="flex items-center justify-between">
-                <Label htmlFor="rem-tz">Timezone</Label>
+                <Label htmlFor="rem-tz">{t.settings.timezone}</Label>
                 <button
                   type="button"
                   onClick={() =>
@@ -526,7 +540,7 @@ export function SettingsClient({
                   }
                   className="text-xs font-medium text-primary hover:underline"
                 >
-                  Detect Browser Timezone
+                  {t.settings.detectTimezone}
                 </button>
               </div>
               <Input
@@ -536,7 +550,7 @@ export function SettingsClient({
               />
             </div>
             <div className="space-y-1.5 sm:col-span-2">
-              <Label htmlFor="rem-msg">Reminder Message</Label>
+              <Label htmlFor="rem-msg">{t.settings.reminderMessage}</Label>
               <Input
                 id="rem-msg"
                 value={reminderMessage}
@@ -548,7 +562,7 @@ export function SettingsClient({
 
         <div className="flex justify-end">
           <Button type="submit" disabled={savingAll}>
-            {savingAll ? "Saving..." : "Save Preferences"}
+            {savingAll ? t.settings.saving : t.settings.savePrefs}
           </Button>
         </div>
       </form>
@@ -556,11 +570,10 @@ export function SettingsClient({
       {/* Data Management */}
       <section className="rounded-2xl border border-border bg-card p-6 shadow-xs space-y-4">
         <h2 className="font-heading text-xl font-semibold">
-          Data Management & Backup
+          {t.settings.dataManagement}
         </h2>
         <p className="text-sm text-muted-foreground">
-          Export your entire personal dua collection as JSON or restore from a
-          validated Noor backup file.
+          {t.settings.dataManagementSub}
         </p>
         <div className="flex flex-wrap items-center gap-3">
           <Button
@@ -570,7 +583,7 @@ export function SettingsClient({
             disabled={exporting}
           >
             <Download className="h-4 w-4" />
-            {exporting ? "Exporting..." : "Export Duas (JSON)"}
+            {exporting ? "..." : t.settings.exportJson}
           </Button>
 
           <input
@@ -587,7 +600,7 @@ export function SettingsClient({
             disabled={importing}
           >
             <Upload className="h-4 w-4" />
-            {importing ? "Importing..." : "Import Backup JSON"}
+            {importing ? "..." : t.settings.importJson}
           </Button>
         </div>
       </section>
@@ -597,9 +610,11 @@ export function SettingsClient({
         <div className="flex items-center gap-2.5">
           <User className="h-5 w-5 text-primary" />
           <div>
-            <h2 className="font-heading text-xl font-semibold">Account</h2>
+            <h2 className="font-heading text-xl font-semibold">
+              {t.settings.account}
+            </h2>
             <p className="text-xs text-muted-foreground">
-              Signed in as {userEmail}
+              {t.settings.signedInAs} {userEmail}
             </p>
           </div>
         </div>
@@ -609,7 +624,7 @@ export function SettingsClient({
           className="grid gap-4 border-t border-border pt-4 sm:grid-cols-3 sm:items-end"
         >
           <div className="space-y-1.5">
-            <Label htmlFor="new-pw">New Password</Label>
+            <Label htmlFor="new-pw">{t.settings.newPw}</Label>
             <Input
               id="new-pw"
               type="password"
@@ -619,24 +634,24 @@ export function SettingsClient({
             />
           </div>
           <div className="space-y-1.5">
-            <Label htmlFor="confirm-pw">Confirm Password</Label>
+            <Label htmlFor="confirm-pw">{t.settings.confirmPw}</Label>
             <Input
               id="confirm-pw"
               type="password"
-              placeholder="Re-enter password"
+              placeholder="••••••••"
               value={confirmPassword}
               onChange={(e) => setConfirmPassword(e.target.value)}
             />
           </div>
           <Button type="submit" variant="outline" disabled={updatingPassword}>
-            {updatingPassword ? "Updating..." : "Change Password"}
+            {updatingPassword ? "..." : t.settings.changePw}
           </Button>
         </form>
 
         <div className="flex flex-wrap items-center justify-between gap-3 border-t border-border pt-4">
           <Button type="button" variant="outline" onClick={handleLogout}>
             <LogOut className="h-4 w-4" />
-            Logout
+            {t.settings.logout}
           </Button>
 
           <Button
@@ -645,7 +660,7 @@ export function SettingsClient({
             onClick={() => setDeleteDialogOpen(true)}
           >
             <ShieldAlert className="h-4 w-4" />
-            Delete Account
+            {t.settings.deleteAccount}
           </Button>
         </div>
       </section>

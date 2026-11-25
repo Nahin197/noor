@@ -4,6 +4,8 @@ import * as React from "react";
 import Link from "next/link";
 import { BookOpen, Clock, History, Trash2 } from "lucide-react";
 import { formatDateTime } from "@/lib/utils/dua-helpers";
+import { localizeCategoryName } from "@/constants/i18n";
+import { useLanguage } from "@/components/providers/language-provider";
 import type { ReadingHistoryItem } from "@/types/database";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
@@ -17,6 +19,7 @@ export function RecentlyReadClient({
   initialHistory: ReadingHistoryItem[];
 }) {
   const { toast } = useToast();
+  const { lang, t } = useLanguage();
   const [history, setHistory] =
     React.useState<ReadingHistoryItem[]>(initialHistory);
   const [confirmOpen, setConfirmOpen] = React.useState(false);
@@ -52,17 +55,17 @@ export function RecentlyReadClient({
       <div className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
         <div>
           <h1 className="font-heading text-3xl font-semibold text-foreground">
-            Recently Read
+            {t.recentlyReadPage.title}
           </h1>
           <p className="mt-1 text-sm text-muted-foreground">
-            Return directly to the supplications you opened most recently.
+            {t.recentlyReadPage.subtitle}
           </p>
         </div>
 
         {validItems.length > 0 && (
           <Button variant="outline" onClick={() => setConfirmOpen(true)}>
             <Trash2 className="h-4 w-4" />
-            Clear Reading History
+            {t.recentlyReadPage.clearHistory}
           </Button>
         )}
       </div>
@@ -70,13 +73,13 @@ export function RecentlyReadClient({
       {validItems.length === 0 ? (
         <EmptyState
           icon={<History className="h-6 w-6" />}
-          title="No reading history yet"
-          description="When you open a dua to read it, Noor records it here so you can easily continue reading."
+          title={t.recentlyReadPage.emptyTitle}
+          description={t.recentlyReadPage.emptyDesc}
           action={
             <Link href="/duas">
               <Button>
                 <BookOpen className="h-4 w-4" />
-                Explore My Duas
+                {t.recentlyReadPage.exploreDuas}
               </Button>
             </Link>
           }
@@ -86,10 +89,13 @@ export function RecentlyReadClient({
           {latest?.dua && (
             <div className="rounded-2xl border border-primary/25 bg-card p-6 shadow-xs">
               <div className="flex flex-wrap items-center justify-between gap-2">
-                <Badge variant="primary">Continue Reading</Badge>
+                <Badge variant="primary">
+                  {t.recentlyReadPage.continueReading}
+                </Badge>
                 <span className="inline-flex items-center gap-1.5 text-xs text-muted-foreground">
                   <Clock className="h-3.5 w-3.5" />
-                  Last read {formatDateTime(latest.last_read_at)}
+                  {t.recentlyReadPage.lastRead}{" "}
+                  {formatDateTime(latest.last_read_at)}
                 </span>
               </div>
               <h2 className="font-heading mt-3 text-2xl font-semibold text-foreground">
@@ -103,10 +109,12 @@ export function RecentlyReadClient({
               </p>
               <div className="mt-4 flex items-center justify-between">
                 {latest.dua.category && (
-                  <Badge>{latest.dua.category.name}</Badge>
+                  <Badge>
+                    {localizeCategoryName(latest.dua.category.name, lang)}
+                  </Badge>
                 )}
                 <Link href={`/dua/${latest.dua.id}`}>
-                  <Button>Continue Reading</Button>
+                  <Button>{t.recentlyReadPage.continueReading}</Button>
                 </Link>
               </div>
             </div>
@@ -123,10 +131,13 @@ export function RecentlyReadClient({
                   <div className="min-w-0 flex-1">
                     <div className="flex flex-wrap items-center gap-2">
                       {entry.dua.category && (
-                        <Badge>{entry.dua.category.name}</Badge>
+                        <Badge>
+                          {localizeCategoryName(entry.dua.category.name, lang)}
+                        </Badge>
                       )}
                       <span className="text-xs text-muted-foreground">
-                        Read {formatDateTime(entry.last_read_at)}
+                        {t.recentlyReadPage.readPrefix}{" "}
+                        {formatDateTime(entry.last_read_at)}
                       </span>
                     </div>
                     <h3 className="font-heading mt-2 text-lg font-semibold text-foreground">
@@ -142,7 +153,7 @@ export function RecentlyReadClient({
                   <Link href={`/dua/${entry.dua.id}`} className="shrink-0">
                     <Button variant="secondary" size="sm">
                       <BookOpen className="h-3.5 w-3.5" />
-                      Open Dua
+                      {t.recentlyReadPage.openDua}
                     </Button>
                   </Link>
                 </div>

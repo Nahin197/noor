@@ -3,13 +3,16 @@
 import * as React from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
+import { useLanguage } from "@/components/providers/language-provider";
 import { Button } from "@/components/ui/button";
 import { Input, Label } from "@/components/ui/form-controls";
 import { useToast } from "@/components/ui/toast";
+import { cn } from "@/lib/utils/cn";
 
 export default function SignupPage() {
   const router = useRouter();
   const { toast } = useToast();
+  const { lang, t } = useLanguage();
 
   const [displayName, setDisplayName] = React.useState("");
   const [email, setEmail] = React.useState("");
@@ -49,8 +52,11 @@ export default function SignupPage() {
       }
 
       toast({
-        title: "Assalamu Alaikum!",
-        description: "Your personal Noor library is ready.",
+        title: lang === "bn" ? "আসসালামু আলাইকুম!" : "Assalamu Alaikum!",
+        description:
+          lang === "bn"
+            ? "আপনার ব্যক্তিগত নূর লাইব্রেরি প্রস্তুত।"
+            : "Your personal Noor library is ready.",
         variant: "success",
       });
       router.push("/dashboard");
@@ -63,13 +69,11 @@ export default function SignupPage() {
   };
 
   return (
-    <div>
+    <div className={cn(lang === "bn" && "font-bengali")}>
       <h1 className="font-heading text-2xl font-semibold text-foreground">
-        Create Your Sanctuary
+        {t.auth.createSanctuary}
       </h1>
-      <p className="mt-1 text-sm text-muted-foreground">
-        Begin your private collection of duas, adhkar, and daily remembrance.
-      </p>
+      <p className="mt-1 text-sm text-muted-foreground">{t.auth.signUpSub}</p>
 
       {errorMsg && (
         <div
@@ -82,7 +86,7 @@ export default function SignupPage() {
 
       <form onSubmit={handleSubmit} className="mt-6 space-y-4">
         <div className="space-y-1.5">
-          <Label htmlFor="displayName">Your Name</Label>
+          <Label htmlFor="displayName">{t.auth.yourName}</Label>
           <Input
             id="displayName"
             type="text"
@@ -94,7 +98,7 @@ export default function SignupPage() {
         </div>
 
         <div className="space-y-1.5">
-          <Label htmlFor="email">Email Address</Label>
+          <Label htmlFor="email">{t.auth.email}</Label>
           <Input
             id="email"
             type="email"
@@ -107,7 +111,7 @@ export default function SignupPage() {
         </div>
 
         <div className="space-y-1.5">
-          <Label htmlFor="password">Password</Label>
+          <Label htmlFor="password">{t.auth.password}</Label>
           <Input
             id="password"
             type="password"
@@ -120,27 +124,27 @@ export default function SignupPage() {
         </div>
 
         <div className="space-y-1.5">
-          <Label htmlFor="confirmPassword">Confirm Password</Label>
+          <Label htmlFor="confirmPassword">{t.auth.confirmPassword}</Label>
           <Input
             id="confirmPassword"
             type="password"
             autoComplete="new-password"
             required
-            placeholder="Re-enter your password"
+            placeholder="••••••••"
             value={confirmPassword}
             onChange={(e) => setConfirmPassword(e.target.value)}
           />
         </div>
 
         <Button type="submit" className="w-full" disabled={loading}>
-          {loading ? "Creating account..." : "Create Account"}
+          {loading ? t.auth.creatingAccount : t.auth.createAccountBtn}
         </Button>
       </form>
 
       <p className="mt-6 text-center text-sm text-muted-foreground">
-        Already have an account?{" "}
+        {t.auth.alreadyHaveAccount}{" "}
         <Link href="/login" className="font-medium text-primary hover:underline">
-          Sign in
+          {t.auth.signInLink}
         </Link>
       </p>
     </div>

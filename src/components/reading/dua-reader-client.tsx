@@ -18,6 +18,8 @@ import {
   VolumeX,
 } from "lucide-react";
 import { formatDuaForCopy } from "@/lib/utils/dua-helpers";
+import { localizeCategoryName, localizeSourceType } from "@/constants/i18n";
+import { useLanguage } from "@/components/providers/language-provider";
 import type { Dua, UserSettings } from "@/types/database";
 import { DEFAULT_USER_SETTINGS } from "@/constants/defaults";
 import { Badge } from "@/components/ui/badge";
@@ -38,6 +40,7 @@ export function DuaReaderClient({
   initialSettings,
 }: DuaReaderClientProps) {
   const { toast } = useToast();
+  const { lang, t } = useLanguage();
   const [dua, setDua] = React.useState<Dua>(initialDua);
 
   const [arabicSize, setArabicSize] = React.useState(
@@ -297,7 +300,7 @@ export function DuaReaderClient({
             className="inline-flex items-center gap-2 text-sm font-medium text-muted-foreground transition-colors hover:text-primary"
           >
             <ArrowLeft className="h-4 w-4" />
-            Back to My Duas
+            {t.reader.backToDuas}
           </Link>
 
           <div className="flex flex-wrap items-center gap-2">
@@ -316,7 +319,7 @@ export function DuaReaderClient({
                   dua.is_favorite && "fill-accent text-accent"
                 )}
               />
-              {dua.is_favorite ? "Favorited" : "Favorite"}
+              {dua.is_favorite ? t.reader.favorited : t.reader.favorite}
             </Button>
 
             <Button
@@ -332,7 +335,7 @@ export function DuaReaderClient({
                   bookmarked && "fill-primary text-primary"
                 )}
               />
-              {bookmarked ? "Bookmarked" : "Bookmark"}
+              {bookmarked ? t.reader.bookmarked : t.reader.bookmark}
             </Button>
 
             <Button
@@ -347,7 +350,7 @@ export function DuaReaderClient({
               ) : (
                 <Volume2 className="h-4 w-4" />
               )}
-              {speaking ? "Stop" : "Listen"}
+              {speaking ? t.reader.stop : t.reader.listen}
             </Button>
 
             <div className="relative">
@@ -362,37 +365,37 @@ export function DuaReaderClient({
                 ) : (
                   <Copy className="h-4 w-4" />
                 )}
-                Copy
+                {t.reader.copy}
               </Button>
               {copyMenuOpen && (
-                <div className="absolute right-0 z-30 mt-2 w-52 rounded-xl border border-border bg-card p-1.5 shadow-lg">
+                <div className="absolute right-0 z-30 mt-2 w-56 rounded-xl border border-border bg-card p-1.5 shadow-lg">
                   <button
                     type="button"
                     onClick={() => handleCopy("arabic")}
                     className="w-full rounded-lg px-3 py-2 text-left text-sm hover:bg-muted"
                   >
-                    Copy Arabic
+                    {t.reader.copyArabic}
                   </button>
                   <button
                     type="button"
                     onClick={() => handleCopy("pronunciation")}
                     className="w-full rounded-lg px-3 py-2 text-left text-sm hover:bg-muted"
                   >
-                    Copy Bangla Pronunciation
+                    {t.reader.copyPronunciation}
                   </button>
                   <button
                     type="button"
                     onClick={() => handleCopy("meaning")}
                     className="w-full rounded-lg px-3 py-2 text-left text-sm hover:bg-muted"
                   >
-                    Copy Bangla Meaning
+                    {t.reader.copyMeaning}
                   </button>
                   <button
                     type="button"
                     onClick={() => handleCopy("complete")}
                     className="w-full rounded-lg px-3 py-2 text-left text-sm font-medium text-primary hover:bg-muted"
                   >
-                    Copy Complete Dua
+                    {t.reader.copyComplete}
                   </button>
                 </div>
               )}
@@ -406,14 +409,16 @@ export function DuaReaderClient({
               aria-expanded={showControls}
             >
               <SlidersHorizontal className="h-4 w-4" />
-              Text & Display
+              {t.reader.textDisplay}
             </Button>
           </div>
         </div>
 
         <div className="mt-5 flex flex-wrap items-center gap-2">
-          {dua.category && <Badge>{dua.category.name}</Badge>}
-          {dua.is_sample && <Badge variant="gold">Sample Dua</Badge>}
+          {dua.category && (
+            <Badge>{localizeCategoryName(dua.category.name, lang)}</Badge>
+          )}
+          {dua.is_sample && <Badge variant="gold">{t.duas.sampleBadge}</Badge>}
           {dua.tags?.map((tag) => (
             <Badge key={tag} variant="outline">
               #{tag}
@@ -430,7 +435,7 @@ export function DuaReaderClient({
           <div className="mt-5 rounded-2xl border border-border bg-card-soft p-4 space-y-4">
             <div className="grid gap-4 sm:grid-cols-3">
               <div className="flex items-center justify-between rounded-xl bg-card px-3 py-2 border border-border">
-                <span className="text-xs font-medium">Arabic Size</span>
+                <span className="text-xs font-medium">{t.reader.arabicSize}</span>
                 <div className="flex items-center gap-1.5">
                   <button
                     type="button"
@@ -455,7 +460,7 @@ export function DuaReaderClient({
               </div>
 
               <div className="flex items-center justify-between rounded-xl bg-card px-3 py-2 border border-border">
-                <span className="text-xs font-medium">Bangla Size</span>
+                <span className="text-xs font-medium">{t.reader.banglaSize}</span>
                 <div className="flex items-center gap-1.5">
                   <button
                     type="button"
@@ -480,7 +485,7 @@ export function DuaReaderClient({
               </div>
 
               <div className="flex items-center justify-between rounded-xl bg-card px-3 py-2 border border-border">
-                <span className="text-xs font-medium">English Size</span>
+                <span className="text-xs font-medium">{t.reader.englishSize}</span>
                 <div className="flex items-center gap-1.5">
                   <button
                     type="button"
@@ -517,7 +522,7 @@ export function DuaReaderClient({
                 ) : (
                   <EyeOff className="h-3.5 w-3.5" />
                 )}
-                Arabic
+                {t.reader.arabicLabel}
               </Button>
               <Button
                 type="button"
@@ -535,7 +540,7 @@ export function DuaReaderClient({
                 ) : (
                   <EyeOff className="h-3.5 w-3.5" />
                 )}
-                Bangla Pronunciation
+                {t.reader.banglaPronLabel}
               </Button>
               <Button
                 type="button"
@@ -550,7 +555,7 @@ export function DuaReaderClient({
                 ) : (
                   <EyeOff className="h-3.5 w-3.5" />
                 )}
-                Bangla Meaning
+                {t.reader.banglaMeaningLabel}
               </Button>
               <Button
                 type="button"
@@ -565,7 +570,7 @@ export function DuaReaderClient({
                 ) : (
                   <EyeOff className="h-3.5 w-3.5" />
                 )}
-                English Translation
+                {t.reader.englishLabel}
               </Button>
             </div>
           </div>
@@ -577,14 +582,14 @@ export function DuaReaderClient({
         <section className="rounded-3xl border border-border bg-card p-6 shadow-xs sm:p-10">
           <div className="mb-4 flex items-center justify-between">
             <span className="text-xs font-semibold tracking-wider text-muted-foreground uppercase">
-              Original Arabic
+              {t.reader.originalArabic}
             </span>
             <button
               type="button"
               onClick={() => handleCopy("arabic")}
               className="inline-flex items-center gap-1.5 text-xs font-medium text-primary hover:underline"
             >
-              <Copy className="h-3.5 w-3.5" /> Copy Arabic
+              <Copy className="h-3.5 w-3.5" /> {t.reader.copyArabic}
             </button>
           </div>
           <p
@@ -608,14 +613,14 @@ export function DuaReaderClient({
         <section className="rounded-2xl border border-border bg-card p-6 shadow-xs">
           <div className="mb-3 flex items-center justify-between">
             <span className="text-xs font-semibold tracking-wider text-muted-foreground uppercase">
-              Bangla Pronunciation (বাংলা উচ্চারণ)
+              {t.reader.banglaPronHeader}
             </span>
             <button
               type="button"
               onClick={() => handleCopy("pronunciation")}
               className="inline-flex items-center gap-1.5 text-xs font-medium text-primary hover:underline"
             >
-              <Copy className="h-3.5 w-3.5" /> Copy
+              <Copy className="h-3.5 w-3.5" /> {t.reader.copy}
             </button>
           </div>
           <p
@@ -633,14 +638,14 @@ export function DuaReaderClient({
         <section className="rounded-2xl border border-border bg-card-soft p-6 shadow-xs">
           <div className="mb-3 flex items-center justify-between">
             <span className="text-xs font-semibold tracking-wider text-muted-foreground uppercase">
-              Bangla Meaning (বাংলা অর্থ)
+              {t.reader.banglaMeaningHeader}
             </span>
             <button
               type="button"
               onClick={() => handleCopy("meaning")}
               className="inline-flex items-center gap-1.5 text-xs font-medium text-primary hover:underline"
             >
-              <Copy className="h-3.5 w-3.5" /> Copy
+              <Copy className="h-3.5 w-3.5" /> {t.reader.copy}
             </button>
           </div>
           <p
@@ -657,7 +662,7 @@ export function DuaReaderClient({
       {showEnglish && dua.english_translation && (
         <section className="rounded-2xl border border-border bg-card p-6 shadow-xs">
           <span className="text-xs font-semibold tracking-wider text-muted-foreground uppercase">
-            English Translation
+            {t.reader.englishHeader}
           </span>
           <p
             style={{ fontSize: `${englishSize}px` }}
@@ -671,13 +676,13 @@ export function DuaReaderClient({
       {/* Section 5: Source & Reference */}
       <section className="rounded-2xl border border-border bg-card p-6 shadow-xs">
         <span className="text-xs font-semibold tracking-wider text-muted-foreground uppercase">
-          Source & Reference
+          {t.reader.sourceHeader}
         </span>
         <div className="mt-3 flex flex-wrap items-center gap-3 text-sm text-foreground">
-          <Badge variant="gold">{dua.source_type}</Badge>
-          <span>
-            {dua.source_reference || "Personal collection (no reference noted)"}
-          </span>
+          <Badge variant="gold">
+            {localizeSourceType(dua.source_type, lang)}
+          </Badge>
+          <span>{dua.source_reference || t.reader.noRef}</span>
         </div>
       </section>
 
@@ -685,7 +690,7 @@ export function DuaReaderClient({
       <section className="rounded-2xl border border-border bg-card p-6 shadow-xs">
         <div className="flex items-center justify-between">
           <span className="text-xs font-semibold tracking-wider text-muted-foreground uppercase">
-            Personal Notes
+            {t.reader.notesHeader}
           </span>
           {!editingNotes && (
             <Button
@@ -698,7 +703,7 @@ export function DuaReaderClient({
               }}
             >
               <Edit3 className="h-3.5 w-3.5" />
-              {dua.personal_notes ? "Edit Notes" : "Add Notes"}
+              {dua.personal_notes ? t.reader.editNotes : t.reader.addNotes}
             </Button>
           )}
         </div>
@@ -718,7 +723,7 @@ export function DuaReaderClient({
                 size="sm"
                 onClick={() => setEditingNotes(false)}
               >
-                Cancel
+                {t.reader.cancel}
               </Button>
               <Button
                 type="button"
@@ -726,14 +731,13 @@ export function DuaReaderClient({
                 onClick={handleSaveNotes}
                 disabled={savingNotes}
               >
-                {savingNotes ? "Saving..." : "Save Notes"}
+                {savingNotes ? "..." : t.reader.saveNotes}
               </Button>
             </div>
           </div>
         ) : (
           <p className="mt-3 text-sm leading-relaxed text-muted-foreground whitespace-pre-line">
-            {dua.personal_notes ||
-              "No personal notes yet. Click Add Notes to write your own reflection."}
+            {dua.personal_notes || t.reader.noNotes}
           </p>
         )}
       </section>

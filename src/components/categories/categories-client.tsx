@@ -4,6 +4,8 @@ import * as React from "react";
 import Link from "next/link";
 import { ArrowRight, Edit3, FolderHeart, Plus, Trash2 } from "lucide-react";
 import { categorySchema } from "@/lib/validations/noor";
+import { localizeCategoryName } from "@/constants/i18n";
+import { useLanguage } from "@/components/providers/language-provider";
 import type { Category } from "@/types/database";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
@@ -26,6 +28,7 @@ export function CategoriesClient({
   duaCounts: initialCounts,
 }: CategoriesClientProps) {
   const { toast } = useToast();
+  const { lang, t } = useLanguage();
   const [categories, setCategories] =
     React.useState<Category[]>(initialCategories);
   const [duaCounts, setDuaCounts] = React.useState(initialCounts);
@@ -177,27 +180,27 @@ export function CategoriesClient({
       <div className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
         <div>
           <h1 className="font-heading text-3xl font-semibold text-foreground">
-            Categories
+            {t.categoriesPage.title}
           </h1>
           <p className="mt-1 text-sm text-muted-foreground">
-            Organize your supplications by moment, worship, and intention.
+            {t.categoriesPage.subtitle}
           </p>
         </div>
         <Button onClick={openAdd}>
           <Plus className="h-4 w-4" />
-          Add Custom Category
+          {t.categoriesPage.addCustom}
         </Button>
       </div>
 
       {categories.length === 0 ? (
         <EmptyState
           icon={<FolderHeart className="h-6 w-6" />}
-          title="No categories found"
-          description="Create your first category to start organizing your duas."
+          title={t.categoriesPage.emptyTitle}
+          description={t.categoriesPage.emptyDesc}
           action={
             <Button onClick={openAdd}>
               <Plus className="h-4 w-4" />
-              Create Category
+              {t.categoriesPage.createCategory}
             </Button>
           }
         />
@@ -241,10 +244,12 @@ export function CategoriesClient({
 
                   <div className="mt-4 flex items-center gap-2">
                     <h2 className="font-heading text-lg font-semibold text-foreground">
-                      {cat.name}
+                      {localizeCategoryName(cat.name, lang)}
                     </h2>
                     {cat.is_default && (
-                      <Badge variant="outline">Default</Badge>
+                      <Badge variant="outline">
+                        {t.categoriesPage.defaultBadge}
+                      </Badge>
                     )}
                   </div>
                   <p className="mt-1.5 text-sm text-muted-foreground">
@@ -254,13 +259,17 @@ export function CategoriesClient({
 
                 <div className="mt-5 flex items-center justify-between border-t border-border/70 pt-4">
                   <span className="text-xs font-medium text-muted-foreground">
-                    {count} {count === 1 ? "dua" : "duas"}
+                    {count}{" "}
+                    {count === 1
+                      ? t.categoriesPage.duaSingular
+                      : t.categoriesPage.duaPlural}
                   </span>
                   <Link
                     href={`/duas?category=${cat.id}`}
                     className="inline-flex items-center gap-1 text-xs font-semibold text-primary hover:underline"
                   >
-                    Open Category <ArrowRight className="h-3.5 w-3.5" />
+                    {t.categoriesPage.openCategory}{" "}
+                    <ArrowRight className="h-3.5 w-3.5" />
                   </Link>
                 </div>
               </div>
