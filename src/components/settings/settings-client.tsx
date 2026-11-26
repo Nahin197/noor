@@ -26,6 +26,7 @@ import { LanguageToggle } from "@/components/ui/language-toggle";
 import { Button } from "@/components/ui/button";
 import { ConfirmDialog } from "@/components/ui/confirm-dialog";
 import { Input, Label, Select } from "@/components/ui/form-controls";
+import { PasswordInput } from "@/components/ui/password-input";
 import { Switch } from "@/components/ui/switch";
 import { useToast } from "@/components/ui/toast";
 
@@ -625,9 +626,8 @@ export function SettingsClient({
         >
           <div className="space-y-1.5">
             <Label htmlFor="new-pw">{t.settings.newPw}</Label>
-            <Input
+            <PasswordInput
               id="new-pw"
-              type="password"
               placeholder="Minimum 6 characters"
               value={newPassword}
               onChange={(e) => setNewPassword(e.target.value)}
@@ -635,9 +635,8 @@ export function SettingsClient({
           </div>
           <div className="space-y-1.5">
             <Label htmlFor="confirm-pw">{t.settings.confirmPw}</Label>
-            <Input
+            <PasswordInput
               id="confirm-pw"
-              type="password"
               placeholder="••••••••"
               value={confirmPassword}
               onChange={(e) => setConfirmPassword(e.target.value)}

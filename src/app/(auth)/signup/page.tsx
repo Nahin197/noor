@@ -6,6 +6,7 @@ import { useRouter } from "next/navigation";
 import { useLanguage } from "@/components/providers/language-provider";
 import { Button } from "@/components/ui/button";
 import { Input, Label } from "@/components/ui/form-controls";
+import { PasswordInput } from "@/components/ui/password-input";
 import { useToast } from "@/components/ui/toast";
 import { cn } from "@/lib/utils/cn";
 
@@ -112,9 +113,8 @@ export default function SignupPage() {
 
         <div className="space-y-1.5">
           <Label htmlFor="password">{t.auth.password}</Label>
-          <Input
+          <PasswordInput
             id="password"
-            type="password"
             autoComplete="new-password"
             required
             placeholder="Minimum 6 characters"
@@ -125,9 +125,8 @@ export default function SignupPage() {
 
         <div className="space-y-1.5">
           <Label htmlFor="confirmPassword">{t.auth.confirmPassword}</Label>
-          <Input
+          <PasswordInput
             id="confirmPassword"
-            type="password"
             autoComplete="new-password"
             required
             placeholder="••••••••"

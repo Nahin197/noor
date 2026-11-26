@@ -5,7 +5,8 @@ import { Suspense } from "react";
 import { useRouter, useSearchParams } from "next/navigation";
 import { useLanguage } from "@/components/providers/language-provider";
 import { Button } from "@/components/ui/button";
-import { Input, Label } from "@/components/ui/form-controls";
+import { Label } from "@/components/ui/form-controls";
+import { PasswordInput } from "@/components/ui/password-input";
 import { useToast } from "@/components/ui/toast";
 import { cn } from "@/lib/utils/cn";
 
@@ -81,9 +82,8 @@ function ResetPasswordForm() {
       <form onSubmit={handleSubmit} className="mt-6 space-y-4">
         <div className="space-y-1.5">
           <Label htmlFor="password">{t.auth.newPw}</Label>
-          <Input
+          <PasswordInput
             id="password"
-            type="password"
             required
             placeholder="Minimum 6 characters"
             value={password}
@@ -92,9 +92,8 @@ function ResetPasswordForm() {
         </div>
         <div className="space-y-1.5">
           <Label htmlFor="confirmPassword">{t.auth.confirmNewPw}</Label>
-          <Input
+          <PasswordInput
             id="confirmPassword"
-            type="password"
             required
             placeholder="••••••••"
             value={confirmPassword}
