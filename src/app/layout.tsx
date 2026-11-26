@@ -52,7 +52,7 @@ export default function RootLayout({
 }>) {
   return (
     <html
-      lang="en"
+      lang="bn"
       suppressHydrationWarning
       className={`${inter.variable} ${playfair.variable} ${amiri.variable} ${notoNaskhArabic.variable} ${notoSansBengali.variable} h-full antialiased`}
     >

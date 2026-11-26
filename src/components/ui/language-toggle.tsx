@@ -16,7 +16,7 @@ export function LanguageToggle({
   return (
     <div
       role="group"
-      aria-label="Switch language between English and Bangla"
+      aria-label="Switch language between Bangla and English"
       className={cn(
         "inline-flex items-center rounded-xl border border-border bg-card-soft p-0.5 text-xs font-medium",
         className
@@ -29,19 +29,6 @@ export function LanguageToggle({
       )}
       <button
         type="button"
-        onClick={() => setLang("en")}
-        aria-pressed={lang === "en"}
-        className={cn(
-          "rounded-lg px-2.5 py-1 transition-colors cursor-pointer",
-          lang === "en"
-            ? "bg-primary text-primary-foreground shadow-xs"
-            : "text-muted-foreground hover:text-foreground"
-        )}
-      >
-        EN
-      </button>
-      <button
-        type="button"
         onClick={() => setLang("bn")}
         aria-pressed={lang === "bn"}
         className={cn(
@@ -52,6 +39,19 @@ export function LanguageToggle({
         )}
       >
         বাংলা
+      </button>
+      <button
+        type="button"
+        onClick={() => setLang("en")}
+        aria-pressed={lang === "en"}
+        className={cn(
+          "rounded-lg px-2.5 py-1 transition-colors cursor-pointer",
+          lang === "en"
+            ? "bg-primary text-primary-foreground shadow-xs"
+            : "text-muted-foreground hover:text-foreground"
+        )}
+      >
+        EN
       </button>
     </div>
   );

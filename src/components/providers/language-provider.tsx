@@ -13,14 +13,16 @@ interface LanguageContextValue {
 const LanguageContext = React.createContext<LanguageContextValue | null>(null);
 
 export function LanguageProvider({ children }: { children: React.ReactNode }) {
-  const [lang, setLangState] = React.useState<AppLanguage>("en");
+  const [lang, setLangState] = React.useState<AppLanguage>("bn");
 
   React.useEffect(() => {
     const syncStored = () => {
       const stored = window.localStorage.getItem("noor-language");
-      if (stored === "bn" || stored === "en") {
+      if (stored === "en" || stored === "bn") {
         setLangState(stored);
         document.documentElement.lang = stored;
+      } else {
+        document.documentElement.lang = "bn";
       }
     };
     const raf = window.requestAnimationFrame(syncStored);
@@ -38,7 +40,7 @@ export function LanguageProvider({ children }: { children: React.ReactNode }) {
   }, []);
 
   const toggleLang = React.useCallback(() => {
-    setLang(lang === "en" ? "bn" : "en");
+    setLang(lang === "bn" ? "en" : "bn");
   }, [lang, setLang]);
 
   const value = React.useMemo(
