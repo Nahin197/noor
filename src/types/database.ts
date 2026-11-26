@@ -54,6 +54,7 @@ export interface ReadingHistoryItem {
 export interface UserSettings {
   id: string;
   user_id: string;
+  language: "bn" | "en";
   theme: ThemePreference;
   arabic_font: ArabicFontPreference;
   arabic_font_size: number;

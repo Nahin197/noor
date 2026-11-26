@@ -19,6 +19,7 @@ import {
   duaSchema,
   importBackupSchema,
   tasbihPresetSchema,
+  userSettingsSchema,
 } from "@/lib/validations/noor";
 import { computeTasbihStats } from "@/lib/tasbih/stats";
 import {
@@ -308,5 +309,11 @@ describe("Bilingual i18n (English / Bangla)", () => {
     expect(Object.keys(UI_TEXT.bn.prayer)).toEqual(
       Object.keys(UI_TEXT.en.prayer)
     );
+  });
+
+  it("validates user settings language preference", () => {
+    expect(userSettingsSchema.safeParse({ language: "bn" }).success).toBe(true);
+    expect(userSettingsSchema.safeParse({ language: "en" }).success).toBe(true);
+    expect(userSettingsSchema.safeParse({ language: "fr" }).success).toBe(false);
   });
 });

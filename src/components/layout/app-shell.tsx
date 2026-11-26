@@ -47,8 +47,20 @@ export function AppShell({
   const pathname = usePathname();
   const router = useRouter();
   const { resolvedTheme, setTheme } = useTheme();
-  const { lang, t } = useLanguage();
+  const { lang, t, bindAccountLanguage } = useLanguage();
   const { toast } = useToast();
+
+  React.useEffect(() => {
+    const accountLang = initialSettings?.language === "en" ? "en" : "bn";
+    let cleanup: (() => void) | undefined;
+    const raf = window.requestAnimationFrame(() => {
+      cleanup = bindAccountLanguage(accountLang);
+    });
+    return () => {
+      window.cancelAnimationFrame(raf);
+      cleanup?.();
+    };
+  }, [initialSettings?.language, bindAccountLanguage]);
 
   const [mobileMenuOpen, setMobileMenuOpen] = React.useState(false);
   const [reminderOverride, setReminderOverride] = React.useState<

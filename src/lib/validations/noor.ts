@@ -53,6 +53,7 @@ export const categorySchema = z.object({
 export type CategoryInput = z.infer<typeof categorySchema>;
 
 export const userSettingsSchema = z.object({
+  language: z.enum(["bn", "en"]).optional(),
   theme: z.enum(["light", "dark", "system"]).optional(),
   arabic_font: z.enum(["amiri", "noto-naskh"]).optional(),
   arabic_font_size: z.number().int().min(20).max(56).optional(),

@@ -183,6 +183,7 @@ export const AUTHENTIC_SAMPLE_DUAS: SampleDuaSeed[] = [
 ];
 
 export const DEFAULT_USER_SETTINGS = {
+  language: "bn" as const,
   theme: "system" as const,
   arabic_font: "amiri" as const,
   arabic_font_size: 32,

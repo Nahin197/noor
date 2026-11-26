@@ -43,7 +43,7 @@ export function SettingsClient({
 }: SettingsClientProps) {
   const router = useRouter();
   const { setTheme } = useTheme();
-  const { t } = useLanguage();
+  const { lang, t } = useLanguage();
   const { toast } = useToast();
 
   const [displayName, setDisplayName] = React.useState(
@@ -130,6 +130,7 @@ export function SettingsClient({
   const handleSavePreferences = async (e: React.FormEvent) => {
     e.preventDefault();
     const parsed = userSettingsSchema.safeParse({
+      language: lang,
       theme: themePref,
       arabic_font: arabicFont,
       arabic_font_size: Number(arabicSize),

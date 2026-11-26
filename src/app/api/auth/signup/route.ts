@@ -3,7 +3,7 @@ import bcrypt from "bcryptjs";
 import { eq } from "drizzle-orm";
 import { z } from "zod";
 import { getDb, getDatabaseEnv } from "@/db";
-import { users } from "@/db/schema";
+import { userSettings, users } from "@/db/schema";
 import { ensureUserBootstrapped } from "@/db/bootstrap";
 import {
   createSessionToken,
@@ -18,6 +18,7 @@ const signupSchema = z.object({
     .string()
     .min(6, "Password must be at least 6 characters")
     .max(128),
+  language: z.enum(["bn", "en"]).optional(),
 });
 
 export async function POST(request: Request) {
@@ -64,6 +65,13 @@ export async function POST(request: Request) {
       .returning({ id: users.id, email: users.email });
 
     await ensureUserBootstrapped(created.id, parsed.data.displayName, true);
+
+    if (parsed.data.language) {
+      await db
+        .update(userSettings)
+        .set({ language: parsed.data.language })
+        .where(eq(userSettings.user_id, created.id));
+    }
 
     const token = await createSessionToken({
       userId: created.id,

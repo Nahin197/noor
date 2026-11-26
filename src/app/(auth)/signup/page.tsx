@@ -44,6 +44,7 @@ export default function SignupPage() {
           displayName: displayName.trim(),
           email: email.trim(),
           password,
+          language: lang,
         }),
       });
       const json = await res.json();

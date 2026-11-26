@@ -112,6 +112,7 @@ CREATE INDEX IF NOT EXISTS idx_reading_history_user_last_read
 CREATE TABLE IF NOT EXISTS public.user_settings (
   id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
   user_id UUID NOT NULL UNIQUE REFERENCES public.users(id) ON DELETE CASCADE,
+  language TEXT NOT NULL DEFAULT 'bn' CHECK (language IN ('bn', 'en')),
   theme TEXT NOT NULL DEFAULT 'system' CHECK (theme IN ('light', 'dark', 'system')),
   arabic_font TEXT NOT NULL DEFAULT 'amiri' CHECK (arabic_font IN ('amiri', 'noto-naskh')),
   arabic_font_size INTEGER NOT NULL DEFAULT 32 CHECK (arabic_font_size BETWEEN 20 AND 56),

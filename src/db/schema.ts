@@ -152,6 +152,7 @@ export const userSettings = pgTable("user_settings", {
     .notNull()
     .unique()
     .references(() => users.id, { onDelete: "cascade" }),
+  language: text("language").$type<"bn" | "en">().notNull().default("bn"),
   theme: text("theme").notNull().default("system"),
   arabic_font: text("arabic_font").notNull().default("amiri"),
   arabic_font_size: integer("arabic_font_size").notNull().default(32),

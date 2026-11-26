@@ -7,6 +7,7 @@ interface LanguageContextValue {
   lang: AppLanguage;
   setLang: (lang: AppLanguage) => void;
   toggleLang: () => void;
+  bindAccountLanguage: (accountLang: AppLanguage) => () => void;
   t: (typeof UI_TEXT)[AppLanguage];
 }
 
@@ -14,9 +15,11 @@ const LanguageContext = React.createContext<LanguageContextValue | null>(null);
 
 export function LanguageProvider({ children }: { children: React.ReactNode }) {
   const [lang, setLangState] = React.useState<AppLanguage>("bn");
+  const accountBoundRef = React.useRef(false);
 
   React.useEffect(() => {
     const syncStored = () => {
+      if (accountBoundRef.current) return;
       const stored = window.localStorage.getItem("noor-language");
       if (stored === "en" || stored === "bn") {
         setLangState(stored);
@@ -29,7 +32,7 @@ export function LanguageProvider({ children }: { children: React.ReactNode }) {
     return () => window.cancelAnimationFrame(raf);
   }, []);
 
-  const setLang = React.useCallback((next: AppLanguage) => {
+  const applyLocalLanguage = React.useCallback((next: AppLanguage) => {
     setLangState(next);
     if (typeof window !== "undefined") {
       window.localStorage.setItem("noor-language", next);
@@ -38,6 +41,33 @@ export function LanguageProvider({ children }: { children: React.ReactNode }) {
       document.documentElement.lang = next;
     }
   }, []);
+
+  const bindAccountLanguage = React.useCallback(
+    (accountLang: AppLanguage) => {
+      accountBoundRef.current = true;
+      applyLocalLanguage(accountLang);
+      return () => {
+        accountBoundRef.current = false;
+      };
+    },
+    [applyLocalLanguage]
+  );
+
+  const setLang = React.useCallback(
+    (next: AppLanguage) => {
+      applyLocalLanguage(next);
+      if (accountBoundRef.current && typeof window !== "undefined") {
+        void fetch("/api/settings", {
+          method: "PATCH",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ language: next }),
+        }).catch(() => {
+          // Local choice remains active if offline
+        });
+      }
+    },
+    [applyLocalLanguage]
+  );
 
   const toggleLang = React.useCallback(() => {
     setLang(lang === "bn" ? "en" : "bn");
@@ -48,9 +78,10 @@ export function LanguageProvider({ children }: { children: React.ReactNode }) {
       lang,
       setLang,
       toggleLang,
+      bindAccountLanguage,
       t: UI_TEXT[lang],
     }),
-    [lang, setLang, toggleLang]
+    [lang, setLang, toggleLang, bindAccountLanguage]
   );
 
   return (
