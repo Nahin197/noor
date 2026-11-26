@@ -503,7 +503,7 @@ export function TasbihClient({
           </p>
         </div>
 
-        <div className="flex items-center gap-3">
+        <div className="flex flex-wrap items-center gap-2.5 sm:gap-3">
           <div className="flex items-center gap-2 rounded-xl border border-border bg-card px-3.5 py-2">
             <Vibrate className="h-4 w-4 text-primary" />
             <span className="text-xs font-medium">{t.tasbih.vibration}</span>
@@ -561,7 +561,7 @@ export function TasbihClient({
 
       <div className="grid gap-6 lg:grid-cols-12">
         {/* Main Interactive Counter */}
-        <section className="lg:col-span-7 rounded-3xl border border-border bg-card p-6 shadow-xs sm:p-8 flex flex-col items-center text-center">
+        <section className="lg:col-span-7 rounded-3xl border border-border bg-card p-4 shadow-xs sm:p-8 flex flex-col items-center text-center">
           <div className="flex w-full items-center justify-between">
             <Badge variant="gold">
               <Sparkles className="h-3 w-3" />
@@ -731,10 +731,10 @@ export function TasbihClient({
                           </p>
                         )}
                       </div>
-                      <div className="text-right shrink-0">
+                      <div className="min-w-0 max-w-[46%] text-right shrink-0">
                         <p
                           dir="rtl"
-                          className="font-arabic text-base text-primary"
+                          className="font-arabic truncate text-base text-primary"
                         >
                           {preset.arabic_text}
                         </p>

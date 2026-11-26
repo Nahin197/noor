@@ -164,45 +164,60 @@ export function AppShell({
     router.refresh();
   };
 
-  const sidebarContent = (onNavigate?: () => void) => (
-    <div className="flex h-full flex-col">
-      <div className="flex items-center justify-between px-5 py-5">
+  const sidebarContent = (onNavigate?: () => void, isDrawer = false) => (
+    <div className="flex h-full flex-col overflow-hidden">
+      <div className="flex items-center justify-between gap-2 px-5 py-5">
         <Link
           href="/dashboard"
           onClick={onNavigate}
-          className="flex items-center gap-3"
+          className="flex min-w-0 items-center gap-3"
         >
-          <div className="flex h-10 w-10 items-center justify-center rounded-xl bg-primary text-primary-foreground shadow-sm">
+          <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-primary text-primary-foreground shadow-sm">
             <MoonStar className="h-5 w-5" />
           </div>
-          <div>
+          <div className="min-w-0">
             <span className="font-heading text-xl font-semibold text-foreground">
               {t.brandName}
             </span>
-            <p className="text-[11px] tracking-wider text-muted-foreground uppercase">
+            <p className="truncate text-[11px] tracking-wider text-muted-foreground uppercase">
               {t.duaLibrary}
             </p>
           </div>
         </Link>
-        <button
-          type="button"
-          onClick={handleToggleTheme}
-          aria-label="Toggle light or dark mode"
-          className="rounded-xl border border-border bg-card-soft p-2 text-muted-foreground transition-colors hover:text-foreground"
-        >
-          {resolvedTheme === "dark" ? (
-            <Sun className="h-4 w-4 text-accent" />
-          ) : (
-            <Moon className="h-4 w-4 text-primary" />
+        <div className="flex shrink-0 items-center gap-1.5">
+          <button
+            type="button"
+            onClick={handleToggleTheme}
+            aria-label="Toggle light or dark mode"
+            className="rounded-xl border border-border bg-card-soft p-2 text-muted-foreground transition-colors hover:text-foreground"
+          >
+            {resolvedTheme === "dark" ? (
+              <Sun className="h-4 w-4 text-accent" />
+            ) : (
+              <Moon className="h-4 w-4 text-primary" />
+            )}
+          </button>
+          {isDrawer && (
+            <button
+              type="button"
+              onClick={() => setMobileMenuOpen(false)}
+              aria-label="Close navigation menu"
+              className="rounded-xl border border-border bg-card-soft p-2 text-muted-foreground hover:bg-muted hover:text-foreground"
+            >
+              <X className="h-4 w-4" />
+            </button>
           )}
-        </button>
+        </div>
       </div>
 
       <div className="px-4 pb-2">
         <LanguageToggle className="w-full justify-between px-1 py-1" />
       </div>
 
-      <nav className="flex-1 space-y-1 px-3 py-2" aria-label="Main navigation">
+      <nav
+        className="flex-1 space-y-1 overflow-y-auto px-3 py-2"
+        aria-label="Main navigation"
+      >
         {navItems.map((item) => {
           const active =
             pathname === item.href ||
@@ -342,7 +357,7 @@ export function AppShell({
       {/* Mobile Bottom Navigation */}
       <nav
         aria-label="Mobile navigation"
-        className="fixed inset-x-0 bottom-0 z-30 flex items-center justify-around border-t border-border bg-card/95 px-2 py-2 backdrop-blur-sm md:hidden"
+        className="fixed inset-x-0 bottom-0 z-30 flex items-center justify-around border-t border-border bg-card/95 px-1.5 py-2 pb-[max(0.5rem,env(safe-area-inset-bottom))] backdrop-blur-sm md:hidden"
       >
         {mobilePrimaryTabs.map((tab) => {
           const active = pathname === tab.href;
@@ -352,22 +367,22 @@ export function AppShell({
               key={tab.href}
               href={tab.href}
               className={cn(
-                "flex flex-col items-center gap-1 rounded-xl px-3 py-1 text-[11px] font-medium transition-colors",
+                "flex min-w-0 flex-1 flex-col items-center gap-0.5 rounded-xl px-1.5 py-1 text-[11px] font-medium transition-colors",
                 active ? "text-primary" : "text-muted-foreground"
               )}
             >
-              <Icon className="h-4 w-4" />
-              <span>{tab.label}</span>
+              <Icon className="h-4 w-4 shrink-0" />
+              <span className="truncate max-w-full">{tab.label}</span>
             </Link>
           );
         })}
         <button
           type="button"
           onClick={() => setMobileMenuOpen(true)}
-          className="flex flex-col items-center gap-1 rounded-xl px-3 py-1 text-[11px] font-medium text-muted-foreground"
+          className="flex min-w-0 flex-1 flex-col items-center gap-0.5 rounded-xl px-1.5 py-1 text-[11px] font-medium text-muted-foreground"
         >
-          <Menu className="h-4 w-4" />
-          <span>{t.nav.more}</span>
+          <Menu className="h-4 w-4 shrink-0" />
+          <span className="truncate max-w-full">{t.nav.more}</span>
         </button>
       </nav>
 
@@ -383,16 +398,8 @@ export function AppShell({
             className="fixed inset-0 bg-black/45"
             onClick={() => setMobileMenuOpen(false)}
           />
-          <div className="relative z-10 flex h-full w-72 flex-col bg-card shadow-2xl">
-            <button
-              type="button"
-              onClick={() => setMobileMenuOpen(false)}
-              aria-label="Close navigation menu"
-              className="absolute top-4 right-4 rounded-lg p-1.5 text-muted-foreground hover:bg-muted"
-            >
-              <X className="h-4 w-4" />
-            </button>
-            {sidebarContent(() => setMobileMenuOpen(false))}
+          <div className="relative z-10 flex h-full w-72 max-w-[85vw] flex-col bg-card shadow-2xl">
+            {sidebarContent(() => setMobileMenuOpen(false), true)}
           </div>
         </div>
       )}

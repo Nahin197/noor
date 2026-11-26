@@ -368,7 +368,7 @@ export function DuaReaderClient({
                 {t.reader.copy}
               </Button>
               {copyMenuOpen && (
-                <div className="absolute right-0 z-30 mt-2 w-56 rounded-xl border border-border bg-card p-1.5 shadow-lg">
+                <div className="absolute left-0 z-30 mt-2 w-56 max-w-[calc(100vw-2rem)] rounded-xl border border-border bg-card p-1.5 shadow-lg sm:left-auto sm:right-0">
                   <button
                     type="button"
                     onClick={() => handleCopy("arabic")}
@@ -597,7 +597,7 @@ export function DuaReaderClient({
             lang="ar"
             style={{ fontSize: `${arabicSize}px` }}
             className={cn(
-              "text-right leading-[2.3] text-foreground whitespace-pre-line",
+              "text-right leading-[2.3] text-foreground whitespace-pre-line break-words",
               arabicFont === "noto-naskh"
                 ? "font-arabic-naskh"
                 : "font-arabic"

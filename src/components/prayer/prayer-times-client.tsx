@@ -498,7 +498,7 @@ export function PrayerTimesClient({
                 </p>
               </div>
 
-              <div className="rounded-2xl bg-black/20 px-6 py-4 text-center backdrop-blur-xs">
+              <div className="w-full rounded-2xl bg-black/20 px-5 py-4 text-center backdrop-blur-xs md:w-auto md:px-6">
                 <p className="text-[11px] tracking-wider uppercase text-primary-foreground/75">
                   {t.prayer.timeRemaining}
                 </p>
@@ -942,13 +942,13 @@ export function PrayerTimesClient({
                     );
                   })}
                 </div>
-                <div className="flex items-center gap-3">
-                  <Label htmlFor="lead-mins" className="whitespace-nowrap">
+                <div className="flex flex-col gap-2 sm:flex-row sm:items-center sm:gap-3">
+                  <Label htmlFor="lead-mins">
                     {t.prayer.leadTime}
                   </Label>
                   <Select
                     id="lead-mins"
-                    className="w-32"
+                    className="w-full sm:w-36"
                     value={settings.notification_lead_minutes}
                     onChange={(e) =>
                       setSettings((s) => ({

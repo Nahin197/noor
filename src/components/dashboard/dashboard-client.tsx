@@ -295,7 +295,7 @@ export function DashboardClient({
       </section>
 
       {/* Statistics Cards */}
-      <section className="grid gap-4 sm:grid-cols-2 lg:grid-cols-5">
+      <section className="grid grid-cols-2 gap-3 sm:gap-4 lg:grid-cols-5">
         <Link
           href="/duas"
           className="rounded-2xl border border-border bg-card p-5 shadow-xs transition-all hover:border-primary/40"
@@ -358,7 +358,7 @@ export function DashboardClient({
 
         <Link
           href="/settings"
-          className="rounded-2xl border border-border bg-card p-5 shadow-xs transition-all hover:border-primary/40"
+          className="col-span-2 rounded-2xl border border-border bg-card p-5 shadow-xs transition-all hover:border-primary/40 lg:col-span-1"
         >
           <div className="flex items-center justify-between text-muted-foreground">
             <span className="text-xs font-medium uppercase">
@@ -439,7 +439,7 @@ export function DashboardClient({
                 </div>
               </div>
 
-              <div className="grid grid-cols-3 gap-2.5 sm:grid-cols-6">
+              <div className="grid grid-cols-2 gap-2.5 sm:grid-cols-3 md:grid-cols-6">
                 {PRAYER_ORDER.map((prayer) => {
                   const isNext = nextPrayerInfo.statuses[prayer] === "next";
                   return (

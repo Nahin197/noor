@@ -311,10 +311,10 @@ export function MyDuasClient({
             )}
           </div>
 
-          <div className="flex flex-wrap items-center gap-2.5">
+          <div className="grid grid-cols-1 gap-2.5 sm:flex sm:flex-wrap sm:items-center">
             <Select
               aria-label="Filter by category"
-              className="w-44"
+              className="w-full sm:w-44"
               value={categoryFilter}
               onChange={(e) => setCategoryFilter(e.target.value)}
             >
@@ -328,7 +328,7 @@ export function MyDuasClient({
 
             <Select
               aria-label="Sort duas"
-              className="w-44"
+              className="w-full sm:w-44"
               value={sortBy}
               onChange={(e) => setSortBy(e.target.value as SortOption)}
             >
@@ -337,43 +337,46 @@ export function MyDuasClient({
               <option value="recently-read">{t.duas.sortRecentlyRead}</option>
             </Select>
 
-            <Button
-              type="button"
-              variant={favoritesOnly ? "gold" : "outline"}
-              size="sm"
-              onClick={() => setFavoritesOnly((prev) => !prev)}
-            >
-              <Heart
-                className={`h-4 w-4 ${favoritesOnly ? "fill-current" : ""}`}
-              />
-              {t.duas.favoritesOnly}
-            </Button>
+            <div className="flex items-center justify-between gap-2.5">
+              <Button
+                type="button"
+                variant={favoritesOnly ? "gold" : "outline"}
+                size="sm"
+                onClick={() => setFavoritesOnly((prev) => !prev)}
+                className="flex-1 sm:flex-initial"
+              >
+                <Heart
+                  className={`h-4 w-4 ${favoritesOnly ? "fill-current" : ""}`}
+                />
+                {t.duas.favoritesOnly}
+              </Button>
 
-            <div className="flex items-center rounded-xl border border-border bg-card-soft p-1">
-              <button
-                type="button"
-                aria-label="Grid view"
-                onClick={() => setViewMode("grid")}
-                className={`rounded-lg p-1.5 transition-colors ${
-                  viewMode === "grid"
-                    ? "bg-card text-foreground shadow-xs"
-                    : "text-muted-foreground"
-                }`}
-              >
-                <LayoutGrid className="h-4 w-4" />
-              </button>
-              <button
-                type="button"
-                aria-label="List view"
-                onClick={() => setViewMode("list")}
-                className={`rounded-lg p-1.5 transition-colors ${
-                  viewMode === "list"
-                    ? "bg-card text-foreground shadow-xs"
-                    : "text-muted-foreground"
-                }`}
-              >
-                <List className="h-4 w-4" />
-              </button>
+              <div className="flex items-center rounded-xl border border-border bg-card-soft p-1 shrink-0">
+                <button
+                  type="button"
+                  aria-label="Grid view"
+                  onClick={() => setViewMode("grid")}
+                  className={`rounded-lg p-1.5 transition-colors ${
+                    viewMode === "grid"
+                      ? "bg-card text-foreground shadow-xs"
+                      : "text-muted-foreground"
+                  }`}
+                >
+                  <LayoutGrid className="h-4 w-4" />
+                </button>
+                <button
+                  type="button"
+                  aria-label="List view"
+                  onClick={() => setViewMode("list")}
+                  className={`rounded-lg p-1.5 transition-colors ${
+                    viewMode === "list"
+                      ? "bg-card text-foreground shadow-xs"
+                      : "text-muted-foreground"
+                  }`}
+                >
+                  <List className="h-4 w-4" />
+                </button>
+              </div>
             </div>
           </div>
         </div>

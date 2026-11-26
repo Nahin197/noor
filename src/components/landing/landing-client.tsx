@@ -25,22 +25,22 @@ export function LandingClient({ isConfigured }: { isConfigured: boolean }) {
         lang === "bn" && "font-bengali"
       )}
     >
-      <header className="mx-auto flex w-full max-w-6xl items-center justify-between gap-4 px-6 py-5">
-        <Link href="/" className="flex items-center gap-3">
-          <div className="flex h-10 w-10 items-center justify-center rounded-xl bg-primary text-primary-foreground shadow-sm">
+      <header className="mx-auto flex w-full max-w-6xl flex-wrap items-center justify-between gap-3 px-4 py-4 sm:px-6 sm:py-5">
+        <Link href="/" className="flex items-center gap-2.5 sm:gap-3">
+          <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-primary text-primary-foreground shadow-sm sm:h-10 sm:w-10">
             <MoonStar className="h-5 w-5" />
           </div>
           <div>
-            <span className="font-heading text-xl font-semibold tracking-tight text-foreground">
+            <span className="font-heading text-lg font-semibold tracking-tight text-foreground sm:text-xl">
               {t.brandName}
             </span>
-            <p className="text-[11px] tracking-wide text-muted-foreground uppercase">
+            <p className="text-[10px] tracking-wide text-muted-foreground uppercase sm:text-[11px]">
               {t.brandTag}
             </p>
           </div>
         </Link>
-        <div className="flex items-center gap-2.5 sm:gap-3">
-          <LanguageToggle />
+        <div className="flex flex-wrap items-center gap-2 sm:gap-3">
+          <LanguageToggle compact />
           <Link href="/login">
             <Button variant="ghost" size="sm">
               {t.landing.signIn}
@@ -52,7 +52,7 @@ export function LandingClient({ isConfigured }: { isConfigured: boolean }) {
         </div>
       </header>
 
-      <main className="mx-auto flex w-full max-w-6xl flex-1 flex-col justify-center px-6 py-12 md:py-20">
+      <main className="mx-auto flex w-full max-w-6xl flex-1 flex-col justify-center px-4 py-10 sm:px-6 md:py-20">
         {!isConfigured && (
           <div className="mb-8 rounded-2xl border border-accent/40 bg-accent/10 px-5 py-4 text-sm text-foreground">
             <strong>Setup notice:</strong> Configure{" "}
@@ -126,7 +126,7 @@ export function LandingClient({ isConfigured }: { isConfigured: boolean }) {
         </section>
       </main>
 
-      <footer className="mx-auto flex w-full max-w-6xl items-center justify-between border-t border-border px-6 py-6 text-xs text-muted-foreground">
+      <footer className="mx-auto flex w-full max-w-6xl flex-col items-center justify-between gap-2 border-t border-border px-4 py-6 text-center text-xs text-muted-foreground sm:flex-row sm:px-6 sm:text-left">
         <span className="flex items-center gap-1.5">
           <Heart className="h-3.5 w-3.5 text-accent" /> {t.brandName} —{" "}
           {t.brandTag}
