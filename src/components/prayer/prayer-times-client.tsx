@@ -138,32 +138,32 @@ export function PrayerTimesClient({
     setTodayError(null);
     try {
       const todayDate = new Date();
-      const tomorrowDate = new Date(todayDate.getTime() + 86400 * 1000);
-
-      const [todayData, tomorrowData] = await Promise.all([
-        fetchDailyPrayerSchedule({
-          date: todayDate,
-          latitude: settings.latitude,
-          longitude: settings.longitude,
-          timezone: settings.timezone,
-          method: settings.calculation_method,
-          school: settings.asr_madhhab,
-          highLat: settings.high_latitude_method,
-          adjustments: settings.adjustments,
-        }),
-        fetchDailyPrayerSchedule({
-          date: tomorrowDate,
-          latitude: settings.latitude,
-          longitude: settings.longitude,
-          timezone: settings.timezone,
-          method: settings.calculation_method,
-          school: settings.asr_madhhab,
-          highLat: settings.high_latitude_method,
-          adjustments: settings.adjustments,
-        }),
-      ]);
+      const todayData = await fetchDailyPrayerSchedule({
+        date: todayDate,
+        latitude: settings.latitude,
+        longitude: settings.longitude,
+        timezone: settings.timezone,
+        method: settings.calculation_method,
+        school: settings.asr_madhhab,
+        highLat: settings.high_latitude_method,
+        adjustments: settings.adjustments,
+      });
 
       setTodaySchedule(todayData);
+      setLoadingToday(false);
+
+      // Fetch tomorrow's Fajr non-blockingly so UI renders immediately
+      const tomorrowDate = new Date(todayDate.getTime() + 86400 * 1000);
+      const tomorrowData = await fetchDailyPrayerSchedule({
+        date: tomorrowDate,
+        latitude: settings.latitude,
+        longitude: settings.longitude,
+        timezone: settings.timezone,
+        method: settings.calculation_method,
+        school: settings.asr_madhhab,
+        highLat: settings.high_latitude_method,
+        adjustments: settings.adjustments,
+      });
       setTomorrowSchedule(tomorrowData);
     } catch (err) {
       setTodayError(
@@ -171,7 +171,6 @@ export function PrayerTimesClient({
           ? err.message
           : "Unable to fetch live prayer times."
       );
-    } finally {
       setLoadingToday(false);
     }
   }, [

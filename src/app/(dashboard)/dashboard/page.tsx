@@ -1,30 +1,31 @@
+import { ensureUserBootstrapped } from "@/db/bootstrap";
 import {
+  getTodayTasbihCount,
   getUserCategories,
   getUserDuasWithCategories,
-  getUserProfileAndSettings,
   getUserReadingHistory,
-  getUserTasbihData,
 } from "@/db/queries";
 import { getSession } from "@/lib/auth/session";
-import { computeTasbihStats } from "@/lib/tasbih/stats";
 import { DashboardClient } from "@/components/dashboard/dashboard-client";
 
 export default async function DashboardPage() {
   const session = await getSession();
   if (!session) return null;
 
+  const fallbackName = session.email.split("@")[0] || "Reader";
+
   const [
     { profile, settings, prayerSettings },
     duaList,
     categoryList,
     history,
-    tasbihData,
+    todayTasbihCount,
   ] = await Promise.all([
-    getUserProfileAndSettings(session.userId),
+    ensureUserBootstrapped(session.userId, fallbackName),
     getUserDuasWithCategories(session.userId),
     getUserCategories(session.userId),
     getUserReadingHistory(session.userId, 1),
-    getUserTasbihData(session.userId),
+    getTodayTasbihCount(session.userId),
   ]);
 
   const categoryCounts: Record<string, number> = {};
@@ -34,7 +35,6 @@ export default async function DashboardPage() {
     }
   }
 
-  const tasbihStats = computeTasbihStats(tasbihData.sessions);
   const displayName =
     profile?.display_name?.trim() || session.email.split("@")[0] || "Friend";
 
@@ -46,7 +46,7 @@ export default async function DashboardPage() {
       categories={categoryList}
       categoryCounts={categoryCounts}
       lastRead={history[0] ?? null}
-      todayTasbihCount={tasbihStats.todayCount}
+      todayTasbihCount={todayTasbihCount}
       userSettings={settings}
       prayerSettings={prayerSettings}
     />

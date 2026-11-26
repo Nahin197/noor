@@ -250,6 +250,9 @@ export function toAlAdhanDateParam(date: Date, timezone: string): string {
   return `${d}-${m}-${y}`;
 }
 
+const memoryScheduleCache = new Map<string, PrayerScheduleDay>();
+const inflightScheduleRequests = new Map<string, Promise<PrayerScheduleDay>>();
+
 export async function fetchDailyPrayerSchedule(params: {
   date: Date;
   latitude: number;
@@ -271,46 +274,68 @@ export async function fetchDailyPrayerSchedule(params: {
     adjustments: params.adjustments,
   });
 
+  const memHit = memoryScheduleCache.get(cacheKey);
+  if (memHit) {
+    return memHit;
+  }
+
   if (typeof window !== "undefined") {
     try {
       const cached = window.localStorage.getItem(cacheKey);
       if (cached) {
-        return JSON.parse(cached) as PrayerScheduleDay;
+        const parsed = JSON.parse(cached) as PrayerScheduleDay;
+        memoryScheduleCache.set(cacheKey, parsed);
+        return parsed;
       }
     } catch {
       // Ignore storage access errors
     }
   }
 
-  const url = new URL(`https://api.aladhan.com/v1/timings/${dateParam}`);
-  url.searchParams.set("latitude", String(params.latitude));
-  url.searchParams.set("longitude", String(params.longitude));
-  url.searchParams.set("method", String(params.method));
-  url.searchParams.set("school", String(params.school));
-  url.searchParams.set("latitudeAdjustmentMethod", String(params.highLat));
-  url.searchParams.set("timezonestring", params.timezone);
-
-  const res = await fetch(url.toString(), { cache: "no-store" });
-  if (!res.ok) {
-    throw new Error(`Prayer API request failed (${res.status})`);
-  }
-  const json = await res.json();
-  if (json.code !== 200 || !json.data) {
-    throw new Error("Unexpected response from AlAdhan Prayer Times API");
+  const inflight = inflightScheduleRequests.get(cacheKey);
+  if (inflight) {
+    return inflight;
   }
 
-  const parsed = parseAlAdhanDay(json.data, params.adjustments);
+  const requestPromise = (async () => {
+    const url = new URL(`https://api.aladhan.com/v1/timings/${dateParam}`);
+    url.searchParams.set("latitude", String(params.latitude));
+    url.searchParams.set("longitude", String(params.longitude));
+    url.searchParams.set("method", String(params.method));
+    url.searchParams.set("school", String(params.school));
+    url.searchParams.set("latitudeAdjustmentMethod", String(params.highLat));
+    url.searchParams.set("timezonestring", params.timezone);
 
-  if (typeof window !== "undefined") {
-    try {
-      window.localStorage.setItem(cacheKey, JSON.stringify(parsed));
-    } catch {
-      // Ignore quota errors
+    const res = await fetch(url.toString(), { cache: "no-store" });
+    if (!res.ok) {
+      throw new Error(`Prayer API request failed (${res.status})`);
     }
-  }
+    const json = await res.json();
+    if (json.code !== 200 || !json.data) {
+      throw new Error("Unexpected response from AlAdhan Prayer Times API");
+    }
 
-  return parsed;
+    const parsed = parseAlAdhanDay(json.data, params.adjustments);
+    memoryScheduleCache.set(cacheKey, parsed);
+
+    if (typeof window !== "undefined") {
+      try {
+        window.localStorage.setItem(cacheKey, JSON.stringify(parsed));
+      } catch {
+        // Ignore quota errors
+      }
+    }
+
+    return parsed;
+  })().finally(() => {
+    inflightScheduleRequests.delete(cacheKey);
+  });
+
+  inflightScheduleRequests.set(cacheKey, requestPromise);
+  return requestPromise;
 }
+
+const memoryMonthlyCache = new Map<string, PrayerScheduleDay[]>();
 
 export async function fetchMonthlyPrayerCalendar(params: {
   year: number;
@@ -323,6 +348,11 @@ export async function fetchMonthlyPrayerCalendar(params: {
   highLat: 0 | 1 | 2 | 3;
   adjustments: PrayerAdjustments;
 }): Promise<PrayerScheduleDay[]> {
+  const adj = `${params.adjustments.Fajr},${params.adjustments.Sunrise},${params.adjustments.Dhuhr},${params.adjustments.Asr},${params.adjustments.Maghrib},${params.adjustments.Isha}`;
+  const monthlyKey = `${params.year}-${params.month}:${params.latitude.toFixed(4)}:${params.longitude.toFixed(4)}:${params.method}:${params.school}:${params.highLat}:${adj}`;
+  const hit = memoryMonthlyCache.get(monthlyKey);
+  if (hit) return hit;
+
   const url = new URL(
     `https://api.aladhan.com/v1/calendar/${params.year}/${params.month}`
   );
@@ -342,7 +372,9 @@ export async function fetchMonthlyPrayerCalendar(params: {
     throw new Error("Unexpected monthly calendar response from AlAdhan API");
   }
 
-  return json.data.map((day: Parameters<typeof parseAlAdhanDay>[0]) =>
+  const parsed = json.data.map((day: Parameters<typeof parseAlAdhanDay>[0]) =>
     parseAlAdhanDay(day, params.adjustments)
   );
+  memoryMonthlyCache.set(monthlyKey, parsed);
+  return parsed;
 }

@@ -108,37 +108,41 @@ export function DashboardClient({
       setPrayerError(false);
       try {
         const todayDate = new Date();
-        const tomorrowDate = new Date(todayDate.getTime() + 86400 * 1000);
-        const [tDay, tmDay] = await Promise.all([
-          fetchDailyPrayerSchedule({
-            date: todayDate,
-            latitude: effectivePrayer.latitude,
-            longitude: effectivePrayer.longitude,
-            timezone: effectivePrayer.timezone,
-            method: effectivePrayer.calculation_method,
-            school: effectivePrayer.asr_madhhab,
-            highLat: effectivePrayer.high_latitude_method,
-            adjustments: effectivePrayer.adjustments,
-          }),
-          fetchDailyPrayerSchedule({
-            date: tomorrowDate,
-            latitude: effectivePrayer.latitude,
-            longitude: effectivePrayer.longitude,
-            timezone: effectivePrayer.timezone,
-            method: effectivePrayer.calculation_method,
-            school: effectivePrayer.asr_madhhab,
-            highLat: effectivePrayer.high_latitude_method,
-            adjustments: effectivePrayer.adjustments,
-          }),
-        ]);
+        const tDay = await fetchDailyPrayerSchedule({
+          date: todayDate,
+          latitude: effectivePrayer.latitude,
+          longitude: effectivePrayer.longitude,
+          timezone: effectivePrayer.timezone,
+          method: effectivePrayer.calculation_method,
+          school: effectivePrayer.asr_madhhab,
+          highLat: effectivePrayer.high_latitude_method,
+          adjustments: effectivePrayer.adjustments,
+        });
         if (!cancelled) {
           setTodaySchedule(tDay);
+          setPrayerLoading(false);
+        }
+
+        // Prefetch tomorrow's Fajr non-blockingly in the background
+        const tomorrowDate = new Date(todayDate.getTime() + 86400 * 1000);
+        const tmDay = await fetchDailyPrayerSchedule({
+          date: tomorrowDate,
+          latitude: effectivePrayer.latitude,
+          longitude: effectivePrayer.longitude,
+          timezone: effectivePrayer.timezone,
+          method: effectivePrayer.calculation_method,
+          school: effectivePrayer.asr_madhhab,
+          highLat: effectivePrayer.high_latitude_method,
+          adjustments: effectivePrayer.adjustments,
+        });
+        if (!cancelled) {
           setTomorrowSchedule(tmDay);
         }
       } catch {
-        if (!cancelled) setPrayerError(true);
-      } finally {
-        if (!cancelled) setPrayerLoading(false);
+        if (!cancelled) {
+          setPrayerError(true);
+          setPrayerLoading(false);
+        }
       }
     };
     void load();

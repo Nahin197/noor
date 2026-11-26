@@ -63,7 +63,7 @@ export async function POST(request: Request) {
       })
       .returning({ id: users.id, email: users.email });
 
-    await ensureUserBootstrapped(created.id, parsed.data.displayName);
+    await ensureUserBootstrapped(created.id, parsed.data.displayName, true);
 
     const token = await createSessionToken({
       userId: created.id,
