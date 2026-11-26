@@ -349,8 +349,8 @@ export function AppShell({
           </div>
         </header>
 
-        <main className="noor-arch-pattern flex-1 px-4 py-6 pb-24 sm:px-6 md:px-8 md:py-8 md:pb-10">
-          <div className="mx-auto w-full max-w-6xl">{children}</div>
+        <main className="noor-arch-pattern min-w-0 flex-1 overflow-x-clip px-4 py-6 pb-24 sm:px-6 md:px-8 md:py-8 md:pb-10">
+          <div className="mx-auto w-full min-w-0 max-w-6xl">{children}</div>
         </main>
       </div>
 

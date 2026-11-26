@@ -271,10 +271,10 @@ export function DashboardClient({
                 <Link
                   key={item.id}
                   href={`/dua/${item.id}`}
-                  className="flex items-center justify-between gap-4 rounded-xl px-3.5 py-2.5 hover:bg-muted"
+                  className="flex items-center justify-between gap-3 rounded-xl px-3.5 py-2.5 hover:bg-muted"
                 >
-                  <div>
-                    <p className="text-sm font-medium text-foreground">
+                  <div className="min-w-0 flex-1">
+                    <p className="truncate text-sm font-medium text-foreground">
                       {item.title}
                     </p>
                     <p className="font-bengali text-xs text-muted-foreground line-clamp-1">
@@ -283,9 +283,9 @@ export function DashboardClient({
                   </div>
                   <span
                     dir="rtl"
-                    className="font-arabic text-base text-primary shrink-0"
+                    className="font-arabic max-w-[40%] truncate text-base text-primary shrink-0"
                   >
-                    {item.arabic_text.slice(0, 32)}
+                    {item.arabic_text}
                   </span>
                 </Link>
               ))}
@@ -381,7 +381,7 @@ export function DashboardClient({
 
       {/* Prayer Times + Continue Reading */}
       <section className="grid gap-6 lg:grid-cols-12">
-        <div className="lg:col-span-7 rounded-2xl border border-border bg-card p-6 shadow-xs">
+        <div className="min-w-0 overflow-hidden lg:col-span-7 rounded-2xl border border-border bg-card p-5 shadow-xs sm:p-6">
           <div className="flex flex-wrap items-start justify-between gap-3">
             <div>
               <div className="flex items-center gap-2 text-xs font-medium text-muted-foreground">
@@ -469,8 +469,8 @@ export function DashboardClient({
           )}
         </div>
 
-        <div className="lg:col-span-5 flex flex-col gap-4">
-          <div className="flex-1 rounded-2xl border border-border bg-card p-6 shadow-xs flex flex-col justify-between">
+        <div className="min-w-0 lg:col-span-5 flex flex-col gap-4">
+          <div className="min-w-0 overflow-hidden flex-1 rounded-2xl border border-border bg-card p-5 shadow-xs sm:p-6 flex flex-col justify-between">
             <div>
               <div className="flex items-center justify-between">
                 <span className="text-xs font-semibold uppercase tracking-wider text-muted-foreground">
@@ -567,14 +567,14 @@ export function DashboardClient({
 
       {/* Recently Added & My Favorites */}
       <section className="grid gap-6 lg:grid-cols-2">
-        <div className="rounded-2xl border border-border bg-card p-6 shadow-xs">
-          <div className="flex items-center justify-between">
+        <div className="min-w-0 overflow-hidden rounded-2xl border border-border bg-card p-4 shadow-xs sm:p-6">
+          <div className="flex items-center justify-between gap-2">
             <h2 className="font-heading text-xl font-semibold text-foreground">
               {t.dashboard.recentlyAddedDuas}
             </h2>
             <Link
               href="/duas"
-              className="text-xs font-semibold text-primary hover:underline"
+              className="shrink-0 text-xs font-semibold text-primary hover:underline"
             >
               {t.dashboard.viewAll}
             </Link>
@@ -589,13 +589,13 @@ export function DashboardClient({
                 <Link
                   key={dua.id}
                   href={`/dua/${dua.id}`}
-                  className="flex items-center justify-between gap-4 rounded-xl border border-border/80 bg-card-soft px-4 py-3 transition-colors hover:border-primary/40"
+                  className="flex min-w-0 items-center justify-between gap-3 rounded-xl border border-border/80 bg-card-soft px-3.5 py-3 transition-colors hover:border-primary/40 sm:px-4"
                 >
-                  <div className="min-w-0">
+                  <div className="min-w-0 flex-1">
                     <p className="truncate text-sm font-semibold text-foreground">
                       {dua.title}
                     </p>
-                    <p className="text-xs text-muted-foreground">
+                    <p className="truncate text-xs text-muted-foreground">
                       {localizeCategoryName(
                         dua.category?.name ?? "Personal Duas",
                         lang
@@ -604,9 +604,9 @@ export function DashboardClient({
                   </div>
                   <span
                     dir="rtl"
-                    className="font-arabic text-base text-primary shrink-0"
+                    className="font-arabic min-w-0 max-w-[42%] truncate text-base text-primary shrink-0"
                   >
-                    {dua.arabic_text.slice(0, 26)}
+                    {dua.arabic_text}
                   </span>
                 </Link>
               ))}
@@ -614,14 +614,14 @@ export function DashboardClient({
           )}
         </div>
 
-        <div className="rounded-2xl border border-border bg-card p-6 shadow-xs">
-          <div className="flex items-center justify-between">
+        <div className="min-w-0 overflow-hidden rounded-2xl border border-border bg-card p-4 shadow-xs sm:p-6">
+          <div className="flex items-center justify-between gap-2">
             <h2 className="font-heading text-xl font-semibold text-foreground">
               {t.dashboard.myFavorites}
             </h2>
             <Link
               href="/favorites"
-              className="text-xs font-semibold text-primary hover:underline"
+              className="shrink-0 text-xs font-semibold text-primary hover:underline"
             >
               {t.dashboard.viewAll}
             </Link>
@@ -636,9 +636,9 @@ export function DashboardClient({
                 <Link
                   key={dua.id}
                   href={`/dua/${dua.id}`}
-                  className="flex items-center justify-between gap-4 rounded-xl border border-border/80 bg-card-soft px-4 py-3 transition-colors hover:border-primary/40"
+                  className="flex min-w-0 items-center justify-between gap-3 rounded-xl border border-border/80 bg-card-soft px-3.5 py-3 transition-colors hover:border-primary/40 sm:px-4"
                 >
-                  <div className="min-w-0">
+                  <div className="min-w-0 flex-1">
                     <p className="truncate text-sm font-semibold text-foreground">
                       {dua.title}
                     </p>

@@ -561,7 +561,7 @@ export function TasbihClient({
 
       <div className="grid gap-6 lg:grid-cols-12">
         {/* Main Interactive Counter */}
-        <section className="lg:col-span-7 rounded-3xl border border-border bg-card p-4 shadow-xs sm:p-8 flex flex-col items-center text-center">
+        <section className="min-w-0 overflow-hidden lg:col-span-7 rounded-3xl border border-border bg-card p-4 shadow-xs sm:p-8 flex flex-col items-center text-center">
           <div className="flex w-full items-center justify-between">
             <Badge variant="gold">
               <Sparkles className="h-3 w-3" />
@@ -695,7 +695,7 @@ export function TasbihClient({
         </section>
 
         {/* Presets & History */}
-        <div className="lg:col-span-5 space-y-6">
+        <div className="min-w-0 lg:col-span-5 space-y-6">
           <section className="rounded-2xl border border-border bg-card p-5 shadow-xs">
             <h2 className="font-heading text-lg font-semibold text-foreground">
               {t.tasbih.presetsTitle}
