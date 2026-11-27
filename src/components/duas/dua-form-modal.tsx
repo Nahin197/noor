@@ -3,6 +3,12 @@
 import * as React from "react";
 import { duaSchema } from "@/lib/validations/noor";
 import { parseTagsInput } from "@/lib/utils/dua-helpers";
+import {
+  localizeCategoryName,
+  localizeDuaTitle,
+  localizeSourceType,
+} from "@/constants/i18n";
+import { useLanguage } from "@/components/providers/language-provider";
 import type { Category, Dua, SourceType } from "@/types/database";
 import { Dialog } from "@/components/ui/dialog";
 import { Button } from "@/components/ui/button";
@@ -27,6 +33,7 @@ function DuaFormInner({
   onSaved,
 }: Omit<DuaFormModalProps, "open">) {
   const { toast } = useToast();
+  const { lang, t } = useLanguage();
   const [title, setTitle] = React.useState(editingDua?.title ?? "");
   const [arabicText, setArabicText] = React.useState(
     editingDua?.arabic_text ?? ""
@@ -100,8 +107,8 @@ function DuaFormInner({
         if (!res.ok) throw new Error(json.error || "Could not update dua.");
         const data = json.dua as Dua;
         toast({
-          title: "Dua updated",
-          description: `"${data.title}" has been saved.`,
+          title: t.duaForm.updatedToast,
+          description: `"${localizeDuaTitle(data.title, lang)}" ${t.duaForm.savedDesc}`,
           variant: "success",
         });
         onSaved(data);
@@ -115,8 +122,8 @@ function DuaFormInner({
         if (!res.ok) throw new Error(json.error || "Could not add dua.");
         const data = json.dua as Dua;
         toast({
-          title: "Dua added",
-          description: `"${data.title}" is now in your library.`,
+          title: t.duaForm.addedToast,
+          description: `"${localizeDuaTitle(data.title, lang)}" ${t.duaForm.addedDesc}`,
           variant: "success",
         });
         onSaved(data);
@@ -127,7 +134,7 @@ function DuaFormInner({
         err instanceof Error ? err.message : "Could not save dua.";
       setFormError(message);
       toast({
-        title: "Save failed",
+        title: t.duaForm.saveFailed,
         description: message,
         variant: "error",
       });
@@ -150,18 +157,18 @@ function DuaFormInner({
       <form onSubmit={handleSubmit} className="space-y-4">
         <div className="grid gap-4 sm:grid-cols-2">
           <div className="space-y-1.5 sm:col-span-2">
-            <Label htmlFor="dua-title">Dua Title *</Label>
+            <Label htmlFor="dua-title">{t.duaForm.titleLabel}</Label>
             <Input
               id="dua-title"
               required
-              placeholder="e.g., Dua Before Sleeping"
+              placeholder={t.duaForm.titlePlaceholder}
               value={title}
               onChange={(e) => setTitle(e.target.value)}
             />
           </div>
 
           <div className="space-y-1.5 sm:col-span-2">
-            <Label htmlFor="dua-arabic">Arabic Text (with Harakat) *</Label>
+            <Label htmlFor="dua-arabic">{t.duaForm.arabicLabel}</Label>
             <Textarea
               id="dua-arabic"
               dir="rtl"
@@ -176,7 +183,7 @@ function DuaFormInner({
 
           <div className="space-y-1.5 sm:col-span-2">
             <Label htmlFor="dua-bangla-pron">
-              Bangla Pronunciation (বাংলা উচ্চারণ) *
+              {t.duaForm.banglaPronLabel}
             </Label>
             <Textarea
               id="dua-bangla-pron"
@@ -191,7 +198,7 @@ function DuaFormInner({
 
           <div className="space-y-1.5 sm:col-span-2">
             <Label htmlFor="dua-bangla-meaning">
-              Bangla Meaning (বাংলা অর্থ) *
+              {t.duaForm.banglaMeaningLabel}
             </Label>
             <Textarea
               id="dua-bangla-meaning"
@@ -205,7 +212,7 @@ function DuaFormInner({
           </div>
 
           <div className="space-y-1.5 sm:col-span-2">
-            <Label htmlFor="dua-english">English Translation (Optional)</Label>
+            <Label htmlFor="dua-english">{t.duaForm.englishLabel}</Label>
             <Textarea
               id="dua-english"
               rows={2}
@@ -216,7 +223,7 @@ function DuaFormInner({
           </div>
 
           <div className="space-y-1.5">
-            <Label htmlFor="dua-category">Category *</Label>
+            <Label htmlFor="dua-category">{t.duaForm.categoryLabel}</Label>
             <Select
               id="dua-category"
               required
@@ -225,52 +232,52 @@ function DuaFormInner({
             >
               {categories.map((cat) => (
                 <option key={cat.id} value={cat.id}>
-                  {cat.name}
+                  {localizeCategoryName(cat.name, lang)}
                 </option>
               ))}
             </Select>
           </div>
 
           <div className="space-y-1.5">
-            <Label htmlFor="dua-source-type">Source Type</Label>
+            <Label htmlFor="dua-source-type">{t.duaForm.sourceTypeLabel}</Label>
             <Select
               id="dua-source-type"
               value={sourceType}
               onChange={(e) => setSourceType(e.target.value as SourceType)}
             >
-              <option value="Quran">Quran</option>
-              <option value="Hadith">Hadith</option>
-              <option value="Other">Other</option>
-              <option value="Personal">Personal</option>
+              <option value="Quran">{localizeSourceType("Quran", lang)}</option>
+              <option value="Hadith">{localizeSourceType("Hadith", lang)}</option>
+              <option value="Other">{localizeSourceType("Other", lang)}</option>
+              <option value="Personal">{localizeSourceType("Personal", lang)}</option>
             </Select>
           </div>
 
           <div className="space-y-1.5">
-            <Label htmlFor="dua-source-ref">Source Reference (Optional)</Label>
+            <Label htmlFor="dua-source-ref">{t.duaForm.sourceRefLabel}</Label>
             <Input
               id="dua-source-ref"
-              placeholder="e.g., Sahih al-Bukhari 6324 or Surah 20:114"
+              placeholder={t.duaForm.sourceRefPlaceholder}
               value={sourceReference}
               onChange={(e) => setSourceReference(e.target.value)}
             />
           </div>
 
           <div className="space-y-1.5">
-            <Label htmlFor="dua-tags">Tags (Comma separated)</Label>
+            <Label htmlFor="dua-tags">{t.duaForm.tagsLabel}</Label>
             <Input
               id="dua-tags"
-              placeholder="e.g., morning, protection, sunnah"
+              placeholder={t.duaForm.tagsPlaceholder}
               value={tagsText}
               onChange={(e) => setTagsText(e.target.value)}
             />
           </div>
 
           <div className="space-y-1.5 sm:col-span-2">
-            <Label htmlFor="dua-notes">Personal Notes (Optional)</Label>
+            <Label htmlFor="dua-notes">{t.duaForm.notesLabel}</Label>
             <Textarea
               id="dua-notes"
               rows={2}
-              placeholder="Reflections, reminders, or when you like to recite this dua..."
+              placeholder={t.duaForm.notesPlaceholder}
               value={personalNotes}
               onChange={(e) => setPersonalNotes(e.target.value)}
             />
@@ -280,25 +287,29 @@ function DuaFormInner({
         <div className="flex items-center justify-between rounded-xl border border-border bg-card-soft px-4 py-3">
           <div>
             <p className="text-sm font-medium text-foreground">
-              Mark as Favorite
+              {t.duaForm.favoriteLabel}
             </p>
             <p className="text-xs text-muted-foreground">
-              Pin this dua to your Favorites list for quick access.
+              {t.duaForm.favoriteDesc}
             </p>
           </div>
           <Switch
             checked={isFavorite}
             onCheckedChange={setIsFavorite}
-            aria-label="Mark dua as favorite"
+            aria-label={t.duaForm.favoriteLabel}
           />
         </div>
 
         <div className="flex items-center justify-end gap-3 pt-2">
           <Button type="button" variant="outline" onClick={onClose}>
-            Cancel
+            {t.duaForm.cancel}
           </Button>
           <Button type="submit" disabled={saving}>
-            {saving ? "Saving..." : editingDua ? "Save Changes" : "Save Dua"}
+            {saving
+              ? t.duaForm.saving
+              : editingDua
+                ? t.duaForm.saveChanges
+                : t.duaForm.saveDua}
           </Button>
         </div>
       </form>
@@ -314,12 +325,13 @@ export function DuaFormModal({
   defaultCategoryId,
   onSaved,
 }: DuaFormModalProps) {
+  const { t } = useLanguage();
   return (
     <Dialog
       open={open}
       onClose={onClose}
-      title={editingDua ? "Edit Dua" : "Add New Dua"}
-      description="Preserve a supplication with Arabic text, Bangla pronunciation, and translation."
+      title={editingDua ? t.duaForm.editTitle : t.duaForm.addTitle}
+      description={t.duaForm.modalDesc}
       maxWidthClass="max-w-2xl"
     >
       {open && (

@@ -520,8 +520,13 @@ export function MyDuasClient({
         onClose={() => setDeletingDua(null)}
         onConfirm={handleConfirmDelete}
         title={t.duas.deleteTitle}
-        description={`Are you sure you want to permanently delete "${deletingDua ? localizeDuaTitle(deletingDua.title, lang) : ""}"?`}
+        description={
+          lang === "bn"
+            ? `আপনি কি "${deletingDua ? localizeDuaTitle(deletingDua.title, lang) : ""}" স্থায়ীভাবে মুছে ফেলতে চান?`
+            : `Are you sure you want to permanently delete "${deletingDua ? localizeDuaTitle(deletingDua.title, lang) : ""}"?`
+        }
         confirmLabel={t.duas.deleteBtn}
+        cancelLabel={t.duaForm.cancel}
         loading={deleting}
       />
     </div>
