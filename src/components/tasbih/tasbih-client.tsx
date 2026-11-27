@@ -89,6 +89,7 @@ export function TasbihClient({
   const lastTapRef = React.useRef<number>(0);
   const syncTimerRef = React.useRef<ReturnType<typeof setTimeout> | null>(null);
   const activeSessionRef = React.useRef<string | null>(activeSessionId);
+  const lastCompletedIdRef = React.useRef<string | null>(null);
 
   React.useEffect(() => {
     activeSessionRef.current = activeSessionId;
@@ -128,7 +129,7 @@ export function TasbihClient({
     return () => window.cancelAnimationFrame(raf);
   }, [userId, unfinishedFromDb]);
 
-  // Persist local draft immediately on count changes
+  // Persist local draft immediately on count changes (clear draft once round completes)
   React.useEffect(() => {
     try {
       window.localStorage.setItem(
@@ -138,13 +139,21 @@ export function TasbihClient({
           dhikrTitle,
           arabicText,
           targetCount,
-          count,
+          count: justCompleted ? 0 : count,
         })
       );
     } catch {
       // Ignore storage errors
     }
-  }, [userId, selectedPresetId, dhikrTitle, arabicText, targetCount, count]);
+  }, [
+    userId,
+    selectedPresetId,
+    dhikrTitle,
+    arabicText,
+    targetCount,
+    count,
+    justCompleted,
+  ]);
 
   const syncSessionToSupabase = React.useCallback(
     async (opts: {
@@ -182,8 +191,11 @@ export function TasbihClient({
             prev.map((s) => (s.id === data.id ? data : s))
           );
           if (opts.completed) {
+            lastCompletedIdRef.current = data.id;
             setActiveSessionId(null);
             activeSessionRef.current = null;
+          } else {
+            lastCompletedIdRef.current = null;
           }
         }
       } else if (opts.nextCount > 0) {
@@ -205,7 +217,10 @@ export function TasbihClient({
           const json = await res.json();
           const data = json.session as TasbihSession;
           setSessions((prev) => [data, ...prev]);
-          if (!opts.completed) {
+          if (opts.completed) {
+            lastCompletedIdRef.current = data.id;
+          } else {
+            lastCompletedIdRef.current = null;
             setActiveSessionId(data.id);
             activeSessionRef.current = data.id;
           }
@@ -262,7 +277,11 @@ export function TasbihClient({
     if (now - lastTapRef.current < 75) return;
     lastTapRef.current = now;
 
-    const nextCount = count + 1;
+    // If the previous round already completed, tapping again seamlessly starts a new round at 1
+    const nextCount = count >= targetCount ? 1 : count + 1;
+    if (count >= targetCount) {
+      lastCompletedIdRef.current = null;
+    }
     const hitTarget = nextCount === targetCount;
     setCount(nextCount);
     setJustCompleted(hitTarget);
@@ -278,7 +297,7 @@ export function TasbihClient({
     if (hitTarget) {
       toast({
         title: `MashaAllah! ${dhikrTitle} completed`,
-        description: `Reached your target of ${targetCount}. Session saved to history.`,
+        description: `Reached your target of ${targetCount}. Round saved automatically.`,
         variant: "success",
       });
       if (
@@ -322,6 +341,12 @@ export function TasbihClient({
   const handleUndo = () => {
     if (count <= 0) return;
     const nextCount = count - 1;
+    // If reverting a just-completed round, reopen that session instead of creating a duplicate
+    if (justCompleted && lastCompletedIdRef.current && !activeSessionRef.current) {
+      activeSessionRef.current = lastCompletedIdRef.current;
+      setActiveSessionId(lastCompletedIdRef.current);
+      lastCompletedIdRef.current = null;
+    }
     setCount(nextCount);
     setJustCompleted(false);
     scheduleSync(
@@ -337,6 +362,7 @@ export function TasbihClient({
   const handleConfirmReset = async () => {
     setCount(0);
     setJustCompleted(false);
+    lastCompletedIdRef.current = null;
     setResetConfirmOpen(false);
     if (activeSessionRef.current) {
       const idToDelete = activeSessionRef.current;
@@ -348,36 +374,18 @@ export function TasbihClient({
     toast({ title: "Counter reset to 0", variant: "info" });
   };
 
-  const handleCompleteNow = async () => {
-    if (count <= 0) return;
-    await syncSessionToSupabase({
-      nextCount: count,
-      nextTarget: targetCount,
-      title: dhikrTitle,
-      arabic: arabicText,
-      presetId: selectedPresetId || null,
-      completed: true,
-    });
-    setCount(0);
-    setJustCompleted(false);
-    toast({
-      title: "Tasbih session saved",
-      description: `Recorded ${count}x ${dhikrTitle} in your history.`,
-      variant: "success",
-    });
-  };
-
   const handleSelectPreset = async (preset: TasbihPreset) => {
-    if (count > 0 && activeSessionRef.current) {
+    if (count > 0 && count < targetCount && activeSessionRef.current) {
       await syncSessionToSupabase({
         nextCount: count,
         nextTarget: targetCount,
         title: dhikrTitle,
         arabic: arabicText,
         presetId: selectedPresetId || null,
-        completed: count >= targetCount,
+        completed: false,
       });
     }
+    lastCompletedIdRef.current = null;
     setActiveSessionId(null);
     activeSessionRef.current = null;
     setSelectedPresetId(preset.id);
@@ -684,13 +692,6 @@ export function TasbihClient({
               <RotateCcw className="h-4 w-4" />
               {t.tasbih.reset}
             </Button>
-
-            {count > 0 && (
-              <Button type="button" variant="secondary" onClick={handleCompleteNow}>
-                <CheckCircle2 className="h-4 w-4" />
-                {t.tasbih.saveFinish}
-              </Button>
-            )}
           </div>
         </section>
 
