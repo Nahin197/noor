@@ -13,7 +13,7 @@ import { getSession } from "@/lib/auth/session";
 import type { Category, Dua } from "@/types/database";
 
 const packActionSchema = z.object({
-  packId: z.enum(["rabbana", "sunnah", "ramadan"]),
+  packId: z.string().trim().min(1),
 });
 
 function normalizeArabicKey(text: string): string {
@@ -85,18 +85,11 @@ export async function POST(request: Request) {
   try {
     const body = await request.json();
     const parsed = packActionSchema.safeParse(body);
-    if (!parsed.success) {
+    const pack = parsed.success ? getStarterPackById(parsed.data.packId) : null;
+    if (!pack) {
       return NextResponse.json(
         { error: "Please choose a valid starter pack." },
         { status: 400 }
-      );
-    }
-
-    const pack = getStarterPackById(parsed.data.packId);
-    if (!pack) {
-      return NextResponse.json(
-        { error: "Starter pack not found." },
-        { status: 404 }
       );
     }
 
@@ -216,14 +209,15 @@ export async function DELETE(request: Request) {
   try {
     const body = await request.json();
     const parsed = packActionSchema.safeParse(body);
-    if (!parsed.success) {
+    const pack = parsed.success ? getStarterPackById(parsed.data.packId) : null;
+    if (!pack) {
       return NextResponse.json(
         { error: "Please choose a valid starter pack." },
         { status: 400 }
       );
     }
 
-    const packTag = getPackTag(parsed.data.packId);
+    const packTag = getPackTag(pack.id);
     const db = getDb();
     const deleted = await db
       .delete(duas)

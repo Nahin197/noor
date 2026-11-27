@@ -95,6 +95,58 @@ export const DUA_TITLE_BN_MAP: Record<string, string> = {
     "ইবাদত ও কৃতজ্ঞতায় সাহায্য কামনার দোয়া",
   "Rabbi-ghfir Warham (Best of the Merciful)":
     "রাব্বিগফির ওয়ারহাম (ক্ষমা ও রহমতের দোয়া)",
+
+  // Istikhara, Clarity & Study
+  "Dua of Istikhara (Seeking Allah's Best Choice)":
+    "ইস্তিখারার দোয়া (উত্তম সিদ্ধান্ত কামনা)",
+  "Dua of Prophet Musa (AS) for Clarity & Ease (Rabbi-shrah Li)":
+    "হযরত মূসা (আ.)-এর দোয়া (বক্ষ প্রশস্ত ও কথা সহজ করার দোয়া)",
+  "Dua for Making Difficult Tasks Easy":
+    "কঠিন কাজ সহজ হওয়ার দোয়া",
+  "Dua for Wisdom & Company of the Righteous":
+    "প্রজ্ঞা ও নেককারদের সঙ্গ লাভের দোয়া",
+  "Dua for Urgent Relief & Help (Ya Hayyu Ya Qayyum)":
+    "সকল কাজে সাহায্য ও সংশোধনের দোয়া (ইয়া হাইয়্যু ইয়া কাইয়্যূম)",
+  "Dua of Need & Hope (Rabbi Inni Lima Anzalta)":
+    "কল্যাণ ও রিজিক লাভের বিনীত দোয়া (রাব্বি ইন্নী লিমা আনযালতা)",
+
+  // Healing, Shifa & Tranquility
+  "Prophetic Ruqyah for Complete Healing (Adhhibil-Ba's)":
+    "রোগমুক্তি ও শিফার নববী রুকইয়াহ",
+  "Dua When Visiting a Sick Person (7 Times)":
+    "অসুস্থ ব্যক্তিকে দেখার সময় দোয়া (৭ বার)",
+  "Dua of Prophet Ayyub (AS) for Mercy in Illness":
+    "অসুস্থতা ও কষ্টে হযরত আইয়্যুব (আ.)-এর দোয়া",
+  "HasbunAllahu Wa Ni'mal Wakil (Complete Trust in Trials)":
+    "হাসবুনাল্লাহু ওয়া নি'মাল ওয়াকীল (বিপদে পূর্ণ ভরসা)",
+  "Dua in Grief, Loss or Sudden Calamity":
+    "শোক, ক্ষতি ও বিপদ-আপদে পড়ার দোয়া",
+  "Seeking Refuge from Loss of Blessings":
+    "নেয়ামত ও সুস্থতা হারানো থেকে আশ্রয় প্রার্থনার দোয়া",
+
+  // Halal Rizq, Gratitude & Barakah
+  "Dua for Debt Freedom & Halal Sufficiency":
+    "ঋণমুক্তি ও হালাল সচ্ছলতার দোয়া",
+  "Dua of Prophet Sulaiman (AS) for Gratitude & Righteousness":
+    "হযরত সুলাইমান (আ.)-এর শুকরিয়া ও নেক আমলের দোয়া",
+  "Dua Seeking Provision from the Best of Providers":
+    "সর্বোত্তম রিজিকদাতার কাছে রিজিক প্রার্থনার দোয়া",
+  "Dua for Guidance, Piety & Inner Wealth":
+    "হেদায়েত, তাকওয়া ও অন্তরের সচ্ছলতার দোয়া",
+  "Dua Leaving Home for Work & Provision":
+    "কাজ ও জীবিকার উদ্দেশ্যে ঘর থেকে বের হওয়ার দোয়া",
+  "Prophetic Dua for Barakah (for Wealth & Family)":
+    "সম্পদ ও পরিবারে বরকতের নববী দোয়া",
+
+  // Salah, Adhan & Masjid Duas
+  "Dua After Hearing the Adhan": "আজানের পরের দোয়া",
+  "Dua Upon Entering the Masjid": "মসজিদে প্রবেশের দোয়া",
+  "Dua Upon Leaving the Masjid": "মসজিদ থেকে বের হওয়ার দোয়া",
+  "Dua Between the Two Sujood (Prostrations)": "দুই সিজদার মধ্যবর্তী দোয়া",
+  "Dua Before Final Salam in Salah (Refuge from 4 Trials)":
+    "সালাতে সালামের আগে ৪ ফিতনা থেকে আশ্রয় প্রার্থনার দোয়া",
+  "Kaffaratul Majlis (Dua at End of Gathering or Study)":
+    "কাফফারাতুল মজলিস (বৈঠক বা পড়া শেষে দোয়া)",
 };
 
 export function localizeDuaTitle(title: string, lang: AppLanguage): string {

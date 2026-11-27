@@ -56,7 +56,7 @@
 
 ## Features
 
-- **Personal Dua Library & One-Click Starter Packs**: Save, edit, organize, search, and read duas with Original Arabic (`dir="rtl"` with Harakat), Bangla Pronunciation, Bangla Meaning, optional English Translation, Source & Reference, Tags, Personal Notes, plus one-click **Starter Packs** (*15 Quranic Rabbana Duas*, *Prophetic Sunnah Essentials*, *Ramadan & Laylatul Qadr*).
+- **Personal Dua Library & One-Click Starter Packs**: Save, edit, organize, search, and read duas with Original Arabic (`dir="rtl"` with Harakat), Bangla Pronunciation, Bangla Meaning, optional English Translation, Source & Reference, Tags, Personal Notes, plus 7 one-click **Starter Packs** (*15 Quranic Rabbana Duas*, *Prophetic Sunnah Essentials*, *Ramadan & Laylatul Qadr*, *Istikhara, Clarity & Study*, *Healing, Shifa & Tranquility*, *Halal Rizq, Gratitude & Barakah*, and *Salah, Adhan & Masjid Duas*).
 - **Real Arabic Audio Recitation**: Studio Quranic MP3 recitations (Mishary Rashid Alafasy, Mahmoud Khalil Al-Husary, Abdul Basit Murattal) with offline audio caching and automatic device-voice TTS fallback for custom or Hadith duas.
 - **PWA Installability & Offline Sanctuary**: Web App Manifest (`manifest.webmanifest`), home-screen install support, Service Worker asset/page caching, offline library sync (`/offline`), and queued Adhkar/Tasbih progress that auto-syncs when back online.
 - **Morning / Evening Adhkar Mode & Daily Checklist**: Curated Morning, Evening, and After-Salah routines with interactive tap counters, inline audio recitation, haptic feedback, repetition progress tracking, and multi-day completion streaks stored in Neon PostgreSQL.

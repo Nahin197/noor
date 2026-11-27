@@ -459,11 +459,15 @@ describe("Curated Arabic Audio Recitations", () => {
 });
 
 describe("Curated Starter Packs", () => {
-  it("exposes authentic Rabbana, Sunnah, and Ramadan packs with complete fields", () => {
+  it("exposes authentic Rabbana, Sunnah, Ramadan, Istikhara, Healing, Rizq, and Salah packs with complete fields", () => {
     expect(STARTER_PACKS.map((p) => p.id)).toEqual([
       "rabbana",
       "sunnah",
       "ramadan",
+      "istikhara_guidance",
+      "healing_relief",
+      "rizq_barakah",
+      "salah_masjid",
     ]);
     const rabbana = getStarterPackById("rabbana");
     expect(rabbana?.duas.length).toBe(15);

@@ -1,6 +1,13 @@
 import type { SampleDuaSeed } from "@/constants/defaults";
 
-export type StarterPackId = "rabbana" | "sunnah" | "ramadan";
+export type StarterPackId =
+  | "rabbana"
+  | "sunnah"
+  | "ramadan"
+  | "istikhara_guidance"
+  | "healing_relief"
+  | "rizq_barakah"
+  | "salah_masjid";
 
 export interface StarterPackDefinition {
   id: StarterPackId;
@@ -511,6 +518,425 @@ export const STARTER_PACKS: StarterPackDefinition[] = [
         source_reference: "Surah Al-Mu'minun (23:118)",
         tags: ["ramadan", "mercy", "qiyam"],
         personal_notes: "",
+      },
+    ],
+  },
+  {
+    id: "istikhara_guidance",
+    titleEn: "Istikhara, Clarity & Study",
+    titleBn: "ইস্তিখারা, জ্ঞান ও সঠিক সিদ্ধান্ত",
+    descriptionEn:
+      "Duas for major life decisions, exams, ease in complex affairs, clarity of speech, and Allah's help in every matter.",
+    descriptionBn:
+      "গুরুত্বপূর্ণ সিদ্ধান্ত (ইস্তিখারা), পরীক্ষা ও পড়াশোনা, কাজে সহজতা এবং আল্লাহর সাহায্য কামনার নির্বাচিত দোয়া।",
+    badgeEn: "Guidance",
+    badgeBn: "দিকনির্দেশনা",
+    duas: [
+      {
+        title: "Dua of Istikhara (Seeking Allah's Best Choice)",
+        categoryName: "Personal Duas",
+        arabic_text:
+          "اللَّهُمَّ إِنِّي أَسْتَخِيرُكَ بِعِلْمِكَ، وَأَسْتَقْدِرُكَ بِقُدْرَتِكَ، وَأَسْأَلُكَ مِنْ فَضْلِكَ الْعَظِيمِ، فَإِنَّكَ تَقْدِرُ وَلَا أَقْدِرُ، وَتَعْلَمُ وَلَا أَعْلَمُ، وَأَنْتَ عَلَّامُ الْغُيُوبِ",
+        bangla_pronunciation:
+          "আল্লাহুম্মা ইন্নী আসতাখীরুকা বি-ইলমিকা, ওয়া আসতাকদিরুকা বিকুদরাতিকা, ওয়া আসআলুকা মিন ফাদলিকাল আযীম; ফাইন্নাকা তাকদিরু ওয়া লা আকদিরু, ওয়া তা'লামু ওয়া লা আ'লামু, ওয়া আনতা আল্লামুল গুয়ূব।",
+        bangla_meaning:
+          "হে আল্লাহ! আপনার জ্ঞানের মাধ্যমে আমি আপনার কাছে কল্যাণ কামনা করছি এবং আপনার শক্তির মাধ্যমে সামর্থ্য প্রার্থনা করছি; আপনার মহান অনুগ্রহ কামনা করছি। নিশ্চয়ই আপনি সক্ষম ও আমি অক্ষম, আপনি সব জানেন ও আমি কিছুই জানি না; আর আপনিই অদৃশ্য বিষয়ের পূর্ণ জ্ঞানী।",
+        english_translation:
+          "O Allah, I seek Your counsel by Your knowledge and seek strength by Your power and ask You from Your immense bounty. For indeed You have power and I do not, and You know and I do not, and You are the Knower of the unseen.",
+        source_type: "Hadith",
+        source_reference: "Sahih al-Bukhari 1162",
+        tags: ["istikhara", "guidance", "decision"],
+        personal_notes: "Pray two voluntary rak'ahs before reciting and mention your need.",
+      },
+      {
+        title: "Dua of Prophet Musa (AS) for Clarity & Ease (Rabbi-shrah Li)",
+        categoryName: "Study & Knowledge",
+        arabic_text:
+          "رَبِّ اشْرَحْ لِي صَدْرِي ۝ وَيَسِّرْ لِي أَمْرِي ۝ وَاحْلُلْ عُقْدَةً مِنْ لِسَانِي ۝ يَفْقَهُوا قَوْلِي",
+        bangla_pronunciation:
+          "রাব্বিশরাহ্ লী সদরীয়, ওয়া ইয়াস্সির লী আমরীয়, ওয়াহলুল উকদাতাম মিল-লিসানী, ইয়াফকাহূ কাওলী।",
+        bangla_meaning:
+          "হে আমার প্রতিপালক! আমার বক্ষ প্রশস্ত করে দিন, আমার কাজ সহজ করে দিন এবং আমার জিহ্বার জড়তা দূর করে দিন, যাতে মানুষ আমার কথা বুঝতে পারে।",
+        english_translation:
+          "My Lord, expand for me my breast, ease for me my task, and untie the knot from my tongue that they may understand my speech.",
+        source_type: "Quran",
+        source_reference: "Surah Taha (20:25-28)",
+        tags: ["study", "clarity", "interviews", "quran"],
+        personal_notes: "Recite before exams, presentations, or difficult conversations.",
+      },
+      {
+        title: "Dua for Making Difficult Tasks Easy",
+        categoryName: "Study & Knowledge",
+        arabic_text:
+          "اللَّهُمَّ لَا سَهْلَ إِلَّا مَا جَعَلْتَهُ سَهْلًا، وَأَنْتَ تَجْعَلُ الْحَزْنَ إِذَا شِئْتَ سَهْلًا",
+        bangla_pronunciation:
+          "আল্লাহুম্মা লা সাহ্লা ইল্লা মা জা'আলতাহু সাহলা, ওয়া আনতা তাজ'আলুল হাযনা ইযা শি'তা সাহলা।",
+        bangla_meaning:
+          "হে আল্লাহ! আপনি যা সহজ করে দেন তা ছাড়া কোনো কিছুই সহজ নয়; আর আপনি চাইলে কঠিন কাজকেও সহজ করে দেন।",
+        english_translation:
+          "O Allah, there is no ease except in that which You have made easy, and You make the difficulty, if You wish, easy.",
+        source_type: "Hadith",
+        source_reference: "Sahih Ibn Hibban 2427",
+        tags: ["ease", "study", "work"],
+        personal_notes: "Wonderful dua before starting any challenging task.",
+      },
+      {
+        title: "Dua for Wisdom & Company of the Righteous",
+        categoryName: "Study & Knowledge",
+        arabic_text: "رَبِّ هَبْ لِي حُكْمًا وَأَلْحِقْنِي بِالصَّالِحِينَ",
+        bangla_pronunciation: "রাব্বি হাব লী হুকমাঁও ওয়া আলহিকনী বিস-সালিহীন।",
+        bangla_meaning:
+          "হে আমার প্রতিপালক! আমাকে প্রজ্ঞা দান করুন এবং আমাকে সৎকর্মশীলদের অন্তর্ভুক্ত করুন।",
+        english_translation:
+          "My Lord, grant me wisdom and join me with the righteous.",
+        source_type: "Quran",
+        source_reference: "Surah Ash-Shu'ara (26:83)",
+        tags: ["wisdom", "righteous", "quran"],
+        personal_notes: "Dua of Prophet Ibrahim (AS).",
+      },
+      {
+        title: "Dua for Urgent Relief & Help (Ya Hayyu Ya Qayyum)",
+        categoryName: "Protection",
+        arabic_text:
+          "يَا حَيُّ يَا قَيُّومُ بِرَحْمَتِكَ أَسْتَغِيثُ، أَصْلِحْ لِي شَأْنِي كُلَّهُ، وَلَا تَكِلْنِي إِلَى نَفْسِي طَرْفَةَ عَيْنٍ",
+        bangla_pronunciation:
+          "ইয়া হাইয়্যু ইয়া কাইয়্যূমু বিরাহমাতিকা আসতাগীস, আসলিহ লী শা'নী কুল্লাহু ওয়া লা তাকিলনী ইলা নাফসী তারফাতা আইন।",
+        bangla_meaning:
+          "হে চিরঞ্জীব, হে সর্বসত্তার ধারক! আপনার রহমতের উসিলায় সাহায্য প্রার্থনা করছি। আমার সমস্ত বিষয় সুন্দরভাবে সংশোধন করে দিন এবং চোখের পলকের জন্যও আমাকে আমার নিজের ওপর ছেড়ে দেবেন না।",
+        english_translation:
+          "O Ever-Living, O Sustainer, in Your mercy I seek relief. Rectify all of my affairs and do not leave me to myself even for the blink of an eye.",
+        source_type: "Hadith",
+        source_reference: "Sunan al-Kubra an-Nasa'i 10330",
+        tags: ["morning", "evening", "help", "sunnah"],
+        personal_notes: "Recommended morning and evening by the Prophet (SAW).",
+      },
+      {
+        title: "Dua of Need & Hope (Rabbi Inni Lima Anzalta)",
+        categoryName: "Personal Duas",
+        arabic_text: "رَبِّ إِنِّي لِمَا أَنْزَلْتَ إِلَيَّ مِنْ خَيْرٍ فَقِيرٌ",
+        bangla_pronunciation:
+          "রাব্বি ইন্নী লিমা আনযালতা ইলাইয়া মিন খাইরিন ফাকীর।",
+        bangla_meaning:
+          "হে আমার প্রতিপালক! আপনি আমার প্রতি যে কল্যাণই অবতীর্ণ করবেন, আমি তার প্রতিই মুখাপেক্ষী।",
+        english_translation:
+          "My Lord, indeed I am, for whatever good You would send down to me, in need.",
+        source_type: "Quran",
+        source_reference: "Surah Al-Qasas (28:24)",
+        tags: ["rizq", "hope", "marriage", "quran"],
+        personal_notes: "Dua of Prophet Musa (AS) before Allah blessed him with shelter & family.",
+      },
+    ],
+  },
+  {
+    id: "healing_relief",
+    titleEn: "Healing, Shifa & Tranquility",
+    titleBn: "রোগমুক্তি, শিফা ও মানসিক প্রশান্তি",
+    descriptionEn:
+      "Authentic Ruqyah & Shifa supplications for health, visiting the sick, patience in trials, and inner peace.",
+    descriptionBn:
+      "অসুস্থতা থেকে আরোগ্য, রুকইয়াহ, বিপদে ধৈর্য ও হৃদয়ের প্রশান্তির নির্ভরযোগ্য দোয়া।",
+    badgeEn: "Healing & Peace",
+    badgeBn: "শিফা ও প্রশান্তি",
+    duas: [
+      {
+        title: "Prophetic Ruqyah for Complete Healing (Adhhibil-Ba's)",
+        categoryName: "Protection",
+        arabic_text:
+          "اللَّهُمَّ رَبَّ النَّاسِ أَذْهِبِ الْبَأْسَ، اشْفِهِ وَأَنْتَ الشَّافِي، لَا شِفَاءَ إِلَّا شِفَاؤُكَ، شِفَاءً لَا يُغَادِرُ سَقَمًا",
+        bangla_pronunciation:
+          "আল্লাহুম্মা রাব্বান-নাসি আযহিবিল বা'স, ইশফিহি ওয়া আনতাশ-শাফী, লা শিফাআ ইল্লা শিফাউকা, শিফাআল লা ইউগাদিরু সাকামা।",
+        bangla_meaning:
+          "হে মানুষের প্রতিপালক আল্লাহ! কষ্ট দূর করে দিন এবং আরোগ্য দান করুন। আপনিই আরোগ্যদাতা; আপনার আরোগ্য ছাড়া কোনো আরোগ্য নেই—এমন আরোগ্য দিন যা কোনো রোগ বাকি না রাখে।",
+        english_translation:
+          "O Allah, Lord of mankind, remove the harm and heal, for You are the Healer. There is no healing except Your healing, a healing that leaves behind no illness.",
+        source_type: "Hadith",
+        source_reference: "Sahih al-Bukhari 5743",
+        tags: ["shifa", "healing", "ruqyah", "sick"],
+        personal_notes: "Recite while placing hand gently on the area of pain or visiting someone ill.",
+      },
+      {
+        title: "Dua When Visiting a Sick Person (7 Times)",
+        categoryName: "Protection",
+        arabic_text:
+          "أَسْأَلُ اللَّهَ الْعَظِيمَ رَبَّ الْعَرْشِ الْعَظِيمِ أَنْ يَشْفِيَكَ",
+        bangla_pronunciation:
+          "আসআলুল্লাহাল আযীমা রাব্বাল আরশিল আযীমি আইঁ ইয়াশফিয়াক।",
+        bangla_meaning:
+          "মহান আরশের অধিপতি মহান আল্লাহর কাছে প্রার্থনা করছি—তিনি যেন আপনাকে সুস্থতা দান করেন।",
+        english_translation:
+          "I ask Allah the Almighty, Lord of the Mighty Throne, to heal you.",
+        source_type: "Hadith",
+        source_reference: "Jami` at-Tirmidhi 2083",
+        tags: ["healing", "visiting-sick", "sunnah"],
+        personal_notes: "Recite seven times when visiting an unwell believer.",
+      },
+      {
+        title: "Dua of Prophet Ayyub (AS) for Mercy in Illness",
+        categoryName: "Protection",
+        arabic_text: "أَنِّي مَسَّنِيَ الضُّرُّ وَأَنْتَ أَرْحَمُ الرَّاحِمِينَ",
+        bangla_pronunciation:
+          "আন্নী মাস্সানিয়াদ দুররু ওয়া আনতা আরহামুর রাহিমীন।",
+        bangla_meaning:
+          "নিশ্চয়ই আমাকে রোগ-দুঃখ স্পর্শ করেছে, আর আপনি তো সর্বশ্রেষ্ঠ দয়ালু।",
+        english_translation:
+          "Indeed, adversity has touched me, and You are the Most Merciful of the merciful.",
+        source_type: "Quran",
+        source_reference: "Surah Al-Anbiya (21:83)",
+        tags: ["patience", "healing", "trials", "quran"],
+        personal_notes: "Humble prayer of Prophet Ayyub (AS).",
+      },
+      {
+        title: "HasbunAllahu Wa Ni'mal Wakil (Complete Trust in Trials)",
+        categoryName: "Protection",
+        arabic_text: "حَسْبُنَا اللَّهُ وَنِعْمَ الْوَكِيلُ",
+        bangla_pronunciation: "হাসবুনাল্লাহু ওয়া নি'মাল ওয়াকীল।",
+        bangla_meaning:
+          "আমাদের জন্য আল্লাহই যথেষ্ট এবং তিনিই সর্বোত্তম কর্মবিধায়ক।",
+        english_translation:
+          "Sufficient for us is Allah, and He is the best Disposer of affairs.",
+        source_type: "Quran",
+        source_reference: "Surah Ali 'Imran (3:173)",
+        tags: ["tawakkul", "peace", "protection", "quran"],
+        personal_notes: "Recited by Ibrahim (AS) and Prophet Muhammad (SAW) during fear.",
+      },
+      {
+        title: "Dua in Grief, Loss or Sudden Calamity",
+        categoryName: "Protection",
+        arabic_text:
+          "إِنَّا لِلَّهِ وَإِنَّا إِلَيْهِ رَاجِعُونَ، اللَّهُمَّ أْجُرْنِي فِي مُصِيبَتِي، وَأَخْلِفْ لِي خَيْرًا مِنْهَا",
+        bangla_pronunciation:
+          "ইন্না লিল্লাহি ওয়া ইন্না ইলাইহি রাজিঊন; আল্লাহুম্মা'জুরনী ফী মুসীবাতী ওয়া আখলিফ লী খাইরাম মিনহা।",
+        bangla_meaning:
+          "নিশ্চয়ই আমরা আল্লাহরই জন্য এবং নিশ্চয়ই তাঁরই দিকে ফিরে যাব। হে আল্লাহ! আমার এই বিপদে আমাকে প্রতিদান দিন এবং এর পরিবর্তে আরও উত্তম কিছু দান করুন।",
+        english_translation:
+          "To Allah we belong and to Him we return. O Allah, reward me in my affliction and replace it for me with something better.",
+        source_type: "Hadith",
+        source_reference: "Sahih Muslim 918",
+        tags: ["patience", "calamity", "grief"],
+        personal_notes: "Promise of Allah's replacement with something better.",
+      },
+      {
+        title: "Seeking Refuge from Loss of Blessings",
+        categoryName: "Protection",
+        arabic_text:
+          "اللَّهُمَّ إِنِّي أَعُوذُ بِكَ مِنْ زَوَالِ نِعْمَتِكَ، وَتَحَوُّلِ عَافِيَتِكَ، وَفُجَاءَةِ نِقْمَتِكَ، وَجَمِيعِ سَخَطِكَ",
+        bangla_pronunciation:
+          "আল্লাহুম্মা ইন্নী আউযু বিকা মিন যাওয়ালি নি'মাতিকা, ওয়া তাহাওউলি আফিয়াতিকা, ওয়া ফুজাআতি নিকমাতিকা, ওয়া জামী'ই সাখাতিক।",
+        bangla_meaning:
+          "হে আল্লাহ! আমি আপনার নিকট আপনার অনুগ্রহ বিলুপ্ত হওয়া, আপনার প্রদত্ত সুস্থতা-নিরাপত্তা পরিবর্তিত হওয়া, আকস্মিক শাস্তি এবং আপনার সকল অসন্তুষ্টি থেকে আশ্রয় প্রার্থনা করছি।",
+        english_translation:
+          "O Allah, I seek refuge in You from the decline of Your blessings, the turning away of Your well-being, Your sudden wrath, and all of Your displeasure.",
+        source_type: "Hadith",
+        source_reference: "Sahih Muslim 2739",
+        tags: ["protection", "health", "blessings"],
+        personal_notes: "",
+      },
+    ],
+  },
+  {
+    id: "rizq_barakah",
+    titleEn: "Halal Rizq, Gratitude & Barakah",
+    titleBn: "হালাল রিজিক, শুকরিয়া ও বরকত",
+    descriptionEn:
+      "Supplications for halal sustenance, debt relief, blessing in home & work, and a grateful heart.",
+    descriptionBn:
+      "হালাল রিজিক, ঋণমুক্তি, পরিবার ও কাজে বরকত এবং কৃতজ্ঞ হৃদয়ের জন্য নির্বাচিত দোয়া।",
+    badgeEn: "Rizq & Barakah",
+    badgeBn: "রিজিক ও বরকত",
+    duas: [
+      {
+        title: "Dua for Debt Freedom & Halal Sufficiency",
+        categoryName: "Daily Life",
+        arabic_text:
+          "اللَّهُمَّ اكْفِنِي بِحَلَالِكَ عَنْ حَرَامِكَ، وَأَغْنِنِي بِفَضْلِكَ عَمَّنْ سِوَاكَ",
+        bangla_pronunciation:
+          "আল্লাহুম্মাকফিনী বিহালালিকা আন হারামিকা, ওয়া আগনিনী বিফাদলিকা আম্মান সিওয়াক।",
+        bangla_meaning:
+          "হে আল্লাহ! আপনার হালাল রিজিক দ্বারা আমাকে হারাম থেকে যথেষ্ট করে দিন এবং আপনার অনুগ্রহে অন্য সকলের মুখাপেক্ষিতা থেকে অমুখাপেক্ষী করে দিন।",
+        english_translation:
+          "O Allah, suffice me with Your lawful sustenance against Your unlawful, and enrich me by Your bounty so that I need none besides You.",
+        source_type: "Hadith",
+        source_reference: "Jami` at-Tirmidhi 3563",
+        tags: ["rizq", "debt", "halal"],
+        personal_notes: "Taught by Prophet (SAW) to relieve even mountain-sized debt.",
+      },
+      {
+        title: "Dua of Prophet Sulaiman (AS) for Gratitude & Righteousness",
+        categoryName: "Gratitude",
+        arabic_text:
+          "رَبِّ أَوْزِعْنِي أَنْ أَشْكُرَ نِعْمَتَكَ الَّتِي أَنْعَمْتَ عَلَيَّ وَعَلَىٰ وَالِدَيَّ وَأَنْ أَعْمَلَ صَالِحًا تَرْضَاهُ وَأَدْخِلْنِي بِرَحْمَتِكَ فِي عِبَادِكَ الصَّالِحِينَ",
+        bangla_pronunciation:
+          "রাব্বি আওযি'নী আন আশকুরা নি'মাতাকাল্লাতী আন'আমতা আলাইয়া ওয়া আলা ওয়ালিদাইয়া ওয়া আন আ'মালা সালিহান তারদাহু ওয়া আদখিলনী বিরাহমাতিকা ফী ইবাদিকাস সালিহীন।",
+        bangla_meaning:
+          "হে আমার প্রতিপালক! আমাকে সামর্থ্য দিন যেন আমি আপনার সেই অনুগ্রহের কৃতজ্ঞতা প্রকাশ করতে পারি, যা আপনি আমাকে ও আমার মাতা-পিতাকে দান করেছেন; আর যেন এমন সৎকর্ম করতে পারি যা আপনি পছন্দ করেন এবং আপনার অনুগ্রহে আমাকে আপনার নেক বান্দাদের অন্তর্ভুক্ত করুন।",
+        english_translation:
+          "My Lord, enable me to be grateful for Your favor which You have bestowed upon me and upon my parents and to do righteousness of which You approve. And admit me by Your mercy into the ranks of Your righteous servants.",
+        source_type: "Quran",
+        source_reference: "Surah An-Naml (27:19)",
+        tags: ["gratitude", "parents", "barakah", "quran"],
+        personal_notes: "",
+      },
+      {
+        title: "Dua Seeking Provision from the Best of Providers",
+        categoryName: "Gratitude",
+        arabic_text:
+          "اللَّهُمَّ رَبَّنَا أَنْزِلْ عَلَيْنَا مَائِدَةً مِنَ السَّمَاءِ... وَارْزُقْنَا وَأَنْتَ خَيْرُ الرَّازِقِينَ",
+        bangla_pronunciation:
+          "আল্লাহুম্মা রাব্বানা আনযিল আলাইনা মা-ইদাতাম মিনাস সামা-ই... ওয়ারযুকনা ওয়া আনতা খাইরুর রাযিকীন।",
+        bangla_meaning:
+          "হে আমাদের প্রতিপালক আল্লাহ! আমাদেরকে রিজিক দান করুন; নিশ্চয়ই আপনি সর্বোত্তম রিজিকদাতা।",
+        english_translation:
+          "O Allah, our Lord, provide for us, and You are the best of providers.",
+        source_type: "Quran",
+        source_reference: "Surah Al-Ma'idah (5:114)",
+        tags: ["rizq", "sustenance", "quran"],
+        personal_notes: "",
+      },
+      {
+        title: "Dua for Guidance, Piety & Inner Wealth",
+        categoryName: "Personal Duas",
+        arabic_text:
+          "اللَّهُمَّ إِنِّي أَسْأَلُكَ الْهُدَى، وَالتُّقَى، وَالْعَفَافَ، وَالْغِنَى",
+        bangla_pronunciation:
+          "আল্লাহুম্মা ইন্নী আসআলুকাল হুদা, ওয়াত-তুকা, ওয়াল-আফাফা, ওয়াল-গিনা।",
+        bangla_meaning:
+          "হে আল্লাহ! আমি আপনার কাছে হেদায়েত, তাকওয়া (পরহেজগারী), চারিত্রিক পবিত্রতা এবং অন্তরের সচ্ছলতা প্রার্থনা করছি।",
+        english_translation:
+          "O Allah, indeed I ask You for guidance, piety, chastity, and contentment/self-sufficiency.",
+        source_type: "Hadith",
+        source_reference: "Sahih Muslim 2721",
+        tags: ["guidance", "piety", "rizq"],
+        personal_notes: "",
+      },
+      {
+        title: "Dua Leaving Home for Work & Provision",
+        categoryName: "Daily Life",
+        arabic_text:
+          "بِسْمِ اللَّهِ تَوَكَّلْتُ عَلَى اللَّهِ، لَا حَوْلَ وَلَا قُوَّةَ إِلَّا بِاللَّهِ",
+        bangla_pronunciation:
+          "বিসমিল্লাহি তাওয়াক্কালতু আলাল্লাহ, লা হাওলা ওয়া লা কুওয়াতা ইল্লা বিল্লাহ।",
+        bangla_meaning:
+          "আল্লাহর নামে (বের হলাম), আল্লাহর ওপর ভরসা করলাম; আল্লাহর সাহায্য ছাড়া কোনো ক্ষমতা ও শক্তি নেই।",
+        english_translation:
+          "In the name of Allah, I place my trust in Allah; there is no might nor power except through Allah.",
+        source_type: "Hadith",
+        source_reference: "Sunan Abi Dawud 5095",
+        tags: ["daily", "work", "protection", "sunnah"],
+        personal_notes: "Whoever says this when leaving home is guided, sufficed, and protected.",
+      },
+      {
+        title: "Prophetic Dua for Barakah (for Wealth & Family)",
+        categoryName: "Gratitude",
+        arabic_text:
+          "اللَّهُمَّ أَكْثِرْ مَالِي وَوَلَدِي، وَبَارِكْ لِي فِيمَا أَعْطَيْتَنِي",
+        bangla_pronunciation:
+          "আল্লাহুম্মা আকসির মালী ওয়া ওয়ালাদী, ওয়া বারিক লী ফীমা আ'তাইতানী।",
+        bangla_meaning:
+          "হে আল্লাহ! আমার সম্পদ ও সন্তান-সন্ততি বৃদ্ধি করুন এবং আপনি আমাকে যা দান করেছেন তাতে বরকত দিন।",
+        english_translation:
+          "O Allah, increase my wealth and children, and bless me in what You have granted me.",
+        source_type: "Hadith",
+        source_reference: "Sahih al-Bukhari 6334",
+        tags: ["barakah", "family", "wealth"],
+        personal_notes: "Prophet Muhammad's (SAW) famous dua for Anas ibn Malik (RA).",
+      },
+    ],
+  },
+  {
+    id: "salah_masjid",
+    titleEn: "Salah, Adhan & Masjid Duas",
+    titleBn: "সালাত, আজান ও মসজিদের দোয়া",
+    descriptionEn:
+      "Essential sunnah prayers after Adhan, entering/leaving the Masjid, during Salah, and gathering completion.",
+    descriptionBn:
+      "আজানের পর, মসজিদে প্রবেশ ও বের হওয়ার সময়, সালাতের ভেতর ও মজলিস শেষের সুন্নাহ দোয়া।",
+    badgeEn: "Salah & Masjid",
+    badgeBn: "সালাত ও মসজিদ",
+    duas: [
+      {
+        title: "Dua After Hearing the Adhan",
+        categoryName: "Salah",
+        arabic_text:
+          "اللَّهُمَّ رَبَّ هَٰذِهِ الدَّعْوَةِ التَّامَّةِ، وَالصَّلَاةِ الْقَائِمَةِ، آتِ مُحَمَّدًا الْوَسِيلَةَ وَالْفَضِيلَةَ، وَابْعَثْهُ مَقَامًا مَحْمُودًا الَّذِي وَعَدْتَهُ",
+        bangla_pronunciation:
+          "আল্লাহুম্মা রাব্বা হাযিহিদ দা'ওয়াতিত তাম্মাহ, ওয়াস-সালাতিল কা-ইমাহ, আতি মুহাম্মাদানিল ওয়াসীলাতা ওয়াল ফাদীলাহ, ওয়াব'আসহু মাকামাম মাহমূদানিল্লাযী ওয়া'আদতাহ।",
+        bangla_meaning:
+          "হে আল্লাহ! এই পরিপূর্ণ আহ্বান ও প্রতিষ্ঠিতব্য নামাজের প্রতিপালক, মুহাম্মাদ (সা.)-কে ওয়াসীলা ও মর্যাদা দান করুন এবং তাঁকে সেই প্রশংসিত স্থান (মাকামে মাহমুদ)-এ অধিষ্ঠিত করুন, যার প্রতিশ্রুতি আপনি তাঁকে দিয়েছেন।",
+        english_translation:
+          "O Allah, Lord of this perfect call and established prayer, grant Muhammad Al-Wasilah and excellence, and raise him to the praiseworthy station that You have promised him.",
+        source_type: "Hadith",
+        source_reference: "Sahih al-Bukhari 614",
+        tags: ["adhan", "salah", "sunnah"],
+        personal_notes: "Intercession of the Prophet (SAW) becomes lawful for whoever recites this after Adhan.",
+      },
+      {
+        title: "Dua Upon Entering the Masjid",
+        categoryName: "Salah",
+        arabic_text: "اللَّهُمَّ افْتَحْ لِي أَبْوَابَ رَحْمَتِكَ",
+        bangla_pronunciation: "আল্লাহুম্মাফতাহ্ লী আবওয়াবা রাহমাতিক।",
+        bangla_meaning:
+          "হে আল্লাহ! আমার জন্য আপনার রহমতের দরজাসমূহ খুলে দিন।",
+        english_translation: "O Allah, open for me the gates of Your mercy.",
+        source_type: "Hadith",
+        source_reference: "Sahih Muslim 713",
+        tags: ["masjid", "salah", "sunnah"],
+        personal_notes: "Enter with right foot while reciting salawat and this dua.",
+      },
+      {
+        title: "Dua Upon Leaving the Masjid",
+        categoryName: "Salah",
+        arabic_text: "اللَّهُمَّ إِنِّي أَسْأَلُكَ مِنْ فَضْلِكَ",
+        bangla_pronunciation: "আল্লাহুম্মা ইন্নী আসআলুকা মিন ফাদলিক।",
+        bangla_meaning: "হে আল্লাহ! আমি আপনার অনুগ্রহ প্রার্থনা করছি।",
+        english_translation: "O Allah, indeed I ask You of Your bounty.",
+        source_type: "Hadith",
+        source_reference: "Sahih Muslim 713",
+        tags: ["masjid", "rizq", "sunnah"],
+        personal_notes: "Step out with left foot calmly.",
+      },
+      {
+        title: "Dua Between the Two Sujood (Prostrations)",
+        categoryName: "Salah",
+        arabic_text: "رَبِّ اغْفِرْ لِي، رَبِّ اغْفِرْ لِي",
+        bangla_pronunciation: "রাব্বিগফির লী, রাব্বিগফির লী।",
+        bangla_meaning: "হে আমার প্রতিপালক! আমাকে ক্ষমা করুন, আমাকে ক্ষমা করুন।",
+        english_translation: "My Lord, forgive me. My Lord, forgive me.",
+        source_type: "Hadith",
+        source_reference: "Sunan Abi Dawud 874",
+        tags: ["salah", "sujood", "forgiveness"],
+        personal_notes: "Recite while sitting calmly between the two sajdahs.",
+      },
+      {
+        title: "Dua Before Final Salam in Salah (Refuge from 4 Trials)",
+        categoryName: "Salah",
+        arabic_text:
+          "اللَّهُمَّ إِنِّي أَعُوذُ بِكَ مِنْ عَذَابِ جَهَنَّمَ، وَمِنْ عَذَابِ الْقَبْرِ، وَمِنْ فِتْنَةِ الْمَحْيَا وَالْمَمَاتِ، وَمِنْ شَرِّ فِتْنَةِ الْمَسِيحِ الدَّجَّالِ",
+        bangla_pronunciation:
+          "আল্লাহুম্মা ইন্নী আউযু বিকা মিন আযাবি জাহান্নাম, ওয়া মিন আযাবিল কাবর, ওয়া মিন ফিতনাতিল মাহইয়া ওয়াল মামাত, ওয়া মিন শাররি ফিতনাতিল মাসীহিদ দাজ্জাল।",
+        bangla_meaning:
+          "হে আল্লাহ! আমি আপনার কাছে জাহান্নামের শাস্তি, কবরের শাস্তি, জীবন ও মৃত্যুর ফিতনা এবং মাসীহ দাজ্জালের অনিষ্ট থেকে আশ্রয় প্রার্থনা করছি।",
+        english_translation:
+          "O Allah, I seek refuge in You from the punishment of Hellfire, from the punishment of the grave, from the trials of life and death, and from the evil trial of the False Messiah (Dajjal).",
+        source_type: "Hadith",
+        source_reference: "Sahih Muslim 588",
+        tags: ["salah", "tashahhud", "protection"],
+        personal_notes: "Recite right after Durood in the final Tashahhud before Salam.",
+      },
+      {
+        title: "Kaffaratul Majlis (Dua at End of Gathering or Study)",
+        categoryName: "Forgiveness",
+        arabic_text:
+          "سُبْحَانَكَ اللَّهُمَّ وَبِحَمْدِكَ، أَشْهَدُ أَنْ لَا إِلَٰهَ إِلَّا أَنْتَ، أَسْتَغْفِرُكَ وَأَتُوبُ إِلَيْكَ",
+        bangla_pronunciation:
+          "সুবহানাকাল্লাহুম্মা ওয়া বিহামদিকা, আশহাদু আল্লা ইলাহা ইল্লা আনতা, আসতাগফিরুকা ওয়া আতূবু ইলাইক।",
+        bangla_meaning:
+          "হে আল্লাহ! আপনার প্রশংসাসহ আপনার পবিত্রতা ঘোষণা করছি। আমি সাক্ষ্য দিচ্ছি যে আপনি ছাড়া কোনো সত্য উপাস্য নেই; আমি আপনার কাছে ক্ষমা চাই ও তাওবা করছি।",
+        english_translation:
+          "Glory be to You, O Allah, and praise. I bear witness that there is no deity except You. I seek Your forgiveness and repent to You.",
+        source_type: "Hadith",
+        source_reference: "Jami` at-Tirmidhi 3433",
+        tags: ["gathering", "forgiveness", "sunnah"],
+        personal_notes: "Expiates mistakes spoken unintentionally in a meeting or study session.",
       },
     ],
   },
