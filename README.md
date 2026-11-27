@@ -1,6 +1,6 @@
 <div align="center">
   <img src="./src/app/icon.svg" alt="Noor Logo" width="72" height="72" />
-  <h1>Noor — Personal Dua Library</h1>
+  <h1>Noor Personal Dua Library</h1>
   <p>
     <strong>নূর — আপনার ব্যক্তিগত ইসলামি দোয়া লাইব্রেরি, ডিজিটাল তাসবিহ এবং দৈনিক নামাজের সময়সূচি</strong>
   </p>
