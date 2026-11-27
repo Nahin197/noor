@@ -19,20 +19,27 @@ import {
 import { computeAdhkarStats, computeRoutineProgress } from "@/lib/adhkar/streaks";
 import { getZonedClockParts } from "@/lib/prayer/aladhan";
 import { useLanguage } from "@/components/providers/language-provider";
+import {
+  enqueueAdhkarAction,
+  flushAdhkarQueue,
+} from "@/lib/offline/storage";
 import type { AdhkarProgressRecord, AdhkarRoutine } from "@/types/database";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { ConfirmDialog } from "@/components/ui/confirm-dialog";
+import { ArabicAudioPlayer } from "@/components/audio/arabic-audio-player";
 import { useToast } from "@/components/ui/toast";
 import { cn } from "@/lib/utils/cn";
 
 interface AdhkarClientProps {
+  userId?: string;
   initialHistory: AdhkarProgressRecord[];
   initialDateKey: string;
   timezone: string;
 }
 
 export function AdhkarClient({
+  userId,
   initialHistory,
   initialDateKey,
   timezone,
@@ -51,6 +58,18 @@ export function AdhkarClient({
 
   const [busyKey, setBusyKey] = React.useState<string | null>(null);
   const [resetDialogOpen, setResetDialogOpen] = React.useState(false);
+
+  React.useEffect(() => {
+    if (!userId) return;
+    const syncPending = () => {
+      if (navigator.onLine) {
+        void flushAdhkarQueue(userId);
+      }
+    };
+    syncPending();
+    window.addEventListener("online", syncPending);
+    return () => window.removeEventListener("online", syncPending);
+  }, [userId]);
 
   const todayRows = React.useMemo(
     () => history.filter((row) => row.date_key === dateKey),
@@ -125,6 +144,9 @@ export function AdhkarClient({
 
     setBusyKey(itemKey);
     try {
+      if (typeof navigator !== "undefined" && !navigator.onLine) {
+        throw new Error("Offline");
+      }
       const res = await fetch("/api/adhkar", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
@@ -150,11 +172,20 @@ export function AdhkarClient({
         });
       }
     } catch {
-      setHistory(prevHistory);
-      toast({
-        title: "Could not save Adhkar progress",
-        variant: "error",
-      });
+      if (userId) {
+        enqueueAdhkarAction(userId, {
+          date_key: dateKey,
+          routine: activeRoutine,
+          item_key: itemKey,
+          action,
+        });
+      } else {
+        setHistory(prevHistory);
+        toast({
+          title: "Could not save Adhkar progress",
+          variant: "error",
+        });
+      }
     } finally {
       setBusyKey(null);
     }
@@ -367,6 +398,12 @@ export function AdhkarClient({
                     <span className="text-xs text-muted-foreground">
                       {item.sourceReference}
                     </span>
+                    <ArabicAudioPlayer
+                      arabicText={item.arabicText}
+                      sourceReference={item.sourceReference}
+                      itemKey={item.key}
+                      variant="compact"
+                    />
                   </div>
 
                   <p

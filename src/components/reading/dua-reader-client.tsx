@@ -15,8 +15,6 @@ import {
   Plus,
   Share2,
   SlidersHorizontal,
-  Volume2,
-  VolumeX,
 } from "lucide-react";
 import { formatDuaForCopy } from "@/lib/utils/dua-helpers";
 import { localizeCategoryName, localizeSourceType } from "@/constants/i18n";
@@ -28,6 +26,7 @@ import { Button } from "@/components/ui/button";
 import { Textarea } from "@/components/ui/form-controls";
 import { useToast } from "@/components/ui/toast";
 import { cn } from "@/lib/utils/cn";
+import { ArabicAudioPlayer } from "@/components/audio/arabic-audio-player";
 import { ShareDuaModal } from "@/components/duas/share-dua-modal";
 
 interface DuaReaderClientProps {
@@ -73,7 +72,6 @@ export function DuaReaderClient({
   const [copyMenuOpen, setCopyMenuOpen] = React.useState(false);
   const [copiedMode, setCopiedMode] = React.useState<string | null>(null);
   const [bookmarked, setBookmarked] = React.useState(false);
-  const [speaking, setSpeaking] = React.useState(false);
 
   const [editingNotes, setEditingNotes] = React.useState(false);
   const [notesDraft, setNotesDraft] = React.useState(
@@ -96,14 +94,6 @@ export function DuaReaderClient({
     });
     return () => window.cancelAnimationFrame(raf);
   }, [userId, dua.id]);
-
-  React.useEffect(() => {
-    return () => {
-      if (typeof window !== "undefined" && "speechSynthesis" in window) {
-        window.speechSynthesis.cancel();
-      }
-    };
-  }, []);
 
   const persistReadingPrefs = async (
     patch: Partial<{
@@ -226,46 +216,6 @@ export function DuaReaderClient({
     }
   };
 
-  const handleAudioToggle = () => {
-    if (typeof window === "undefined" || !("speechSynthesis" in window)) {
-      toast({
-        title: "Audio recitation unavailable",
-        description: "Your browser does not support speech synthesis.",
-        variant: "info",
-      });
-      return;
-    }
-
-    if (speaking) {
-      window.speechSynthesis.cancel();
-      setSpeaking(false);
-      return;
-    }
-
-    const voices = window.speechSynthesis.getVoices();
-    const arabicVoice = voices.find((v) =>
-      v.lang.toLowerCase().startsWith("ar")
-    );
-    const utterance = new SpeechSynthesisUtterance(dua.arabic_text);
-    utterance.lang = arabicVoice?.lang ?? "ar-SA";
-    if (arabicVoice) utterance.voice = arabicVoice;
-    utterance.rate = 0.85;
-    utterance.onend = () => setSpeaking(false);
-    utterance.onerror = () => {
-      setSpeaking(false);
-      toast({
-        title: "Arabic voice unavailable on this device",
-        description:
-          "Install an Arabic system voice or read directly from the text below.",
-        variant: "info",
-      });
-    };
-
-    window.speechSynthesis.cancel();
-    setSpeaking(true);
-    window.speechSynthesis.speak(utterance);
-  };
-
   const handleSaveNotes = async () => {
     setSavingNotes(true);
     try {
@@ -339,21 +289,6 @@ export function DuaReaderClient({
                 )}
               />
               {bookmarked ? t.reader.bookmarked : t.reader.bookmark}
-            </Button>
-
-            <Button
-              type="button"
-              variant="outline"
-              size="sm"
-              onClick={handleAudioToggle}
-              aria-label={speaking ? "Stop audio recitation" : "Listen to Arabic"}
-            >
-              {speaking ? (
-                <VolumeX className="h-4 w-4 text-primary" />
-              ) : (
-                <Volume2 className="h-4 w-4" />
-              )}
-              {speaking ? t.reader.stop : t.reader.listen}
             </Button>
 
             <div className="relative">
@@ -442,6 +377,15 @@ export function DuaReaderClient({
         <h1 className="font-heading mt-3 text-3xl font-semibold leading-snug text-foreground sm:text-4xl">
           {dua.title}
         </h1>
+
+        <ArabicAudioPlayer
+          arabicText={dua.arabic_text}
+          sourceReference={dua.source_reference}
+          duaId={dua.id}
+          variant="bar"
+          allowCustomLink
+          className="mt-4"
+        />
 
         {/* Reading Preferences Drawer */}
         {showControls && (

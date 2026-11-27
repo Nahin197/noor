@@ -16,6 +16,10 @@ import { tasbihPresetSchema } from "@/lib/validations/noor";
 import { useLanguage } from "@/components/providers/language-provider";
 import { computeTasbihStats } from "@/lib/tasbih/stats";
 import { formatDateTime } from "@/lib/utils/dua-helpers";
+import {
+  enqueueTasbihSession,
+  flushTasbihQueue,
+} from "@/lib/offline/storage";
 import type { TasbihPreset, TasbihSession } from "@/types/database";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
@@ -95,6 +99,17 @@ export function TasbihClient({
     activeSessionRef.current = activeSessionId;
   }, [activeSessionId]);
 
+  React.useEffect(() => {
+    const syncPending = () => {
+      if (navigator.onLine) {
+        void flushTasbihQueue(userId);
+      }
+    };
+    syncPending();
+    window.addEventListener("online", syncPending);
+    return () => window.removeEventListener("online", syncPending);
+  }, [userId]);
+
   const selectedPreset = React.useMemo(
     () => presets.find((p) => p.id === selectedPresetId) ?? null,
     [presets, selectedPresetId]
@@ -166,68 +181,105 @@ export function TasbihClient({
     }) => {
       const nowIso = new Date().toISOString();
 
-      if (activeSessionRef.current) {
-        const res = await fetch(
-          `/api/tasbih/sessions/${activeSessionRef.current}`,
-          {
-            method: "PATCH",
+      const recordOfflineCompletion = () => {
+        if (!opts.completed) return;
+        enqueueTasbihSession(userId, {
+          preset_id: opts.presetId,
+          dhikr_title: opts.title,
+          arabic_text: opts.arabic,
+          target_count: opts.nextTarget,
+          current_count: opts.nextCount,
+          is_completed: true,
+          completed_at: nowIso,
+        });
+        const offlineSession: TasbihSession = {
+          id: `offline-${Date.now()}`,
+          user_id: userId,
+          preset_id: opts.presetId,
+          dhikr_title: opts.title,
+          arabic_text: opts.arabic,
+          target_count: opts.nextTarget,
+          current_count: opts.nextCount,
+          is_completed: true,
+          started_at: nowIso,
+          completed_at: nowIso,
+          updated_at: nowIso,
+        };
+        setSessions((prev) => [offlineSession, ...prev]);
+        setActiveSessionId(null);
+        activeSessionRef.current = null;
+      };
+
+      try {
+        if (activeSessionRef.current) {
+          const res = await fetch(
+            `/api/tasbih/sessions/${activeSessionRef.current}`,
+            {
+              method: "PATCH",
+              headers: { "Content-Type": "application/json" },
+              body: JSON.stringify({
+                current_count: opts.nextCount,
+                target_count: opts.nextTarget,
+                dhikr_title: opts.title,
+                arabic_text: opts.arabic,
+                preset_id: opts.presetId,
+                is_completed: opts.completed,
+                completed_at: opts.completed ? nowIso : null,
+              }),
+            }
+          );
+
+          if (res.ok) {
+            const json = await res.json();
+            const data = json.session as TasbihSession;
+            setSessions((prev) =>
+              prev.map((s) => (s.id === data.id ? data : s))
+            );
+            if (opts.completed) {
+              lastCompletedIdRef.current = data.id;
+              setActiveSessionId(null);
+              activeSessionRef.current = null;
+            } else {
+              lastCompletedIdRef.current = null;
+            }
+          } else {
+            recordOfflineCompletion();
+          }
+        } else if (opts.nextCount > 0) {
+          const res = await fetch("/api/tasbih/sessions", {
+            method: "POST",
             headers: { "Content-Type": "application/json" },
             body: JSON.stringify({
-              current_count: opts.nextCount,
-              target_count: opts.nextTarget,
+              preset_id: opts.presetId,
               dhikr_title: opts.title,
               arabic_text: opts.arabic,
-              preset_id: opts.presetId,
+              target_count: opts.nextTarget,
+              current_count: opts.nextCount,
               is_completed: opts.completed,
               completed_at: opts.completed ? nowIso : null,
             }),
-          }
-        );
+          });
 
-        if (res.ok) {
-          const json = await res.json();
-          const data = json.session as TasbihSession;
-          setSessions((prev) =>
-            prev.map((s) => (s.id === data.id ? data : s))
-          );
-          if (opts.completed) {
-            lastCompletedIdRef.current = data.id;
-            setActiveSessionId(null);
-            activeSessionRef.current = null;
+          if (res.ok) {
+            const json = await res.json();
+            const data = json.session as TasbihSession;
+            setSessions((prev) => [data, ...prev]);
+            if (opts.completed) {
+              lastCompletedIdRef.current = data.id;
+            } else {
+              lastCompletedIdRef.current = null;
+              setActiveSessionId(data.id);
+              activeSessionRef.current = data.id;
+            }
           } else {
-            lastCompletedIdRef.current = null;
+            recordOfflineCompletion();
           }
         }
-      } else if (opts.nextCount > 0) {
-        const res = await fetch("/api/tasbih/sessions", {
-          method: "POST",
-          headers: { "Content-Type": "application/json" },
-          body: JSON.stringify({
-            preset_id: opts.presetId,
-            dhikr_title: opts.title,
-            arabic_text: opts.arabic,
-            target_count: opts.nextTarget,
-            current_count: opts.nextCount,
-            is_completed: opts.completed,
-            completed_at: opts.completed ? nowIso : null,
-          }),
-        });
-
-        if (res.ok) {
-          const json = await res.json();
-          const data = json.session as TasbihSession;
-          setSessions((prev) => [data, ...prev]);
-          if (opts.completed) {
-            lastCompletedIdRef.current = data.id;
-          } else {
-            lastCompletedIdRef.current = null;
-            setActiveSessionId(data.id);
-            activeSessionRef.current = data.id;
-          }
-        }
+      } catch {
+        recordOfflineCompletion();
       }
     },
-    []
+    [userId]
   );
 
   const scheduleSync = React.useCallback(

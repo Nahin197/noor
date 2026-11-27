@@ -5,12 +5,16 @@ import { useRouter } from "next/navigation";
 import {
   Bell,
   BookOpen,
+  Check,
   Download,
   LogOut,
   Palette,
+  RefreshCw,
   ShieldAlert,
+  Smartphone,
   Upload,
   User,
+  WifiOff,
 } from "lucide-react";
 import { DEFAULT_USER_SETTINGS } from "@/constants/defaults";
 import { importBackupSchema, userSettingsSchema } from "@/lib/validations/noor";
@@ -29,6 +33,12 @@ import { Input, Label, Select } from "@/components/ui/form-controls";
 import { PasswordInput } from "@/components/ui/password-input";
 import { Switch } from "@/components/ui/switch";
 import { useToast } from "@/components/ui/toast";
+import {
+  clearUserOfflineData,
+  fetchAndSaveOfflineSnapshot,
+  loadOfflineSnapshot,
+  type OfflineLibrarySnapshot,
+} from "@/lib/offline/storage";
 import {
   subscribeBrowserToPush,
   unsubscribeBrowserFromPush,
@@ -107,6 +117,14 @@ export function SettingsClient({
     null
   );
   const [testingPush, setTestingPush] = React.useState(false);
+  const [offlineSnapshot, setOfflineSnapshot] =
+    React.useState<OfflineLibrarySnapshot | null>(null);
+  const [syncingOffline, setSyncingOffline] = React.useState(false);
+  const [isInstalledApp, setIsInstalledApp] = React.useState(false);
+  const [installPrompt, setInstallPrompt] = React.useState<{
+    prompt: () => Promise<void>;
+    userChoice: Promise<{ outcome: "accepted" | "dismissed" }>;
+  } | null>(null);
 
   const fileInputRef = React.useRef<HTMLInputElement>(null);
 
@@ -115,7 +133,68 @@ export function SettingsClient({
       .then((r) => r.json())
       .then((d) => setPushConfigured(Boolean(d.configured)))
       .catch(() => setPushConfigured(false));
-  }, []);
+
+    const raf = window.requestAnimationFrame(() => {
+      setOfflineSnapshot(loadOfflineSnapshot(initialSettings?.user_id));
+      const standalone =
+        window.matchMedia?.("(display-mode: standalone)").matches ||
+        Boolean((navigator as Navigator & { standalone?: boolean }).standalone);
+      setIsInstalledApp(standalone);
+    });
+
+    const onBeforeInstall = (e: Event) => {
+      e.preventDefault();
+      setInstallPrompt(
+        e as unknown as {
+          prompt: () => Promise<void>;
+          userChoice: Promise<{ outcome: "accepted" | "dismissed" }>;
+        }
+      );
+    };
+    const onInstalled = () => {
+      setIsInstalledApp(true);
+      setInstallPrompt(null);
+    };
+
+    window.addEventListener("beforeinstallprompt", onBeforeInstall);
+    window.addEventListener("appinstalled", onInstalled);
+    return () => {
+      window.cancelAnimationFrame(raf);
+      window.removeEventListener("beforeinstallprompt", onBeforeInstall);
+      window.removeEventListener("appinstalled", onInstalled);
+    };
+  }, [initialSettings?.user_id]);
+
+  const handleSyncOfflineNow = async () => {
+    setSyncingOffline(true);
+    try {
+      const snap = await fetchAndSaveOfflineSnapshot();
+      if (!snap) throw new Error("Failed");
+      setOfflineSnapshot(snap);
+      toast({
+        title: t.pwa.syncSuccess,
+        description: `${snap.duas.length} ${t.pwa.cachedDuasCount}`,
+        variant: "success",
+      });
+    } catch {
+      toast({
+        title: t.pwa.syncFailed,
+        variant: "error",
+      });
+    } finally {
+      setSyncingOffline(false);
+    }
+  };
+
+  const handleInstallPwa = async () => {
+    if (!installPrompt) return;
+    await installPrompt.prompt();
+    const res = await installPrompt.userChoice;
+    if (res.outcome === "accepted") {
+      setIsInstalledApp(true);
+      setInstallPrompt(null);
+    }
+  };
 
   const handleToggleReminder = async (next: boolean) => {
     if (next && typeof window !== "undefined" && "Notification" in window) {
@@ -636,6 +715,82 @@ export function SettingsClient({
         </div>
       </form>
 
+      {/* Offline Mode & PWA Installability */}
+      <section className="rounded-2xl border border-border bg-card p-6 shadow-xs space-y-4">
+        <div className="flex flex-wrap items-center justify-between gap-3">
+          <div className="flex items-center gap-2.5">
+            <Smartphone className="h-5 w-5 text-primary" />
+            <div>
+              <h2 className="font-heading text-xl font-semibold">
+                {t.pwa.offlineTitle}
+              </h2>
+              <p className="text-sm text-muted-foreground">
+                {t.pwa.offlineDesc}
+              </p>
+            </div>
+          </div>
+
+          {isInstalledApp ? (
+            <span className="inline-flex items-center gap-1.5 rounded-full bg-primary/10 px-3 py-1 text-xs font-medium text-primary">
+              <Check className="h-3.5 w-3.5" />
+              {t.pwa.installedBadge}
+            </span>
+          ) : installPrompt ? (
+            <Button
+              type="button"
+              size="sm"
+              onClick={() => void handleInstallPwa()}
+            >
+              <Download className="h-4 w-4" />
+              {t.pwa.installApp}
+            </Button>
+          ) : null}
+        </div>
+
+        <div className="flex flex-wrap items-center justify-between gap-3 rounded-xl border border-border bg-card-soft px-4 py-3 text-xs">
+          <div className="space-y-0.5">
+            <p className="font-medium text-foreground">
+              {offlineSnapshot
+                ? `${t.pwa.cachedDuasCount}: ${offlineSnapshot.duas.length}`
+                : t.pwa.notSyncedYet}
+            </p>
+            {offlineSnapshot && (
+              <p className="text-muted-foreground">
+                {t.pwa.lastSynced}:{" "}
+                {new Date(offlineSnapshot.syncedAt).toLocaleString()}
+              </p>
+            )}
+          </div>
+          <div className="flex flex-wrap items-center gap-2">
+            <Button
+              type="button"
+              variant="outline"
+              size="sm"
+              onClick={() => void handleSyncOfflineNow()}
+              disabled={syncingOffline}
+            >
+              <RefreshCw
+                className={`h-3.5 w-3.5 ${syncingOffline ? "animate-spin" : ""}`}
+              />
+              {syncingOffline ? t.pwa.syncingOffline : t.pwa.syncOfflineBtn}
+            </Button>
+            <Button
+              type="button"
+              variant="ghost"
+              size="sm"
+              onClick={() => router.push("/offline")}
+            >
+              <WifiOff className="h-3.5 w-3.5" />
+              {t.pwa.openOfflineReader}
+            </Button>
+          </div>
+        </div>
+
+        {!isInstalledApp && !installPrompt && (
+          <p className="text-xs text-muted-foreground">{t.pwa.iosHint}</p>
+        )}
+      </section>
+
       {/* Data Management */}
       <section className="rounded-2xl border border-border bg-card p-6 shadow-xs space-y-4">
         <h2 className="font-heading text-xl font-semibold">
@@ -716,7 +871,14 @@ export function SettingsClient({
         </form>
 
         <div className="flex flex-wrap items-center justify-between gap-3 border-t border-border pt-4">
-          <Button type="button" variant="outline" onClick={handleLogout}>
+          <Button
+            type="button"
+            variant="outline"
+            onClick={async () => {
+              await clearUserOfflineData(initialSettings?.user_id);
+              await handleLogout();
+            }}
+          >
             <LogOut className="h-4 w-4" />
             {t.settings.logout}
           </Button>

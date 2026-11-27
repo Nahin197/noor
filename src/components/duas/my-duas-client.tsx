@@ -7,6 +7,7 @@ import {
   Heart,
   LayoutGrid,
   List,
+  PackagePlus,
   Plus,
   Search,
   Sparkles,
@@ -23,6 +24,7 @@ import { EmptyState } from "@/components/ui/empty-state";
 import { ConfirmDialog } from "@/components/ui/confirm-dialog";
 import { DuaCard } from "@/components/duas/dua-card";
 import { DuaFormModal } from "@/components/duas/dua-form-modal";
+import { StarterPacksModal } from "@/components/duas/starter-packs-modal";
 import { useToast } from "@/components/ui/toast";
 
 interface MyDuasClientProps {
@@ -55,6 +57,7 @@ export function MyDuasClient({
   const [viewMode, setViewMode] = React.useState<"grid" | "list">("grid");
 
   const [formOpen, setFormOpen] = React.useState(false);
+  const [packsOpen, setPacksOpen] = React.useState(false);
   const [editingDua, setEditingDua] = React.useState<Dua | null>(null);
   const [deletingDua, setDeletingDua] = React.useState<Dua | null>(null);
   const [deleting, setDeleting] = React.useState(false);
@@ -231,6 +234,14 @@ export function MyDuasClient({
         </div>
 
         <div className="flex flex-wrap items-center gap-2.5">
+          <Button
+            variant="gold"
+            onClick={() => setPacksOpen(true)}
+          >
+            <PackagePlus className="h-4 w-4" />
+            {t.packs.button}
+          </Button>
+
           {!hasSampleDuas ? (
             <Button
               variant="outline"
@@ -421,6 +432,13 @@ export function MyDuasClient({
               </Button>
               <Button
                 variant="outline"
+                onClick={() => setPacksOpen(true)}
+              >
+                <PackagePlus className="h-4 w-4 text-primary" />
+                {t.packs.button}
+              </Button>
+              <Button
+                variant="outline"
                 onClick={handleLoadSamples}
                 disabled={loadingSamples}
               >
@@ -481,6 +499,18 @@ export function MyDuasClient({
           categoryFilter !== "all" ? categoryFilter : undefined
         }
         onSaved={handleSaved}
+      />
+
+      <StarterPacksModal
+        open={packsOpen}
+        onClose={() => setPacksOpen(false)}
+        onImported={(imported) =>
+          setDuas((prev) => [...imported, ...prev])
+        }
+        onRemoved={(removedIds) => {
+          const removeSet = new Set(removedIds);
+          setDuas((prev) => prev.filter((d) => !removeSet.has(d.id)));
+        }}
       />
 
       <ConfirmDialog

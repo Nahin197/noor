@@ -40,6 +40,13 @@ import {
   getCardinalDirection,
 } from "@/lib/prayer/qibla";
 import { isTargetWithinDispatchWindow } from "@/lib/push/dispatch-logic";
+import {
+  buildQuranAudioUrl,
+  parseQuranReferenceToTracks,
+  resolveRecitationSource,
+  toGlobalAyahNumber,
+} from "@/lib/audio/recitations";
+import { STARTER_PACKS, getStarterPackById } from "@/constants/starter-packs";
 import type { AdhkarProgressRecord, Dua } from "@/types/database";
 
 const SAMPLE_TIMINGS = {
@@ -399,5 +406,70 @@ describe("Web Push Dispatch Window", () => {
     expect(isTargetWithinDispatchWindow(3600, 240, 180)).toBe(false);
     // 23:59:00 vs 00:00:30 wraps around midnight within 90s
     expect(isTargetWithinDispatchWindow(86340, 30, 180)).toBe(true);
+  });
+});
+
+describe("Curated Arabic Audio Recitations", () => {
+  it("computes accurate global Quran ayah numbers across boundaries", () => {
+    expect(toGlobalAyahNumber(1, 1)).toBe(1);
+    expect(toGlobalAyahNumber(2, 255)).toBe(262);
+    expect(toGlobalAyahNumber(114, 6)).toBe(6236);
+    expect(toGlobalAyahNumber(2, 287)).toBeNull();
+    expect(toGlobalAyahNumber(115, 1)).toBeNull();
+  });
+
+  it("resolves single ayahs, ranges, and Three Quls into audio MP3 playlists", () => {
+    const kursi = resolveRecitationSource({
+      sourceReference: "Surah Al-Baqarah (2:255)",
+      reciterId: "ar.alafasy",
+    });
+    expect(kursi.kind).toBe("quran");
+    expect(kursi.tracks).toHaveLength(1);
+    expect(kursi.tracks[0].url).toBe(buildQuranAudioUrl("ar.alafasy", 262));
+
+    const travelRange = parseQuranReferenceToTracks("Surah Az-Zukhruf (43:13-14)");
+    expect(travelRange).toHaveLength(2);
+    expect(travelRange[0]).toMatchObject({ surah: 43, ayah: 13 });
+    expect(travelRange[1]).toMatchObject({ surah: 43, ayah: 14 });
+
+    const threeQuls = parseQuranReferenceToTracks(null, "morning:three-quls");
+    expect(threeQuls).toHaveLength(15);
+
+    const hadithFallback = resolveRecitationSource({
+      sourceReference: "Sahih al-Bukhari 6324",
+    });
+    expect(hadithFallback.kind).toBe("tts");
+  });
+
+  it("prefers valid custom audio URLs over fallback rules", () => {
+    const custom = resolveRecitationSource({
+      sourceReference: "Sahih al-Bukhari 6324",
+      customAudioUrl: "https://cdn.example.com/custom-dua.mp3",
+    });
+    expect(custom.kind).toBe("custom");
+    expect(custom.tracks).toEqual([
+      { url: "https://cdn.example.com/custom-dua.mp3", label: "Custom Audio" },
+    ]);
+  });
+});
+
+describe("Curated Starter Packs", () => {
+  it("exposes authentic Rabbana, Sunnah, and Ramadan packs with complete fields", () => {
+    expect(STARTER_PACKS.map((p) => p.id)).toEqual([
+      "rabbana",
+      "sunnah",
+      "ramadan",
+    ]);
+    const rabbana = getStarterPackById("rabbana");
+    expect(rabbana?.duas.length).toBe(15);
+    for (const pack of STARTER_PACKS) {
+      expect(pack.duas.length).toBeGreaterThan(0);
+      for (const dua of pack.duas) {
+        expect(dua.title.length).toBeGreaterThan(0);
+        expect(dua.arabic_text.length).toBeGreaterThan(0);
+        expect(dua.bangla_pronunciation.length).toBeGreaterThan(0);
+        expect(dua.bangla_meaning.length).toBeGreaterThan(0);
+      }
+    }
   });
 });

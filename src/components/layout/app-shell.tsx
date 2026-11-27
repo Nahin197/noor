@@ -7,6 +7,7 @@ import {
   Bell,
   BookOpen,
   Clock,
+  Download,
   FolderHeart,
   Heart,
   History,
@@ -19,6 +20,7 @@ import {
   Sparkles,
   Sun,
   Sunrise,
+  WifiOff,
   X,
 } from "lucide-react";
 import { cn } from "@/lib/utils/cn";
@@ -29,10 +31,22 @@ import { useToast } from "@/components/ui/toast";
 import { Switch } from "@/components/ui/switch";
 import { ReminderScheduler } from "@/components/layout/reminder-scheduler";
 import {
+  clearUserOfflineData,
+  fetchAndSaveOfflineSnapshot,
+  flushAdhkarQueue,
+  flushTasbihQueue,
+} from "@/lib/offline/storage";
+import {
+  registerNoorServiceWorker,
   subscribeBrowserToPush,
   unsubscribeBrowserFromPush,
 } from "@/lib/push/client";
 import type { PrayerSettings, Profile, UserSettings } from "@/types/database";
+
+interface BeforeInstallPromptEvent extends Event {
+  prompt: () => Promise<void>;
+  userChoice: Promise<{ outcome: "accepted" | "dismissed"; platform: string }>;
+}
 
 interface AppShellProps {
   children: React.ReactNode;
@@ -74,6 +88,75 @@ export function AppShell({
   const reminderEnabled =
     reminderOverride ?? initialSettings?.reminder_enabled ?? false;
   const [updatingReminder, setUpdatingReminder] = React.useState(false);
+  const [isOnline, setIsOnline] = React.useState(true);
+  const [installPrompt, setInstallPrompt] =
+    React.useState<BeforeInstallPromptEvent | null>(null);
+  const [isStandalone, setIsStandalone] = React.useState(false);
+
+  const userId = initialSettings?.user_id ?? profile?.id ?? null;
+
+  React.useEffect(() => {
+    if (typeof window === "undefined") return;
+    void registerNoorServiceWorker();
+
+    const raf = window.requestAnimationFrame(() => {
+      setIsOnline(navigator.onLine);
+      const standaloneMode =
+        window.matchMedia?.("(display-mode: standalone)").matches ||
+        Boolean((navigator as Navigator & { standalone?: boolean }).standalone);
+      setIsStandalone(standaloneMode);
+    });
+
+    const syncWhenOnline = async () => {
+      setIsOnline(true);
+      if (userId) {
+        await Promise.allSettled([
+          flushAdhkarQueue(userId),
+          flushTasbihQueue(userId),
+        ]);
+      }
+      void fetchAndSaveOfflineSnapshot();
+    };
+
+    const handleOffline = () => setIsOnline(false);
+
+    const handleBeforeInstall = (e: Event) => {
+      e.preventDefault();
+      setInstallPrompt(e as BeforeInstallPromptEvent);
+    };
+
+    const handleAppInstalled = () => {
+      setInstallPrompt(null);
+      setIsStandalone(true);
+    };
+
+    if (navigator.onLine) {
+      void syncWhenOnline();
+    }
+
+    window.addEventListener("online", syncWhenOnline);
+    window.addEventListener("offline", handleOffline);
+    window.addEventListener("beforeinstallprompt", handleBeforeInstall);
+    window.addEventListener("appinstalled", handleAppInstalled);
+
+    return () => {
+      window.cancelAnimationFrame(raf);
+      window.removeEventListener("online", syncWhenOnline);
+      window.removeEventListener("offline", handleOffline);
+      window.removeEventListener("beforeinstallprompt", handleBeforeInstall);
+      window.removeEventListener("appinstalled", handleAppInstalled);
+    };
+  }, [userId]);
+
+  const handleInstallApp = async () => {
+    if (!installPrompt) return;
+    await installPrompt.prompt();
+    const result = await installPrompt.userChoice;
+    if (result.outcome === "accepted") {
+      setInstallPrompt(null);
+      setIsStandalone(true);
+    }
+  };
 
   React.useEffect(() => {
     if (initialSettings?.theme) {
@@ -182,6 +265,7 @@ export function AppShell({
   };
 
   const handleLogout = async () => {
+    await clearUserOfflineData(userId);
     await fetch("/api/auth/logout", { method: "POST" });
     router.push("/login");
     router.refresh();
@@ -266,6 +350,17 @@ export function AppShell({
       </nav>
 
       <div className="border-t border-border p-4 space-y-3">
+        {!isStandalone && installPrompt && (
+          <button
+            type="button"
+            onClick={() => void handleInstallApp()}
+            className="flex w-full items-center justify-center gap-2 rounded-xl border border-primary/35 bg-primary/10 px-3.5 py-2 text-xs font-semibold text-primary transition-colors hover:bg-primary/15"
+          >
+            <Download className="h-3.5 w-3.5" />
+            {t.pwa.installApp}
+          </button>
+        )}
+
         <div className="flex items-center justify-between rounded-xl bg-card-soft px-3.5 py-2.5">
           <div className="flex items-center gap-2.5">
             <Bell className="h-4 w-4 text-accent" />
@@ -348,6 +443,16 @@ export function AppShell({
             </span>
           </Link>
           <div className="flex items-center gap-2">
+            {!isStandalone && installPrompt && (
+              <button
+                type="button"
+                onClick={() => void handleInstallApp()}
+                aria-label={t.pwa.installApp}
+                className="rounded-xl border border-primary/35 bg-primary/10 p-2 text-primary"
+              >
+                <Download className="h-4 w-4" />
+              </button>
+            )}
             <LanguageToggle compact />
             <button
               type="button"
@@ -373,6 +478,20 @@ export function AppShell({
         </header>
 
         <main className="noor-arch-pattern min-w-0 flex-1 overflow-x-clip px-4 py-6 pb-24 sm:px-6 md:px-8 md:py-8 md:pb-10">
+          {!isOnline && (
+            <div className="mx-auto mb-4 flex w-full max-w-6xl flex-wrap items-center justify-between gap-2 rounded-2xl border border-accent/40 bg-accent/10 px-4 py-2.5 text-xs text-foreground">
+              <div className="flex items-center gap-2">
+                <WifiOff className="h-4 w-4 shrink-0 text-accent" />
+                <span>{t.pwa.offlineBanner}</span>
+              </div>
+              <Link
+                href="/offline"
+                className="font-semibold text-primary underline-offset-2 hover:underline"
+              >
+                {t.pwa.openOfflineReader}
+              </Link>
+            </div>
+          )}
           <div className="mx-auto w-full min-w-0 max-w-6xl">{children}</div>
         </main>
       </div>

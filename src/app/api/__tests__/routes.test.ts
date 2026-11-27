@@ -32,6 +32,11 @@ import {
   DELETE as pushSubscribeDelete,
 } from "@/app/api/push/subscribe/route";
 import { PATCH as prayerSettingsPatch } from "@/app/api/prayer-settings/route";
+import {
+  GET as packsGet,
+  POST as packsPost,
+} from "@/app/api/duas/packs/route";
+import { GET as offlineSnapshotGet } from "@/app/api/offline/snapshot/route";
 
 const TEST_USER = {
   userId: "11111111-1111-4111-8111-111111111111",
@@ -323,5 +328,21 @@ describe("API Route Integration Tests", () => {
       })
     );
     expect(badRes.status).toBe(400);
+  });
+
+  it("protects starter packs and offline snapshot endpoints for unauthenticated callers and validates packId", async () => {
+    mockGetSession.mockResolvedValue(null);
+    const unauthPacks = await packsGet();
+    const unauthSnap = await offlineSnapshotGet();
+    expect(unauthPacks.status).toBe(401);
+    expect(unauthSnap.status).toBe(401);
+
+    mockGetSession.mockResolvedValue(TEST_USER);
+    const badPackRes = await packsPost(
+      makeJsonRequest("http://localhost/api/duas/packs", "POST", {
+        packId: "unknown-pack",
+      })
+    );
+    expect(badPackRes.status).toBe(400);
   });
 });

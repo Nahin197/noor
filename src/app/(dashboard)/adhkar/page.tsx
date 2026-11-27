@@ -18,6 +18,7 @@ export default async function AdhkarPage() {
 
   return (
     <AdhkarClient
+      userId={session.userId}
       initialHistory={history}
       initialDateKey={dateKey}
       timezone={timezone}

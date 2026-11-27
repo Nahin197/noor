@@ -1,4 +1,4 @@
-import type { Metadata } from "next";
+import type { Metadata, Viewport } from "next";
 import {
   Amiri,
   Inter,
@@ -43,6 +43,22 @@ export const metadata: Metadata = {
   title: "Noor — Personal Dua Library",
   description:
     "A peaceful personal Islamic dua library, digital Tasbih counter, and daily prayer times companion.",
+  applicationName: "Noor",
+  appleWebApp: {
+    capable: true,
+    statusBarStyle: "default",
+    title: "Noor",
+  },
+  formatDetection: {
+    telephone: false,
+  },
+};
+
+export const viewport: Viewport = {
+  themeColor: [
+    { media: "(prefers-color-scheme: light)", color: "#123D32" },
+    { media: "(prefers-color-scheme: dark)", color: "#0D1A15" },
+  ],
 };
 
 export default function RootLayout({
