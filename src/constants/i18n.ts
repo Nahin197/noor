@@ -147,6 +147,62 @@ export const DUA_TITLE_BN_MAP: Record<string, string> = {
     "সালাতে সালামের আগে ৪ ফিতনা থেকে আশ্রয় প্রার্থনার দোয়া",
   "Kaffaratul Majlis (Dua at End of Gathering or Study)":
     "কাফফারাতুল মজলিস (বৈঠক বা পড়া শেষে দোয়া)",
+
+  // Daily Living, Meals & Etiquette
+  "Bismillah Before Eating": "খাওয়ার শুরুতে বিসমিল্লাহ পাঠের দোয়া",
+  "Dua After Finishing a Meal": "খাবার শেষ করার পরের দোয়া",
+  "Dua When Wearing New Clothes": "নতুন পোশাক পরিধানের দোয়া",
+  "Dua Before Entering the Washroom": "ওয়াশরুমে প্রবেশের আগের দোয়া",
+  "Dua After Leaving the Washroom": "ওয়াশরুম থেকে বের হওয়ার দোয়া",
+  "Dua When Looking in the Mirror": "আয়না দেখার দোয়া",
+
+  // Sleep, Waking & Night Protection
+  "Dua When Turning Over During Sleep": "ঘুমের মধ্যে পার্শ্ব পরিবর্তনের দোয়া",
+  "Dua of Surrender Before Sleep (Aslamtu Nafsi)":
+    "ঘুমানোর আগে নিজেকে আল্লাহর কাছে সঁপে দেওয়ার দোয়া",
+  "Tasbih Fatimah Before Sleeping (33-33-34)":
+    "ঘুমানোর আগে তাসবিহে ফাতিমী (৩৩-৩৩-৩৪)",
+  "Seeking Refuge from Anxiety or Fear in Sleep":
+    "ঘুমে ভয় ও অস্থিরতা থেকে আশ্রয় প্রার্থনার দোয়া",
+  "Dua Upon Waking Up at Night (Guaranteed Acceptance)":
+    "রাতে ঘুম ভেঙে গেলে পাঠ করার দোয়া",
+  "Dhikr Upon Finishing Witr Prayer": "বিতরের সালাম ফেরানোর পরের জিকির",
+
+  // Travel, Rain & Nature Signs
+  "Dua Upon Returning from a Journey": "সফর থেকে ফিরে আসার দোয়া",
+  "Dua for a Traveler Bidding Farewell": "মুসাফিরকে বিদায় জানানোর দোয়া",
+  "Dua When Stopping at a New Place": "নতুন কোনো স্থানে অবস্থান করার দোয়া",
+  "Dua When It Rains (Allahumma Sayyiban Nafi'an)": "বৃষ্টি বর্ষণের সময় দোয়া",
+  "Dua When Hearing Thunder": "বজ্রপাতের শব্দ শোনার দোয়া",
+  "Dua During Strong Wind": "প্রবল বাতাস ও ঝড়ের সময় দোয়া",
+
+  // Family, Parents & Noble Character
+  "Dua for Righteous Offspring (Rabbi Hab Li Min Ladunka)":
+    "নেক সন্তানের জন্য হযরত যাকারিয়া (আ.)-এর দোয়া",
+  "Dua for Gratitude, Parents & Righteous Children (Al-Ahqaf)":
+    "শুকরিয়া, মাতা-পিতা ও সন্তান সংশোধনের দোয়া",
+  "Dua for Newlyweds (Barakallahu Laka)": "নবদম্পতির জন্য বরকতের দোয়া",
+  "Dua for Good Character & Protection from Evil Habits":
+    "উত্তম চরিত্র অর্জন ও মন্দ স্বভাব থেকে বাঁচার দোয়া",
+  "Dua Removing Hatred & Envy from the Heart":
+    "অন্তর থেকে হিংসা ও বিদ্বেষ দূর করার দোয়া",
+  "Seeking Refuge from Ignoble Character & Desires":
+    "অসৎ চরিত্র ও কুপ্রবৃত্তি থেকে আশ্রয় প্রার্থনার দোয়া",
+
+  // Hajj, Umrah & Comprehensive Protection
+  "Talbiyah of Hajj & Umrah": "হজ ও উমরাহর তালবিয়াহ",
+  "Dua on Mount Safa & Marwah": "সাফা ও মারওয়ায় পাঠ করার দোয়া",
+  "Best Dua for the Day of Arafah": "আরাফার দিনের শ্রেষ্ঠ দোয়া",
+  "Dua Protecting Children (U'idhukuma bi-Kalimatillah)":
+    "সন্তানদের সুরক্ষায় নববী দোয়া",
+  "Dua for Morning & Evening Safety (Bismillahilladhi)":
+    "সকাল-সন্ধ্যায় সর্ববিধ অনিষ্ট থেকে নিরাপত্তার দোয়া",
+  "Comprehensive Dua for Pardon & Well-Being in Both Worlds":
+    "দুনিয়া ও আখিরাতে ক্ষমা ও সুস্থতার পূর্ণাঙ্গ দোয়া",
+  "Dua Against Laziness, Old Age & Trials":
+    "অলসতা, বার্ধক্য ও কবরের আজাব থেকে আশ্রয়ের দোয়া",
+  "Dua Seeking Allah's Love & Pleasure":
+    "আল্লাহর ভালোবাসা ও সন্তুষ্টি অর্জনের দোয়া",
 };
 
 export function localizeDuaTitle(title: string, lang: AppLanguage): string {

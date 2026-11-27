@@ -7,7 +7,12 @@ export type StarterPackId =
   | "istikhara_guidance"
   | "healing_relief"
   | "rizq_barakah"
-  | "salah_masjid";
+  | "salah_masjid"
+  | "daily_life"
+  | "sleep_night"
+  | "travel_weather"
+  | "family_character"
+  | "hajj_protection";
 
 export interface StarterPackDefinition {
   id: StarterPackId;
@@ -937,6 +942,560 @@ export const STARTER_PACKS: StarterPackDefinition[] = [
         source_reference: "Jami` at-Tirmidhi 3433",
         tags: ["gathering", "forgiveness", "sunnah"],
         personal_notes: "Expiates mistakes spoken unintentionally in a meeting or study session.",
+      },
+    ],
+  },
+  {
+    id: "daily_life",
+    titleEn: "Daily Living, Meals & Etiquette",
+    titleBn: "দৈনন্দিন জীবন, পানাহার ও আদব",
+    descriptionEn:
+      "Essential everyday Sunnah duas for meals, clothing, washroom etiquette, and personal conduct with full Bangla & English guidance.",
+    descriptionBn:
+      "পানাহার, পোশাক, পবিত্রতা ও দৈনন্দিন জীবনের প্রয়োজনীয় সুন্নাহ দোয়াসমূহ।",
+    badgeEn: "Daily Life",
+    badgeBn: "দৈনন্দিন",
+    duas: [
+      {
+        title: "Bismillah Before Eating",
+        categoryName: "Daily Life",
+        arabic_text: "بِسْمِ اللَّهِ وَعَلَى بَرَكَةِ اللَّهِ",
+        bangla_pronunciation: "বিসমিল্লাহি ওয়া আলা বারাকাতিল্লাহ।",
+        bangla_meaning: "আল্লাহর নামে এবং আল্লাহর বরকতে খাওয়া শুরু করছি।",
+        english_translation: "In the name of Allah and upon the blessings of Allah.",
+        source_type: "Hadith",
+        source_reference: "Sunan Abi Dawud 3767 / Sahih al-Bukhari 5376",
+        tags: ["eating", "daily", "sunnah", "barakah"],
+        personal_notes:
+          "If one forgets at the start, say: Bismillahi fi awwalihi wa akhirihi.",
+      },
+      {
+        title: "Dua After Finishing a Meal",
+        categoryName: "Gratitude",
+        arabic_text:
+          "الْحَمْدُ لِلَّهِ الَّذِي أَطْعَمَنِي هَذَا وَرَزَقَنِيهِ مِنْ غَيْرِ حَوْلٍ مِنِّي وَلَا قُوَّةٍ",
+        bangla_pronunciation:
+          "আলহামদুলিল্লাহিল্লাযী আতআমানী হাযা ওয়া রাযাকানীহি মিন গাইরি হাওলিম মিন্নী ওয়া লা কুওয়্যাহ।",
+        bangla_meaning:
+          "সকল প্রশংসা সেই আল্লাহর জন্য, যিনি আমাকে আমার কোনো ক্ষমতা ও শক্তি ছাড়াই এ খাবার খাইয়েছেন ও রিজিক দিয়েছেন।",
+        english_translation:
+          "All praise is for Allah who fed me this and provided it for me without any might or power from myself.",
+        source_type: "Hadith",
+        source_reference: "Sunan Abi Dawud 4023",
+        tags: ["eating", "gratitude", "forgiveness"],
+        personal_notes:
+          "Whoever recites this after eating will have their previous minor sins forgiven.",
+      },
+      {
+        title: "Dua When Wearing New Clothes",
+        categoryName: "Gratitude",
+        arabic_text:
+          "اللَّهُمَّ لَكَ الْحَمْدُ أَنْتَ كَسَوْتَنِيهِ، أَسْأَلُكَ مِنْ خَيْرِهِ وَخَيْرِ مَا صُنِعَ لَهُ، وَأَعُوذُ بِكَ مِنْ شَرِّهِ وَشَرِّ مَا صُنِعَ لَهُ",
+        bangla_pronunciation:
+          "আল্লাহুম্মা লাকাল হামদু আনতা কাসাওতানীহ; আসআলুকা মিন খাইরিহি ওয়া খাইরি মা সুনিআ লাহু, ওয়া আউযু বিকা মিন শাররিহি ওয়া শাররি মা সুনিআ লাহু।",
+        bangla_meaning:
+          "হে আল্লাহ! আপনারই প্রশংসা, আপনিই আমাকে এ পোশাক পরিয়েছেন। আমি আপনার কাছে এর কল্যাণ ও এটি যে উদ্দেশ্যে তৈরি তার কল্যাণ চাই এবং এর অনিষ্ট থেকে আশ্রয় চাই।",
+        english_translation:
+          "O Allah, all praise is for You; You have clothed me with it. I ask You for its goodness and the goodness of what it was made for, and I seek refuge in You from its evil.",
+        source_type: "Hadith",
+        source_reference: "Sunan Abi Dawud 4020",
+        tags: ["clothes", "gratitude", "daily"],
+        personal_notes: "Recite with thankfulness whenever putting on a new garment.",
+      },
+      {
+        title: "Dua Before Entering the Washroom",
+        categoryName: "Protection",
+        arabic_text: "اللَّهُمَّ إِنِّي أَعُوذُ بِكَ مِنَ الْخُبُثِ وَالْخَبَائِثِ",
+        bangla_pronunciation:
+          "আল্লাহুম্মা ইন্নী আউযু বিকা মিনাল খুবুসি ওয়াল খাবাইস।",
+        bangla_meaning:
+          "হে আল্লাহ! আমি আপনার কাছে দুষ্ট পুরুষ জিন ও দুষ্ট নারী জিনদের অনিষ্ট থেকে আশ্রয় প্রার্থনা করছি।",
+        english_translation:
+          "O Allah, indeed I seek refuge in You from the male and female evil spirits.",
+        source_type: "Hadith",
+        source_reference: "Sahih al-Bukhari 142",
+        tags: ["protection", "daily", "purity"],
+        personal_notes: "Recite silently before stepping inside with the left foot.",
+      },
+      {
+        title: "Dua After Leaving the Washroom",
+        categoryName: "Forgiveness",
+        arabic_text: "غُفْرَانَكَ",
+        bangla_pronunciation: "গুফরানাক।",
+        bangla_meaning: "হে আল্লাহ! আমি আপনার ক্ষমা প্রার্থনা করছি।",
+        english_translation: "I seek Your forgiveness.",
+        source_type: "Hadith",
+        source_reference: "Sunan Abi Dawud 30",
+        tags: ["purity", "daily", "forgiveness"],
+        personal_notes: "Say upon stepping out with the right foot.",
+      },
+      {
+        title: "Dua When Looking in the Mirror",
+        categoryName: "Daily Life",
+        arabic_text: "اللَّهُمَّ أَحْسَنْتَ خَلْقِي فَأَحْسِنْ خُلُقِي",
+        bangla_pronunciation: "আল্লাহুম্মা আহসানতা খালকী ফাআহসিন খুলুকী।",
+        bangla_meaning:
+          "হে আল্লাহ! আপনি যেমন আমার বাহ্যিক আকৃতি সুন্দর করেছেন, তেমনি আমার চরিত্রও সুন্দর করে দিন।",
+        english_translation:
+          "O Allah, just as You have made my outward form beautiful, make my character beautiful as well.",
+        source_type: "Hadith",
+        source_reference: "Musnad Ahmad 24392",
+        tags: ["character", "daily", "sunnah"],
+        personal_notes: "A gentle reminder that inner character matters even more than appearance.",
+      },
+    ],
+  },
+  {
+    id: "sleep_night",
+    titleEn: "Sleep, Waking & Night Protection",
+    titleBn: "ঘুম, তাহাজ্জুদ ও রাতের সুরক্ষা",
+    descriptionEn:
+      "Prophetic bedtime supplications, Tasbih Fatimah, refuge from restless sleep, and the night waking dua of guaranteed acceptance.",
+    descriptionBn:
+      "ঘুমানোর আগের সুন্নাহ দোয়া, তাসবিহে ফাতিমী, দুশ্চিন্তামুক্ত ঘুম ও রাতে ঘুম ভাঙলে পাঠের দোয়া।",
+    badgeEn: "Sleep & Night",
+    badgeBn: "রাতের আমল",
+    duas: [
+      {
+        title: "Dua When Turning Over During Sleep",
+        categoryName: "Sleep",
+        arabic_text:
+          "لَا إِلَهَ إِلَّا اللَّهُ الْوَاحِدُ الْقَهَّارُ، رَبُّ السَّمَاوَاتِ وَالْأَرْضِ وَمَا بَيْنَهُمَا الْعَزِيزُ الْغَفَّارُ",
+        bangla_pronunciation:
+          "লা ইলাহা ইল্লাল্লাহুল ওয়াহিদুল কাহহার, রাব্বুস সামাওয়াতি ওয়াল আরদি ওয়া মা বাইনাহুমাল আযীযুল গাফফার।",
+        bangla_meaning:
+          "এক ও মহাপরাক্রমশালী আল্লাহ ছাড়া কোনো উপাস্য নেই; তিনি আসমানসমূহ, জমিন এবং উভয়ের মধ্যবর্তী সবকিছুর প্রতিপালক, পরাক্রমশালী ও পরম ক্ষমাশীল।",
+        english_translation:
+          "There is no deity except Allah, the One, the Prevailing, Lord of the heavens and the earth and whatever is between them, the Exalted in Might, the Perpetual Forgiver.",
+        source_type: "Hadith",
+        source_reference: "An-Nasa'i, Amal al-Yawm wal-Laylah 202",
+        tags: ["sleep", "night", "dhikr"],
+        personal_notes: "Recite softly whenever turning from side to side in sleep.",
+      },
+      {
+        title: "Dua of Surrender Before Sleep (Aslamtu Nafsi)",
+        categoryName: "Sleep",
+        arabic_text:
+          "اللَّهُمَّ أَسْلَمْتُ نَفْسِي إِلَيْكَ، وَفَوَّضْتُ أَمْرِي إِلَيْكَ، وَأَلْجَأْتُ ظَهْرِي إِلَيْكَ، رَغْبَةً وَرَهْبَةً إِلَيْكَ، لَا مَلْجَأَ وَلَا مَنْجَا مِنْكَ إِلَّا إِلَيْكَ، آمَنْتُ بِكِتَابِكَ الَّذِي أَنْزَلْتَ، وَبِنَبِيِّكَ الَّذِي أَرْسَلْتَ",
+        bangla_pronunciation:
+          "আল্লাহুম্মা আসলামতু নাফসী ইলাইকা, ওয়া ফাওওয়াদতু আমরী ইলাইকা, ওয়া আলজা'তু যাহরী ইলাইকা, রাগবাতাওঁ ওয়া রাহবাতান ইলাইকা; লা মালজাআ ওয়া লা মানজা মিনকা ইল্লা ইলাইকা; আমানতু বিকিতাবিকাল্লাযী আনযালতা ওয়া বিনাবিইয়্যিকাল্লাযী আরসালতা।",
+        bangla_meaning:
+          "হে আল্লাহ! আমি নিজেকে আপনার কাছে সঁপে দিলাম, আমার সব বিষয় আপনার ওপর ন্যস্ত করলাম এবং আশা ও ভয় নিয়ে আপনার আশ্রয় নিলাম। আপনার থেকে পালানোর ও মুক্তির কোনো জায়গা আপনার কাছে ছাড়া নেই। আপনি যে কিতাব অবতীর্ণ করেছেন এবং যে নবী প্রেরণ করেছেন তাঁর প্রতি আমি ঈমান আনলাম।",
+        english_translation:
+          "O Allah, I submit my soul to You, entrust my affair to You, and rely upon You out of hope and fear of You. There is no refuge or escape from You except in You. I believe in Your Book which You revealed and Your Prophet whom You sent.",
+        source_type: "Hadith",
+        source_reference: "Sahih al-Bukhari 6311",
+        tags: ["sleep", "protection", "faith"],
+        personal_notes: "Recite on your right side as the last words before sleeping.",
+      },
+      {
+        title: "Tasbih Fatimah Before Sleeping (33-33-34)",
+        categoryName: "Sleep",
+        arabic_text: "سُبْحَانَ اللَّهِ (٣٣) • الْحَمْدُ لِلَّهِ (٣٣) • اللَّهُ أَكْبَرُ (٣٤)",
+        bangla_pronunciation:
+          "সুবহানাল্লাহ (৩৩ বার) • আলহামদুলিল্লাহ (৩৩ বার) • আল্লাহু আকবার (৩৪ বার)।",
+        bangla_meaning:
+          "আল্লাহ অতি পবিত্র (৩৩ বার), সকল প্রশংসা আল্লাহর (৩৩ বার), এবং আল্লাহ সর্বশ্রেষ্ঠ (৩৪ বার)।",
+        english_translation:
+          "SubhanAllah (33 times), Alhamdulillah (33 times), and Allahu Akbar (34 times) before going to sleep.",
+        source_type: "Hadith",
+        source_reference: "Sahih al-Bukhari 6318",
+        tags: ["sleep", "tasbih", "strength"],
+        personal_notes: "Taught by the Prophet (SAW) to Fatimah and Ali (RA) for strength and barakah.",
+      },
+      {
+        title: "Seeking Refuge from Anxiety or Fear in Sleep",
+        categoryName: "Protection",
+        arabic_text:
+          "أَعُوذُ بِكَلِمَاتِ اللَّهِ التَّامَّاتِ مِنْ غَضَبِهِ وَعِقَابِهِ وَشَرِّ عِبَادِهِ، وَمِنْ هَمَزَاتِ الشَّيَاطِينِ وَأَنْ يَحْضُرُونِ",
+        bangla_pronunciation:
+          "আউযু বিকালিমাতিল্লাহিত তাম্মাতি মিন গাদাবিহী ওয়া ইকাবিহী ওয়া শাররি ইবাদিহী, ওয়া মিন হামাযাতিশ শায়াত্বীনি ওয়া আঁই ইয়াহদুরূন।",
+        bangla_meaning:
+          "আমি আল্লাহর পরিপূর্ণ বাণীসমূহের মাধ্যমে তাঁর ক্রোধ ও শাস্তি, তাঁর বান্দাদের অনিষ্ট এবং শয়তানদের প্ররোচনা ও উপস্থিতি থেকে আশ্রয় প্রার্থনা করছি।",
+        english_translation:
+          "I seek refuge in the perfect words of Allah from His anger and punishment, from the evil of His servants, and from the whisperings of devils and their presence.",
+        source_type: "Hadith",
+        source_reference: "Jami` at-Tirmidhi 3528",
+        tags: ["sleep", "fear", "protection"],
+        personal_notes: "Beneficial when feeling startled, anxious, or unsettled at night.",
+      },
+      {
+        title: "Dua Upon Waking Up at Night (Guaranteed Acceptance)",
+        categoryName: "Sleep",
+        arabic_text:
+          "لَا إِلَهَ إِلَّا اللَّهُ وَحْدَهُ لَا شَرِيكَ لَهُ، لَهُ الْمُلْكُ وَلَهُ الْحَمْدُ، وَهُوَ عَلَى كُلِّ شَيْءٍ قَدِيرٌ، الْحَمْدُ لِلَّهِ، وَسُبْحَانَ اللَّهِ، وَلَا إِلَهَ إِلَّا اللَّهُ، وَاللَّهُ أَكْبَرُ، وَلَا حَوْلَ وَلَا قُوَّةَ إِلَّا بِاللَّهِ",
+        bangla_pronunciation:
+          "লা ইলাহা ইল্লাল্লাহু ওয়াহদাহু লা শারীকা লাহু, লাহুল মুলকু ওয়া লাহুল হামদু ওয়া হুয়া আলা কুল্লি শাইয়িন কাদীর; আলহামদুলিল্লাহি ওয়া সুবহানাল্লাহি ওয়া লা ইলাহা ইল্লাল্লাহু ওয়াল্লাহু আকবারু ওয়া লা হাওলা ওয়া লা কুওয়্যাতা ইল্লা বিল্লাহ।",
+        bangla_meaning:
+          "এক আল্লাহ ছাড়া কোনো উপাস্য নেই, তাঁর কোনো শরিক নেই; রাজত্ব ও প্রশংসা তাঁরই এবং তিনি সর্ববিষয়ে ক্ষমতাবান। সকল প্রশংসা আল্লাহর, আল্লাহ পবিত্র, আল্লাহ ছাড়া উপাস্য নেই, আল্লাহ সর্বশ্রেষ্ঠ এবং আল্লাহর সাহায্য ছাড়া কোনো শক্তি ও সামর্থ্য নেই।",
+        english_translation:
+          "There is no deity except Allah alone without partner; to Him belongs dominion and praise, and He is over all things competent. Praise be to Allah, glory be to Allah, there is no deity except Allah, Allah is Greatest, and there is no power or might except through Allah.",
+        source_type: "Hadith",
+        source_reference: "Sahih al-Bukhari 1154",
+        tags: ["tahajjud", "night", "acceptance"],
+        personal_notes:
+          "Followed by 'Allahummaghfir li' or any sincere dua—or praying two rak'ahs—it is accepted.",
+      },
+      {
+        title: "Dhikr Upon Finishing Witr Prayer",
+        categoryName: "Salah",
+        arabic_text: "سُبْحَانَ الْمَلِكِ الْقُدُّوسِ",
+        bangla_pronunciation: "সুবহানাল মালিকিল কুদ্দূস (৩ বার)।",
+        bangla_meaning: "মহাপবিত্র ও সার্বভৌম বাদশাহর পবিত্রতা ঘোষণা করছি।",
+        english_translation: "Glory be to the Sovereign, the Most Holy (three times).",
+        source_type: "Hadith",
+        source_reference: "Sunan Abi Dawud 1430",
+        tags: ["witr", "salah", "night"],
+        personal_notes: "Repeat three times after the Salam of Witr, lengthening the voice on the third.",
+      },
+    ],
+  },
+  {
+    id: "travel_weather",
+    titleEn: "Travel, Rain & Nature Signs",
+    titleBn: "সফর, বৃষ্টি ও প্রাকৃতিক নিদর্শনের দোয়া",
+    descriptionEn:
+      "Sunnah supplications for travelers, staying in new places, farewells, blessed rain, thunder, and strong winds.",
+    descriptionBn:
+      "সফর থেকে প্রত্যাবর্তন, বিদায়, নতুন স্থানে অবস্থান এবং বৃষ্টি, বজ্রপাত ও ঝড়ের সময়ের দোয়া।",
+    badgeEn: "Travel & Rain",
+    badgeBn: "সফর ও প্রকৃতি",
+    duas: [
+      {
+        title: "Dua Upon Returning from a Journey",
+        categoryName: "Travel",
+        arabic_text: "آيِبُونَ تَائِبُونَ عَابِدُونَ لِرَبِّنَا حَامِدُونَ",
+        bangla_pronunciation:
+          "আয়িবূনা তায়িবূনা আবিদূনা লিরাব্বিনা হামিদূন।",
+        bangla_meaning:
+          "আমরা প্রত্যাবর্তনকারী, তাওবাকারী, ইবাদতকারী এবং আমাদের প্রতিপালকের প্রশংসাকারী হিসেবে ফিরে আসছি।",
+        english_translation:
+          "We are returning, repenting, worshipping, and praising our Lord.",
+        source_type: "Hadith",
+        source_reference: "Sahih Muslim 1344",
+        tags: ["travel", "return", "gratitude"],
+        personal_notes: "Recite when returning home safely from a journey.",
+      },
+      {
+        title: "Dua for a Traveler Bidding Farewell",
+        categoryName: "Travel",
+        arabic_text: "أَسْتَوْدِعُ اللَّهَ دِينَكَ وَأَمَانَتَكَ وَخَوَاتِيمَ عَمَلِكَ",
+        bangla_pronunciation:
+          "আসতাওদিউল্লাহা দীনাকা ওয়া আমানাতাকা ওয়া খাওয়াতীমা আমালিকা।",
+        bangla_meaning:
+          "আমি তোমার দ্বীন, তোমার আমানত এবং তোমার সর্বশেষ আমলসমূহকে আল্লাহর হেফাজতে সোপর্দ করছি।",
+        english_translation:
+          "I entrust your religion, your trust, and the final outcomes of your deeds to Allah.",
+        source_type: "Hadith",
+        source_reference: "Jami` at-Tirmidhi 3443",
+        tags: ["travel", "farewell", "family"],
+        personal_notes: "Say to loved ones when they set out on a trip.",
+      },
+      {
+        title: "Dua When Stopping at a New Place",
+        categoryName: "Protection",
+        arabic_text: "أَعُوذُ بِكَلِمَاتِ اللَّهِ التَّامَّاتِ مِنْ شَرِّ مَا خَلَقَ",
+        bangla_pronunciation:
+          "আউযু বিকালিমাতিল্লাহিত তাম্মাতি মিন শাররি মা খালাক।",
+        bangla_meaning:
+          "আমি আল্লাহর পরিপূর্ণ বাণীসমূহের মাধ্যমে তাঁর সৃষ্ট সকল কিছুর অনিষ্ট থেকে আশ্রয় প্রার্থনা করছি।",
+        english_translation:
+          "I seek refuge in the perfect words of Allah from the evil of what He has created.",
+        source_type: "Hadith",
+        source_reference: "Sahih Muslim 2708",
+        tags: ["travel", "protection", "evening"],
+        personal_notes: "Whoever says this when arriving at a place is protected until leaving.",
+      },
+      {
+        title: "Dua When It Rains (Allahumma Sayyiban Nafi'an)",
+        categoryName: "Daily Life",
+        arabic_text: "اللَّهُمَّ صَيِّبًا نَافِعًا",
+        bangla_pronunciation: "আল্লাহুম্মা সাইয়্যিবান নাফিআ।",
+        bangla_meaning: "হে আল্লাহ! এ বৃষ্টিকে উপকারী ও কল্যাণকর করুন।",
+        english_translation: "O Allah, make it a beneficial rain.",
+        source_type: "Hadith",
+        source_reference: "Sahih al-Bukhari 1032",
+        tags: ["rain", "barakah", "acceptance"],
+        personal_notes: "Rain is a blessed time when duas are accepted—make heartfelt dua too.",
+      },
+      {
+        title: "Dua When Hearing Thunder",
+        categoryName: "Protection",
+        arabic_text:
+          "سُبْحَانَ الَّذِي يُسَبِّحُ الرَّعْدُ بِحَمْدِهِ وَالْمَلَائِكَةُ مِنْ خِيفَتِهِ",
+        bangla_pronunciation:
+          "সুবহানাল্লাযী ইউসাব্বিহুর রা'দু বিহামদিহী ওয়াল মালাইকাতু মিন খীফাতিহ।",
+        bangla_meaning:
+          "পবিত্র সেই সত্তা, যাঁর প্রশংসাসহ বজ্র তাসবিহ পাঠ করে এবং ফেরেশতারা যাঁর ভয়ে তাসবিহ পড়ে।",
+        english_translation:
+          "Glory be to Him whom the thunder praises with His gratitude and the angels in awe of Him.",
+        source_type: "Hadith",
+        source_reference: "Al-Muwatta 1811 / Al-Adab al-Mufrad 723",
+        tags: ["thunder", "nature", "dhikr"],
+        personal_notes: "Recite softly when hearing thunder instead of expressing panic.",
+      },
+      {
+        title: "Dua During Strong Wind",
+        categoryName: "Protection",
+        arabic_text:
+          "اللَّهُمَّ إِنِّي أَسْأَلُكَ خَيْرَهَا، وَخَيْرَ مَا فِيهَا، وَخَيْرَ مَا أُرْسِلَتْ بِهِ، وَأَعُوذُ بِكَ مِنْ شَرِّهَا، وَشَرِّ مَا فِيهَا، وَشَرِّ مَا أُرْسِلَتْ بِهِ",
+        bangla_pronunciation:
+          "আল্লাহুম্মা ইন্নী আসআলুকা খাইরাহা ওয়া খাইরা মা ফীহা ওয়া খাইরা মা উরসিলাত বিহি; ওয়া আউযু বিকা মিন শাররিহা ওয়া শাররি মা ফীহা ওয়া শাররি মা উরসিলাত বিহি।",
+        bangla_meaning:
+          "হে আল্লাহ! আমি আপনার কাছে এ বাতাসের কল্যাণ, এর ভেতরের কল্যাণ এবং যে কল্যাণসহ এটি প্রেরিত হয়েছে তা চাই; আর এর অনিষ্ট, এর ভেতরের অনিষ্ট ও যে অনিষ্টসহ এটি প্রেরিত হয়েছে তা থেকে আপনার আশ্রয় চাই।",
+        english_translation:
+          "O Allah, I ask You for its good, the good within it, and the good with which it was sent; and I seek refuge in You from its evil, the evil within it, and the evil with which it was sent.",
+        source_type: "Hadith",
+        source_reference: "Sahih Muslim 899",
+        tags: ["wind", "storm", "protection"],
+        personal_notes: "Avoid cursing the wind; ask Allah for its mercy and safety.",
+      },
+    ],
+  },
+  {
+    id: "family_character",
+    titleEn: "Family, Parents & Noble Character",
+    titleBn: "পরিবার, সন্তান ও উত্তম চরিত্র",
+    descriptionEn:
+      "Quranic and Prophetic supplications for righteous children, harmony in marriage, gratefulness for parents, and a pure heart.",
+    descriptionBn:
+      "নেক সন্তান, দাম্পত্য কল্যাণ, পিতা-মাতার প্রতি কৃতজ্ঞতা এবং হিংসামুক্ত ও সুন্দর চরিত্র গঠনের দোয়া।",
+    badgeEn: "Family & Character",
+    badgeBn: "পরিবার ও চরিত্র",
+    duas: [
+      {
+        title: "Dua for Righteous Offspring (Rabbi Hab Li Min Ladunka)",
+        categoryName: "Personal Duas",
+        arabic_text: "رَبِّ هَبْ لِي مِنْ لَدُنْكَ ذُرِّيَّةً طَيِّبَةً ۖ إِنَّكَ سَمِيعُ الدُّعَاءِ",
+        bangla_pronunciation:
+          "রাব্বি হাব লী মিল্লাদুনকা যুররিয়্যাতান ত্বাইয়্যিবাতান ইন্নাকা সামীউদ দুআ।",
+        bangla_meaning:
+          "হে আমার প্রতিপালক! আপনার পক্ষ থেকে আমাকে পবিত্র ও নেক সন্তান দান করুন। নিশ্চয়ই আপনি দোয়া শ্রবণকারী।",
+        english_translation:
+          "My Lord, grant me from Yourself a good offspring. Indeed, You are the Hearer of supplication.",
+        source_type: "Quran",
+        source_reference: "Surah Ali 'Imran (3:38)",
+        tags: ["family", "children", "quran"],
+        personal_notes: "Heartfelt supplication of Prophet Zakariyya (AS).",
+      },
+      {
+        title: "Dua for Gratitude, Parents & Righteous Children (Al-Ahqaf)",
+        categoryName: "Gratitude",
+        arabic_text:
+          "رَبِّ أَوْزِعْنِي أَنْ أَشْكُرَ نِعْمَتَكَ الَّتِي أَنْعَمْتَ عَلَيَّ وَعَلَىٰ وَالِدَيَّ وَأَنْ أَعْمَلَ صَالِحًا تَرْضَاهُ وَأَصْلِحْ لِي فِي ذُرِّيَّتِي ۖ إِنِّي تُبْتُ إِلَيْكَ وَإِنِّي مِنَ الْمُسْلِمِينَ",
+        bangla_pronunciation:
+          "রাব্বি আওযি'নী আন আশকুরা নি'মাতাকাল্লাতী আনআমতা আলাইয়া ওয়া আলা ওয়ালিদাইয়া ওয়া আন আ'মালা সালিহান তারদাহু ওয়া আসলিহ লী ফী যুররিয়্যাতী; ইন্নী তুবতু ইলাইকা ওয়া ইন্নী মিনাল মুসলিমীন।",
+        bangla_meaning:
+          "হে আমার প্রতিপালক! আমাকে সামর্থ্য দিন যেন আমি আপনার সেই নেয়ামতের শুকরিয়া আদায় করতে পারি যা আপনি আমাকে ও আমার মাতা-পিতাকে দিয়েছেন, এবং এমন নেক আমল করতে পারি যা আপনি পছন্দ করেন। আমার সন্তান-সন্ততিকেও সৎকর্মশীল করে দিন। নিশ্চয়ই আমি আপনার দিকেই তাওবা করছি এবং আমি আত্মসমর্পণকারীদের অন্তর্ভুক্ত।",
+        english_translation:
+          "My Lord, enable me to be grateful for Your favor which You have bestowed upon me and upon my parents and to do righteousness of which You approve. And make righteous for me my offspring. Indeed, I have repented to You, and indeed, I am of the Muslims.",
+        source_type: "Quran",
+        source_reference: "Surah Al-Ahqaf (46:15)",
+        tags: ["parents", "children", "gratitude", "quran"],
+        personal_notes: "Especially recommended upon reaching maturity and throughout family life.",
+      },
+      {
+        title: "Dua for Newlyweds (Barakallahu Laka)",
+        categoryName: "Personal Duas",
+        arabic_text: "بَارَكَ اللَّهُ لَكَ، وَبَارَكَ عَلَيْكَ، وَجَمَعَ بَيْنَكُمَا فِي خَيْرٍ",
+        bangla_pronunciation:
+          "বারাকাল্লাহু লাকা ওয়া বারাকা আলাইকা ওয়া জামাআ বাইনাকুমা ফী খাইর।",
+        bangla_meaning:
+          "আল্লাহ তোমাকে বরকত দিন, তোমার ওপর বরকত নাযিল করুন এবং তোমাদের উভয়কে কল্যাণের ওপর একত্রিত রাখুন।",
+        english_translation:
+          "May Allah bless you, shower His blessings upon you, and join you both together in goodness.",
+        source_type: "Hadith",
+        source_reference: "Sunan Abi Dawud 2130",
+        tags: ["marriage", "barakah", "family"],
+        personal_notes: "Sunnah greeting and blessing for a newly married couple.",
+      },
+      {
+        title: "Dua for Good Character & Protection from Evil Habits",
+        categoryName: "Personal Duas",
+        arabic_text:
+          "اللَّهُمَّ اهْدِنِي لِأَحْسَنِ الْأَخْلَاقِ لَا يَهْدِي لِأَحْسَنِهَا إِلَّا أَنْتَ، وَاصْرِفْ عَنِّي سَيِّئَهَا لَا يَصْرِفُ عَنِّي سَيِّئَهَا إِلَّا أَنْتَ",
+        bangla_pronunciation:
+          "আল্লাহুম্মাহদিনী লিআহসানিল আখলাকি লা ইয়াহদী লিআহসানিহা ইল্লা আনতা, ওয়াসরিফ আন্নী সাইয়্যিআহা লা ইয়াসরিফু আন্নী সাইয়্যিআহা ইল্লা আনতা।",
+        bangla_meaning:
+          "হে আল্লাহ! আমাকে উত্তম চরিত্রের পথে পরিচালিত করুন; আপনি ছাড়া কেউ উত্তম চরিত্রের পথ দেখাতে পারে না। আর আমার থেকে মন্দ চরিত্র দূরে সরিয়ে দিন; আপনি ছাড়া কেউ তা দূরে সরাতে পারে না।",
+        english_translation:
+          "O Allah, guide me to the best of character, for none guides to the best of it except You; and turn away from me bad character, for none turns it away except You.",
+        source_type: "Hadith",
+        source_reference: "Sahih Muslim 771",
+        tags: ["character", "salah", "guidance"],
+        personal_notes: "Recited by the Prophet (SAW) in the opening supplication of Salah.",
+      },
+      {
+        title: "Dua Removing Hatred & Envy from the Heart",
+        categoryName: "Forgiveness",
+        arabic_text:
+          "رَبَّنَا اغْفِرْ لَنَا وَلِإِخْوَانِنَا الَّذِينَ سَبَقُونَا بِالْإِيمَانِ وَلَا تَجْعَلْ فِي قُلُوبِنَا غِلًّا لِلَّذِينَ آمَنُوا رَبَّنَا إِنَّكَ رَءُوفٌ رَحِيمٌ",
+        bangla_pronunciation:
+          "রাব্বানাগফির লানা ওয়া লিইখওয়ানিনাল্লাযীনা সাবাকূনা বিল ঈমানি ওয়া লা তাজআল ফী কুলূবিনা গিল্লাল লিল্লাযীনা আমানূ; রাব্বানা ইন্নাকা রাঊফুর রাহীম।",
+        bangla_meaning:
+          "হে আমাদের প্রতিপালক! আমাদেরকে এবং ঈমানে অগ্রণী আমাদের ভাইদেরকে ক্ষমা করুন এবং মুমিনদের প্রতি আমাদের অন্তরে কোনো বিদ্বেষ রাখবেন না। হে আমাদের রব! নিশ্চয়ই আপনি অত্যন্ত স্নেহশীল ও পরম দয়ালু।",
+        english_translation:
+          "Our Lord, forgive us and our brothers who preceded us in faith and put not in our hearts any resentment toward those who have believed. Our Lord, indeed You are Kind and Merciful.",
+        source_type: "Quran",
+        source_reference: "Surah Al-Hashr (59:10)",
+        tags: ["heart", "brotherhood", "quran"],
+        personal_notes: "Purifies the heart toward family, friends, and the wider Ummah.",
+      },
+      {
+        title: "Seeking Refuge from Ignoble Character & Desires",
+        categoryName: "Protection",
+        arabic_text:
+          "اللَّهُمَّ إِنِّي أَعُوذُ بِكَ مِنْ مُنْكَرَاتِ الْأَخْلَاقِ وَالْأَعْمَالِ وَالْأَهْوَاءِ",
+        bangla_pronunciation:
+          "আল্লাহুম্মা ইন্নী আউযু বিকা মিন মুনকারাতিল আখলাকি ওয়াল আ'মালি ওয়াল আহওয়া।",
+        bangla_meaning:
+          "হে আল্লাহ! আমি আপনার কাছে নিন্দনীয় চরিত্র, অসৎ কাজ এবং কুপ্রবৃত্তি থেকে আশ্রয় প্রার্থনা করছি।",
+        english_translation:
+          "O Allah, I seek refuge in You from reprehensible manners, deeds, and desires.",
+        source_type: "Hadith",
+        source_reference: "Jami` at-Tirmidhi 3591",
+        tags: ["character", "protection", "self-control"],
+        personal_notes: "Guards against anger, arrogance, and harmful impulses.",
+      },
+    ],
+  },
+  {
+    id: "hajj_protection",
+    titleEn: "Hajj, Umrah & Comprehensive Protection",
+    titleBn: "হজ, উমরাহ ও সার্বিক সুরক্ষার দোয়া",
+    descriptionEn:
+      "Sacred Talbiyah, Safa & Marwah, Day of Arafah, daily morning-evening shields, protection of children, and comprehensive well-being (Afiyah).",
+    descriptionBn:
+      "তালবিয়াহ, সাফা-মারওয়া ও আরাফার দোয়া, সন্তানদের সুরক্ষা এবং সকাল-সন্ধ্যার পূর্ণাঙ্গ নিরাপত্তা ও আফিয়াহ লাভের দোয়া।",
+    badgeEn: "Hajj & Shield",
+    badgeBn: "হজ ও সুরক্ষা",
+    duas: [
+      {
+        title: "Talbiyah of Hajj & Umrah",
+        categoryName: "Travel",
+        arabic_text:
+          "لَبَّيْكَ اللَّهُمَّ لَبَّيْكَ، لَبَّيْكَ لَا شَرِيكَ لَكَ لَبَّيْكَ، إِنَّ الْحَمْدَ وَالنِّعْمَةَ لَكَ وَالْمُلْكَ، لَا شَرِيكَ لَكَ",
+        bangla_pronunciation:
+          "লাব্বাইক আল্লাহুম্মা লাব্বাইক, লাব্বাইকা লা শারীকা লাকা লাব্বাইক, ইন্নাল হামদা ওয়ান নি'মাতা লাকা ওয়াল মুলক, লা শারীকা লাক।",
+        bangla_meaning:
+          "আমি হাজির হে আল্লাহ, আমি হাজির! আমি হাজির, আপনার কোনো শরিক নেই, আমি হাজির! নিশ্চয়ই সকল প্রশংসা, নেয়ামত এবং রাজত্ব আপনারই; আপনার কোনো শরিক নেই।",
+        english_translation:
+          "Here I am, O Allah, here I am. Here I am, You have no partner, here I am. Surely all praise, grace, and dominion belong to You. You have no partner.",
+        source_type: "Hadith",
+        source_reference: "Sahih al-Bukhari 1549",
+        tags: ["hajj", "umrah", "talbiyah"],
+        personal_notes: "Chanted with humility and devotion upon entering Ihram.",
+      },
+      {
+        title: "Dua on Mount Safa & Marwah",
+        categoryName: "Gratitude",
+        arabic_text:
+          "لَا إِلَهَ إِلَّا اللَّهُ وَحْدَهُ لَا شَرِيكَ لَهُ، لَهُ الْمُلْكُ وَلَهُ الْحَمْدُ، يُحْيِي وَيُمِيتُ وَهُوَ عَلَى كُلِّ شَيْءٍ قَدِيرٌ، لَا إِلَهَ إِلَّا اللَّهُ وَحْدَهُ، أَنْجَزَ وَعْدَهُ، وَنَصَرَ عَبْدَهُ، وَهَزَمَ الْأَحْزَابَ وَحْدَهُ",
+        bangla_pronunciation:
+          "লা ইলাহা ইল্লাল্লাহু ওয়াহদাহু লা শারীকা লাহু, লাহুল মুলকু ওয়া লাহুল হামদু, ইউহয়ী ওয়া ইউমীতু ওয়া হুয়া আলা কুল্লি শাইয়িন কাদীর; লা ইলাহা ইল্লাল্লাহু ওয়াহদাহু আনজাযা ওয়া'দাহু, ওয়া নাসারা আবদাহু, ওয়া হাযামাল আহযাবা ওয়াহদাহ।",
+        bangla_meaning:
+          "এক আল্লাহ ছাড়া কোনো উপাস্য নেই, তাঁর কোনো শরিক নেই; রাজত্ব ও প্রশংসা তাঁরই, তিনি জীবন ও মৃত্যু দেন এবং তিনি সর্ববিষয়ে ক্ষমতাবান। এক আল্লাহ ছাড়া উপাস্য নেই; তিনি তাঁর প্রতিশ্রুতি পূরণ করেছেন, তাঁর বান্দাকে সাহায্য করেছেন এবং একাই শত্রুদলকে পরাজিত করেছেন।",
+        english_translation:
+          "There is no deity except Allah alone without partner; to Him belongs dominion and praise; He gives life and causes death and is over all things competent. He fulfilled His promise, aided His servant, and defeated the confederates alone.",
+        source_type: "Hadith",
+        source_reference: "Sahih Muslim 1218",
+        tags: ["umrah", "hajj", "tawhid"],
+        personal_notes: "Face the Qiblah on Safa and Marwah, repeat 3 times, and make personal dua between.",
+      },
+      {
+        title: "Best Dua for the Day of Arafah",
+        categoryName: "Gratitude",
+        arabic_text:
+          "لَا إِلَهَ إِلَّا اللَّهُ وَحْدَهُ لَا شَرِيكَ لَهُ، لَهُ الْمُلْكُ وَلَهُ الْحَمْدُ وَهُوَ عَلَى كُلِّ شَيْءٍ قَدِيرٌ",
+        bangla_pronunciation:
+          "লা ইলাহা ইল্লাল্লাহু ওয়াহদাহু লা শারীকা লাহু, লাহুল মুলকু ওয়া লাহুল হামদু ওয়া হুয়া আলা কুল্লি শাইয়িন কাদীর।",
+        bangla_meaning:
+          "এক আল্লাহ ছাড়া কোনো উপাস্য নেই, তাঁর কোনো শরিক নেই। রাজত্ব তাঁরই এবং সকল প্রশংসা তাঁরই; আর তিনি সব কিছুর ওপর সর্বশক্তিমান।",
+        english_translation:
+          "None has the right to be worshipped but Allah alone, without partner; to Him belongs all sovereignty and praise, and He is Omnipotent over all things.",
+        source_type: "Hadith",
+        source_reference: "Jami` at-Tirmidhi 3585",
+        tags: ["arafah", "hajj", "dhikr"],
+        personal_notes: "Described by the Prophet (SAW) as the best remembrance on the Day of Arafah.",
+      },
+      {
+        title: "Dua Protecting Children (U'idhukuma bi-Kalimatillah)",
+        categoryName: "Protection",
+        arabic_text:
+          "أُعِيذُكُمَا بِكَلِمَاتِ اللَّهِ التَّامَّةِ مِنْ كُلِّ شَيْطَانٍ وَهَامَّةٍ، وَمِنْ كُلِّ عَيْنٍ لَامَّةٍ",
+        bangla_pronunciation:
+          "উঈযুকুমা বিকালিমাতিল্লাহিত তাম্মাতি মিন কুল্লি শাইতানিওঁ ওয়া হাম্মাহ, ওয়া মিন কুল্লি আইনিন লাম্মাহ।",
+        bangla_meaning:
+          "আমি তোমাদের উভয়কে আল্লাহর পরিপূর্ণ বাণীসমূহের আশ্রয়ে দিচ্ছি—প্রত্যেক শয়তান, বিষধর প্রাণী ও প্রতিটি ক্ষতিকর বদনজর থেকে।",
+        english_translation:
+          "I seek protection for you both in the perfect words of Allah from every devil and every poisonous creature and from every envious evil eye.",
+        source_type: "Hadith",
+        source_reference: "Sahih al-Bukhari 3371",
+        tags: ["children", "protection", "evil-eye"],
+        personal_notes: "Prophet (SAW) recited this over Hasan and Husain; adapt pronoun for one child (U'idhuka/U'idhuki).",
+      },
+      {
+        title: "Dua for Morning & Evening Safety (Bismillahilladhi)",
+        categoryName: "Morning & Evening",
+        arabic_text:
+          "بِسْمِ اللَّهِ الَّذِي لَا يَضُرُّ مَعَ اسْمِهِ شَيْءٌ فِي الْأَرْضِ وَلَا فِي السَّمَاءِ وَهُوَ السَّمِيعُ الْعَلِيمُ",
+        bangla_pronunciation:
+          "বিসমিল্লাহিল্লাযী লা ইয়াদুররু মা'আসমিহী শাইউন ফিল আরদি ওয়া লা ফিস সামা-ই ওয়া হুয়াস সামীউল আলীম।",
+        bangla_meaning:
+          "সেই আল্লাহর নামে (আশ্রয় নিচ্ছি), যাঁর নামের বরকতে আসমান ও জমিনের কোনো কিছুই ক্ষতি করতে পারে না; আর তিনি সর্বশ্রোতা ও সর্বজ্ঞ।",
+        english_translation:
+          "In the name of Allah, with whose name nothing on earth or in heaven can cause harm, and He is the All-Hearing, All-Knowing.",
+        source_type: "Hadith",
+        source_reference: "Sunan Abi Dawud 5088",
+        tags: ["morning", "evening", "protection"],
+        personal_notes: "Recite 3 times in the morning and 3 times in the evening for protection against sudden harm.",
+      },
+      {
+        title: "Comprehensive Dua for Pardon & Well-Being in Both Worlds",
+        categoryName: "Protection",
+        arabic_text: "اللَّهُمَّ إِنِّي أَسْأَلُكَ الْعَفْوَ وَالْعَافِيَةَ فِي الدُّنْيَا وَالْآخِرَةِ",
+        bangla_pronunciation:
+          "আল্লাহুম্মা ইন্নী আসআলুকাল আফওয়া ওয়াল আফিয়াতা ফিদ্দুনইয়া ওয়াল আখিরাহ।",
+        bangla_meaning:
+          "হে আল্লাহ! আমি আপনার কাছে দুনিয়া ও আখিরাতে ক্ষমা এবং সার্বিক সুস্থতা ও নিরাপত্তা (আফিয়াহ) প্রার্থনা করছি।",
+        english_translation:
+          "O Allah, I ask You for pardon and well-being in this world and in the Hereafter.",
+        source_type: "Hadith",
+        source_reference: "Sunan Ibn Majah 3871",
+        tags: ["afiyah", "morning", "evening", "forgiveness"],
+        personal_notes: "The Prophet (SAW) advised asking Allah for Afiyah constantly.",
+      },
+      {
+        title: "Dua Against Laziness, Old Age & Trials",
+        categoryName: "Protection",
+        arabic_text:
+          "اللَّهُمَّ إِنِّي أَعُوذُ بِكَ مِنَ الْعَجْزِ وَالْكَسَلِ، وَالْجُبْنِ وَالْبُخْلِ، وَالْهَرَمِ، وَعَذَابِ الْقَبْرِ",
+        bangla_pronunciation:
+          "আল্লাহুম্মা ইন্নী আউযু বিকা মিনাল আজযি ওয়াল কাসালি, ওয়াল জুবনি ওয়াল বুখলি, ওয়াল হারামি ওয়া আযাবিল কাবর।",
+        bangla_meaning:
+          "হে আল্লাহ! আমি আপনার কাছে অক্ষমতা, অলসতা, ভীরুতা, কৃপণতা, জরাজীর্ণ বার্ধক্য এবং কবরের শাস্তি থেকে আশ্রয় প্রার্থনা করছি।",
+        english_translation:
+          "O Allah, I seek refuge in You from incapacity, laziness, cowardice, miserliness, decrepit old age, and the punishment of the grave.",
+        source_type: "Hadith",
+        source_reference: "Sahih Muslim 2722",
+        tags: ["productivity", "protection", "sunnah"],
+        personal_notes: "Ask Allah for active energy, generosity, and courage every morning.",
+      },
+      {
+        title: "Dua Seeking Allah's Love & Pleasure",
+        categoryName: "Personal Duas",
+        arabic_text:
+          "اللَّهُمَّ إِنِّي أَسْأَلُكَ حُبَّكَ وَحُبَّ مَنْ يُحِبُّكَ وَالْعَمَلَ الَّذِي يُبَلِّغُنِي حُبَّكَ",
+        bangla_pronunciation:
+          "আল্লাহুম্মা ইন্নী আসআলুকা হুব্বাকা ওয়া হুব্বা মাই ইউহিব্বুকা ওয়াল আমালাল্লাযী ইউবাল্লিগুনী হুব্বাক।",
+        bangla_meaning:
+          "হে আল্লাহ! আমি আপনার ভালোবাসা চাই, যে আপনাকে ভালোবাসে তার ভালোবাসা চাই এবং এমন আমলের তৌফিক চাই যা আমাকে আপনার ভালোবাসার নিকটবর্তী করে দেয়।",
+        english_translation:
+          "O Allah, I ask You for Your love, the love of those who love You, and the deeds that will bring me to Your love.",
+        source_type: "Hadith",
+        source_reference: "Jami` at-Tirmidhi 3490",
+        tags: ["love", "faith", "sincerity"],
+        personal_notes: "Known as the heartfelt dua of Prophet Dawud (AS) shared by the Prophet (SAW).",
       },
     ],
   },
