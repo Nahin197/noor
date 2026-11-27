@@ -24,11 +24,16 @@ import {
 import { computeTasbihStats } from "@/lib/tasbih/stats";
 import {
   localizeCategoryName,
+  localizeDuaTitle,
   localizePrayerName,
   localizeSourceType,
+  DUA_TITLE_BN_MAP,
   UI_TEXT,
 } from "@/constants/i18n";
-import { DEFAULT_PRAYER_ADJUSTMENTS } from "@/constants/defaults";
+import {
+  AUTHENTIC_SAMPLE_DUAS,
+  DEFAULT_PRAYER_ADJUSTMENTS,
+} from "@/constants/defaults";
 import { getAdhkarItemsByRoutine } from "@/constants/adhkar";
 import {
   computeAdhkarStats,
@@ -469,6 +474,25 @@ describe("Curated Starter Packs", () => {
         expect(dua.arabic_text.length).toBeGreaterThan(0);
         expect(dua.bangla_pronunciation.length).toBeGreaterThan(0);
         expect(dua.bangla_meaning.length).toBeGreaterThan(0);
+      }
+    }
+  });
+
+  it("provides Bangla localization for every sample and starter-pack dua title", () => {
+    expect(localizeDuaTitle("Dua Before Sleeping", "bn")).toBe(
+      "ঘুমানোর আগে দোয়া"
+    );
+    expect(localizeDuaTitle("Dua Before Sleeping", "en")).toBe(
+      "Dua Before Sleeping"
+    );
+    expect(localizeDuaTitle("My Custom Dua", "bn")).toBe("My Custom Dua");
+
+    for (const sample of AUTHENTIC_SAMPLE_DUAS) {
+      expect(DUA_TITLE_BN_MAP[sample.title]).toBeTruthy();
+    }
+    for (const pack of STARTER_PACKS) {
+      for (const dua of pack.duas) {
+        expect(DUA_TITLE_BN_MAP[dua.title]).toBeTruthy();
       }
     }
   });

@@ -4,7 +4,7 @@ import * as React from "react";
 import Link from "next/link";
 import { BookOpen, Edit3, Heart, Share2, Trash2 } from "lucide-react";
 import { cn } from "@/lib/utils/cn";
-import { localizeCategoryName } from "@/constants/i18n";
+import { localizeCategoryName, localizeDuaTitle } from "@/constants/i18n";
 import { useLanguage } from "@/components/providers/language-provider";
 import type { Dua } from "@/types/database";
 import { Badge } from "@/components/ui/badge";
@@ -29,6 +29,7 @@ export function DuaCard({
   const { lang, t } = useLanguage();
   const [shareOpen, setShareOpen] = React.useState(false);
   const isList = viewMode === "list";
+  const displayTitle = localizeDuaTitle(dua.title, lang);
 
   return (
     <>
@@ -69,7 +70,7 @@ export function DuaCard({
 
         <Link href={`/dua/${dua.id}`} className="mt-3 block">
           <h3 className="font-heading text-lg font-semibold text-foreground transition-colors group-hover:text-primary">
-            {dua.title}
+            {displayTitle}
           </h3>
         </Link>
 
@@ -122,7 +123,7 @@ export function DuaCard({
           <button
             type="button"
             onClick={() => setShareOpen(true)}
-            aria-label={`Share ${dua.title}`}
+            aria-label={`Share ${displayTitle}`}
             className="rounded-lg p-2 text-muted-foreground transition-colors hover:bg-muted hover:text-foreground"
           >
             <Share2 className="h-4 w-4" />
@@ -131,7 +132,7 @@ export function DuaCard({
             <button
               type="button"
               onClick={() => onEdit(dua)}
-              aria-label={`Edit ${dua.title}`}
+              aria-label={`Edit ${displayTitle}`}
               className="rounded-lg p-2 text-muted-foreground transition-colors hover:bg-muted hover:text-foreground"
             >
               <Edit3 className="h-4 w-4" />
@@ -141,7 +142,7 @@ export function DuaCard({
             <button
               type="button"
               onClick={() => onDelete(dua)}
-              aria-label={`Delete ${dua.title}`}
+              aria-label={`Delete ${displayTitle}`}
               className="rounded-lg p-2 text-muted-foreground transition-colors hover:bg-destructive/10 hover:text-destructive"
             >
               <Trash2 className="h-4 w-4" />

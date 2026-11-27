@@ -27,7 +27,11 @@ import {
   type PrayerScheduleDay,
 } from "@/lib/prayer/aladhan";
 import { DEFAULT_PRAYER_SETTINGS } from "@/constants/defaults";
-import { localizeCategoryName, localizePrayerName } from "@/constants/i18n";
+import {
+  localizeCategoryName,
+  localizeDuaTitle,
+  localizePrayerName,
+} from "@/constants/i18n";
 import { duaMatchesQuery } from "@/lib/utils/dua-helpers";
 import type {
   Category,
@@ -280,7 +284,7 @@ export function DashboardClient({
                 >
                   <div className="min-w-0 flex-1">
                     <p className="truncate text-sm font-medium text-foreground">
-                      {item.title}
+                      {localizeDuaTitle(item.title, lang)}
                     </p>
                     <p className="font-bengali text-xs text-muted-foreground line-clamp-1">
                       {item.bangla_pronunciation}
@@ -492,7 +496,7 @@ export function DashboardClient({
                     </Badge>
                   )}
                   <h3 className="font-heading mt-2 text-xl font-semibold text-foreground">
-                    {lastRead.dua.title}
+                    {localizeDuaTitle(lastRead.dua.title, lang)}
                   </h3>
                   <p
                     dir="rtl"
@@ -604,7 +608,7 @@ export function DashboardClient({
                 >
                   <div className="min-w-0 flex-1">
                     <p className="truncate text-sm font-semibold text-foreground">
-                      {dua.title}
+                      {localizeDuaTitle(dua.title, lang)}
                     </p>
                     <p className="truncate text-xs text-muted-foreground">
                       {localizeCategoryName(
@@ -651,7 +655,7 @@ export function DashboardClient({
                 >
                   <div className="min-w-0 flex-1">
                     <p className="truncate text-sm font-semibold text-foreground">
-                      {dua.title}
+                      {localizeDuaTitle(dua.title, lang)}
                     </p>
                     <p className="font-bengali truncate text-xs text-muted-foreground">
                       {dua.bangla_pronunciation}

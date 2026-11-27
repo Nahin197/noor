@@ -14,7 +14,7 @@ import {
   WifiOff,
 } from "lucide-react";
 import { ADHKAR_CATALOG } from "@/constants/adhkar";
-import { localizeCategoryName } from "@/constants/i18n";
+import { localizeCategoryName, localizeDuaTitle } from "@/constants/i18n";
 import {
   loadOfflineSnapshot,
   type OfflineLibrarySnapshot,
@@ -65,6 +65,7 @@ export function OfflineFallbackClient() {
     return list.filter(
       (d) =>
         d.title.toLowerCase().includes(q) ||
+        localizeDuaTitle(d.title, "bn").toLowerCase().includes(q) ||
         d.arabic_text.includes(query.trim()) ||
         d.bangla_pronunciation.toLowerCase().includes(q) ||
         d.bangla_meaning.toLowerCase().includes(q)
@@ -202,7 +203,7 @@ export function OfflineFallbackClient() {
                       >
                         <div className="flex flex-wrap items-center justify-between gap-2">
                           <h2 className="font-heading text-lg font-semibold">
-                            {dua.title}
+                            {localizeDuaTitle(dua.title, lang)}
                           </h2>
                           {dua.category && (
                             <Badge>

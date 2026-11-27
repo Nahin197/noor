@@ -17,7 +17,11 @@ import {
   SlidersHorizontal,
 } from "lucide-react";
 import { formatDuaForCopy } from "@/lib/utils/dua-helpers";
-import { localizeCategoryName, localizeSourceType } from "@/constants/i18n";
+import {
+  localizeCategoryName,
+  localizeDuaTitle,
+  localizeSourceType,
+} from "@/constants/i18n";
 import { useLanguage } from "@/components/providers/language-provider";
 import type { Dua, UserSettings } from "@/types/database";
 import { DEFAULT_USER_SETTINGS } from "@/constants/defaults";
@@ -194,7 +198,7 @@ export function DuaReaderClient({
     mode: "arabic" | "pronunciation" | "meaning" | "complete"
   ) => {
     try {
-      const text = formatDuaForCopy(dua, mode);
+      const text = formatDuaForCopy(dua, mode, lang);
       await navigator.clipboard.writeText(text);
       setCopiedMode(mode);
       setCopyMenuOpen(false);
@@ -375,7 +379,7 @@ export function DuaReaderClient({
         </div>
 
         <h1 className="font-heading mt-3 text-3xl font-semibold leading-snug text-foreground sm:text-4xl">
-          {dua.title}
+          {localizeDuaTitle(dua.title, lang)}
         </h1>
 
         <ArabicAudioPlayer

@@ -1,3 +1,4 @@
+import { localizeDuaTitle, type AppLanguage } from "@/constants/i18n";
 import type { Dua } from "@/types/database";
 
 /**
@@ -8,8 +9,8 @@ export function normalizeSearchText(text: string): string {
 }
 
 /**
- * Checks whether a dua matches a search query across title, Arabic, Bangla pronunciation,
- * Bangla meaning, English translation, source reference, and tags.
+ * Checks whether a dua matches a search query across title (including Bangla localization),
+ * Arabic, Bangla pronunciation, Bangla meaning, English translation, source reference, and tags.
  */
 export function duaMatchesQuery(dua: Dua, query: string): boolean {
   const q = normalizeSearchText(query);
@@ -17,6 +18,7 @@ export function duaMatchesQuery(dua: Dua, query: string): boolean {
 
   const haystacks = [
     dua.title,
+    localizeDuaTitle(dua.title, "bn"),
     dua.arabic_text,
     dua.bangla_pronunciation,
     dua.bangla_meaning,
@@ -43,14 +45,15 @@ export function formatDuaForCopy(
     | "source_type"
     | "source_reference"
   >,
-  mode: "arabic" | "pronunciation" | "meaning" | "complete"
+  mode: "arabic" | "pronunciation" | "meaning" | "complete",
+  lang: AppLanguage = "en"
 ): string {
   if (mode === "arabic") return dua.arabic_text;
   if (mode === "pronunciation") return dua.bangla_pronunciation;
   if (mode === "meaning") return dua.bangla_meaning;
 
   const lines = [
-    dua.title,
+    localizeDuaTitle(dua.title, lang),
     "",
     dua.arabic_text,
     "",

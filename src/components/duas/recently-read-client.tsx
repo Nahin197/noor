@@ -4,7 +4,7 @@ import * as React from "react";
 import Link from "next/link";
 import { BookOpen, Clock, History, Trash2 } from "lucide-react";
 import { formatDateTime } from "@/lib/utils/dua-helpers";
-import { localizeCategoryName } from "@/constants/i18n";
+import { localizeCategoryName, localizeDuaTitle } from "@/constants/i18n";
 import { useLanguage } from "@/components/providers/language-provider";
 import type { ReadingHistoryItem } from "@/types/database";
 import { Badge } from "@/components/ui/badge";
@@ -99,7 +99,7 @@ export function RecentlyReadClient({
                 </span>
               </div>
               <h2 className="font-heading mt-3 text-2xl font-semibold text-foreground">
-                {latest.dua.title}
+                {localizeDuaTitle(latest.dua.title, lang)}
               </h2>
               <p
                 dir="rtl"
@@ -141,7 +141,7 @@ export function RecentlyReadClient({
                       </span>
                     </div>
                     <h3 className="font-heading mt-2 text-lg font-semibold text-foreground">
-                      {entry.dua.title}
+                      {localizeDuaTitle(entry.dua.title, lang)}
                     </h3>
                     <p
                       dir="rtl"

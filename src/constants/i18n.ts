@@ -30,6 +30,80 @@ export const SOURCE_TYPE_BN_MAP: Record<string, string> = {
   Personal: "ব্যক্তিগত",
 };
 
+export const DUA_TITLE_BN_MAP: Record<string, string> = {
+  // Sample Duas
+  "Dua Before Sleeping": "ঘুমানোর আগে দোয়া",
+  "Dua After Waking Up": "ঘুম থেকে জাগ্রত হওয়ার দোয়া",
+  "Dua for Knowledge (Rabbi Zidni Ilma)": "জ্ঞান বৃদ্ধির দোয়া (রাব্বি যিদনী ইলমা)",
+  "Sayyidul Istighfar (Master Supplication for Forgiveness)":
+    "সাইয়্যেদুল ইস্তিগফার (ক্ষমা প্রার্থনার শ্রেষ্ঠ দোয়া)",
+
+  // 15 Essential Quranic Rabbana Duas
+  "Rabbana Taqabbal Minna (Acceptance of Deeds)":
+    "রাব্বানা তাকাব্বাল মিন্না (আমল কবুলের দোয়া)",
+  "Rabbana Atina Fid-Dunya Hasanah":
+    "রাব্বানা আতিনা ফিদ্দুনইয়া হাসানাহ (দুনিয়া ও আখিরাতের কল্যাণ)",
+  "Rabbana Afrigh 'Alaina Sabran (Patience & Victory)":
+    "রাব্বানা আফরিগ আলাইনা সাবরা (ধৈর্য ও দৃঢ়তার দোয়া)",
+  "Rabbana La Tu'akhidhna (End of Surah Al-Baqarah)":
+    "রাব্বানা লা তুআখিযনা (সূরা বাকারার শেষ দোয়া)",
+  "Rabbana La Tuzigh Qulubana (Steadfast Heart)":
+    "রাব্বানা লা তুযিগ কুলূবানা (অন্তর অবিচল রাখার দোয়া)",
+  "Rabbana-ghfir Lana Dhunubana (Pardon & Firmness)":
+    "রাব্বানাগফির লানা যুনূবানা (ক্ষমা ও দৃঢ়তার দোয়া)",
+  "Rabbana Innana Sami'na Munadiyan (Pardon & Righteous End)":
+    "রাব্বানা ইন্নানা সামি'না মুনাদিয়া (মাগফিরাত ও নেক মৃত্যুর দোয়া)",
+  "Rabbana Wa Atina Ma Wa'adtana (No Disgrace on Qiyamah)":
+    "রাব্বানা ওয়া আতিনা মা ওয়া'আদতানা (কিয়ামতের লাঞ্ছনা থেকে মুক্তি)",
+  "Rabbana Zalamna Anfusana (Dua of Prophet Adam AS)":
+    "রাব্বানা যলামনা আনফুসানা (আদম আ.-এর তাওবার দোয়া)",
+  "Rabbi-j'alni Muqimas-Salah (Establishing Prayer)":
+    "রাব্বিজ'আলনী মুকীমাস সালাহ (নামাজ কায়েমের দোয়া)",
+  "Rabbana-ghfir Li Wa li-Walidayya (Parents & Believers)":
+    "রাব্বানাগফির লী ওয়া লিওয়ালিদাইয়া (মাতা-পিতা ও মুমিনদের ক্ষমা)",
+  "Rabbana Atina Min Ladunka Rahmah (Guidance in Affairs)":
+    "রাব্বানা আতিনা মিল্লাদুনকা রাহমাহ (রহমত ও সঠিক পথের দোয়া)",
+  "Rabbana Amanna Faghfir Lana Wa-rhamna":
+    "রাব্বানা আমান্না ফাগফির লানা ওয়ারহামনা (ঈমান ও দয়া কামনা)",
+  "Rabbana-srif 'Anna Adhaba Jahannam":
+    "রাব্বানাসরিফ আন্না আযাবা জাহান্নাম (জাহান্নাম থেকে মুক্তির দোয়া)",
+  "Rabbana Hab Lana Min Azwajina (Blessed Family)":
+    "রাব্বানা হাব লানা মিন আযওয়াজিনা (নেক পরিবার ও সন্তানের দোয়া)",
+
+  // Prophetic Sunnah Essentials
+  "Dua for Parents (Rabbi-rhamhuma)": "পিতা-মাতার জন্য দোয়া (রাব্বির হামহুমা)",
+  "Ayat al-Kursi (Verse of Protection)":
+    "আয়াতুল কুরসি (সুরক্ষার শ্রেষ্ঠ আয়াত)",
+  "Dua for Anxiety, Debt & Hardship":
+    "দুশ্চিন্তা, ঋণ ও কষ্ট থেকে মুক্তির দোয়া",
+  "Dua for Steadfastness of the Heart":
+    "দ্বীনের ওপর অন্তর অবিচল রাখার দোয়া",
+  "Dua for Travel & Boarding Transport": "সফর ও যানবাহনে আরোহণের দোয়া",
+  "Dua for Beneficial Knowledge & Pure Provision":
+    "উপকারী জ্ঞান, পবিত্র রিজিক ও কবুল আমলের দোয়া",
+  "HasbiyAllahu La Ilaha Illa Huwa (Total Reliance)":
+    "হাসবিয়াল্লাহু লা ইলাহা ইল্লা হুয়া (আল্লাহর ওপর ভরসা)",
+  "Dua Entering Home": "ঘরে প্রবেশের দোয়া",
+
+  // Ramadan, Fasting & Laylatul Qadr
+  "Dua for Laylatul Qadr (Night of Decree)": "লাইলাতুল কদরের দোয়া",
+  "Dua When Breaking the Fast (Iftar)": "ইফতারের দোয়া (রোজা ভাঙার দোয়া)",
+  "Dua Upon Sighting the New Moon (Hilal)": "নতুন চাঁদ দেখার দোয়া",
+  "Dua of Prophet Yunus (AS) in Distress":
+    "বিপদে হযরত ইউনুস (আ.)-এর দোয়া",
+  "Dua for Help in Worship & Gratitude":
+    "ইবাদত ও কৃতজ্ঞতায় সাহায্য কামনার দোয়া",
+  "Rabbi-ghfir Warham (Best of the Merciful)":
+    "রাব্বিগফির ওয়ারহাম (ক্ষমা ও রহমতের দোয়া)",
+};
+
+export function localizeDuaTitle(title: string, lang: AppLanguage): string {
+  if (lang === "bn" && DUA_TITLE_BN_MAP[title]) {
+    return DUA_TITLE_BN_MAP[title];
+  }
+  return title;
+}
+
 export function localizeCategoryName(name: string, lang: AppLanguage): string {
   if (lang === "bn" && CATEGORY_BN_MAP[name]) {
     return CATEGORY_BN_MAP[name];

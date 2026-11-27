@@ -15,7 +15,7 @@ import {
   X,
 } from "lucide-react";
 import { duaMatchesQuery } from "@/lib/utils/dua-helpers";
-import { localizeCategoryName } from "@/constants/i18n";
+import { localizeCategoryName, localizeDuaTitle } from "@/constants/i18n";
 import { useLanguage } from "@/components/providers/language-provider";
 import type { Category, Dua } from "@/types/database";
 import { Button } from "@/components/ui/button";
@@ -76,7 +76,9 @@ export function MyDuasClient({
 
     return [...matched].sort((a, b) => {
       if (sortBy === "alphabetical") {
-        return a.title.localeCompare(b.title);
+        return localizeDuaTitle(a.title, lang).localeCompare(
+          localizeDuaTitle(b.title, lang)
+        );
       }
       if (sortBy === "recently-read") {
         const aTime = readTimestamps[a.id]
@@ -91,7 +93,7 @@ export function MyDuasClient({
         new Date(b.created_at).getTime() - new Date(a.created_at).getTime()
       );
     });
-  }, [duas, categoryFilter, favoritesOnly, query, sortBy, readTimestamps]);
+  }, [duas, categoryFilter, favoritesOnly, query, sortBy, readTimestamps, lang]);
 
   const searchSuggestions = React.useMemo(() => {
     const q = query.trim();
@@ -144,7 +146,7 @@ export function MyDuasClient({
       setDuas((prev) => prev.filter((item) => item.id !== deletingDua.id));
       toast({
         title: "Dua deleted",
-        description: `"${deletingDua.title}" was removed from your library.`,
+        description: `"${localizeDuaTitle(deletingDua.title, lang)}" was removed from your library.`,
         variant: "success",
       });
       setDeletingDua(null);
@@ -311,7 +313,7 @@ export function MyDuasClient({
                     className="flex items-center justify-between rounded-lg px-3 py-2 text-sm hover:bg-muted"
                   >
                     <span className="font-medium text-foreground">
-                      {item.title}
+                      {localizeDuaTitle(item.title, lang)}
                     </span>
                     <span className="font-arabic text-sm text-primary">
                       {item.arabic_text.slice(0, 28)}
@@ -518,7 +520,7 @@ export function MyDuasClient({
         onClose={() => setDeletingDua(null)}
         onConfirm={handleConfirmDelete}
         title={t.duas.deleteTitle}
-        description={`Are you sure you want to permanently delete "${deletingDua?.title ?? ""}"?`}
+        description={`Are you sure you want to permanently delete "${deletingDua ? localizeDuaTitle(deletingDua.title, lang) : ""}"?`}
         confirmLabel={t.duas.deleteBtn}
         loading={deleting}
       />

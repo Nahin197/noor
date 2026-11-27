@@ -3,6 +3,7 @@
 import * as React from "react";
 import { Check, Download, PackagePlus, Sparkles, Trash2 } from "lucide-react";
 import type { StarterPackId } from "@/constants/starter-packs";
+import { localizeDuaTitle } from "@/constants/i18n";
 import { useLanguage } from "@/components/providers/language-provider";
 import type { Dua } from "@/types/database";
 import { Badge } from "@/components/ui/badge";
@@ -226,7 +227,11 @@ export function StarterPacksModal({
                   <span className="font-medium text-foreground">
                     {t.packs.previewLabel}
                   </span>
-                  <span>{pack.previewTitles.join(" • ")}</span>
+                  <span>
+                    {pack.previewTitles
+                      .map((title) => localizeDuaTitle(title, lang))
+                      .join(" • ")}
+                  </span>
                 </div>
               </article>
             );

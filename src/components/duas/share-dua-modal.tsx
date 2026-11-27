@@ -3,7 +3,7 @@
 import * as React from "react";
 import { Check, Copy, Download, MessageCircle, Share2 } from "lucide-react";
 import { formatDuaForCopy } from "@/lib/utils/dua-helpers";
-import { localizeCategoryName } from "@/constants/i18n";
+import { localizeCategoryName, localizeDuaTitle } from "@/constants/i18n";
 import { useLanguage } from "@/components/providers/language-provider";
 import type { Dua } from "@/types/database";
 import { Button } from "@/components/ui/button";
@@ -118,7 +118,8 @@ function renderDuaToCanvas(
   const mctx = measureCanvas.getContext("2d")!;
 
   mctx.font = "700 40px Georgia, serif";
-  const titleLines = wrapCanvasText(mctx, dua.title, maxTextWidth);
+  const displayTitle = localizeDuaTitle(dua.title, lang);
+  const titleLines = wrapCanvasText(mctx, displayTitle, maxTextWidth);
 
   mctx.font = '600 46px "Amiri", "Noto Naskh Arabic", serif';
   const arabicLines = wrapCanvasText(mctx, dua.arabic_text, maxTextWidth);
@@ -372,7 +373,7 @@ export function ShareDuaModal({
   };
 
   const handleWhatsAppShare = () => {
-    const snippet = formatDuaForCopy(dua, "complete");
+    const snippet = formatDuaForCopy(dua, "complete", lang);
     const waUrl = `https://wa.me/?text=${encodeURIComponent(snippet)}`;
     window.open(waUrl, "_blank", "noopener,noreferrer");
   };
@@ -385,19 +386,20 @@ export function ShareDuaModal({
     setBusy(true);
     try {
       const blob = await generateBlob();
-      const text = formatDuaForCopy(dua, "complete");
+      const text = formatDuaForCopy(dua, "complete", lang);
+      const displayTitle = localizeDuaTitle(dua.title, lang);
       if (blob && typeof File !== "undefined") {
         const file = new File([blob], "noor-dua.png", { type: "image/png" });
         if (navigator.canShare?.({ files: [file] })) {
           await navigator.share({
-            title: dua.title,
+            title: displayTitle,
             text,
             files: [file],
           });
           return;
         }
       }
-      await navigator.share({ title: dua.title, text });
+      await navigator.share({ title: displayTitle, text });
     } catch {
       // User canceled share dialog
     } finally {
@@ -519,7 +521,7 @@ export function ShareDuaModal({
             className="font-heading mt-3 text-xl font-bold"
             style={{ color: activeTheme.title }}
           >
-            {dua.title}
+            {localizeDuaTitle(dua.title, lang)}
           </h3>
 
           <div

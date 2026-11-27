@@ -4,6 +4,7 @@ import * as React from "react";
 import Link from "next/link";
 import { BookOpen, Heart, Search, X } from "lucide-react";
 import { duaMatchesQuery } from "@/lib/utils/dua-helpers";
+import { localizeDuaTitle } from "@/constants/i18n";
 import { useLanguage } from "@/components/providers/language-provider";
 import type { Dua } from "@/types/database";
 import { DuaCard } from "@/components/duas/dua-card";
@@ -18,7 +19,7 @@ export function FavoritesClient({
   initialFavorites: Dua[];
 }) {
   const { toast } = useToast();
-  const { t } = useLanguage();
+  const { lang, t } = useLanguage();
   const [duas, setDuas] = React.useState<Dua[]>(initialFavorites);
   const [query, setQuery] = React.useState("");
   const [sortBy, setSortBy] = React.useState<"recent" | "alphabetical">("recent");
@@ -27,13 +28,15 @@ export function FavoritesClient({
     const matched = duas.filter((d) => duaMatchesQuery(d, query));
     return [...matched].sort((a, b) => {
       if (sortBy === "alphabetical") {
-        return a.title.localeCompare(b.title);
+        return localizeDuaTitle(a.title, lang).localeCompare(
+          localizeDuaTitle(b.title, lang)
+        );
       }
       return (
         new Date(b.updated_at).getTime() - new Date(a.updated_at).getTime()
       );
     });
-  }, [duas, query, sortBy]);
+  }, [duas, query, sortBy, lang]);
 
   const handleRemoveFavorite = async (dua: Dua) => {
     setDuas((prev) => prev.filter((item) => item.id !== dua.id));
@@ -46,7 +49,7 @@ export function FavoritesClient({
       if (!res.ok) throw new Error("Could not update favorite");
       toast({
         title: "Removed from favorites",
-        description: `"${dua.title}" is still in My Duas.`,
+        description: `"${localizeDuaTitle(dua.title, lang)}" is still in My Duas.`,
         variant: "info",
       });
     } catch (err) {
