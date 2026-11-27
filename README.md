@@ -1,25 +1,107 @@
-# Noor — Personal Dua Library
+<div align="center">
+  <img src="./src/app/icon.svg" alt="Noor Logo" width="72" height="72" />
+  <h1>Noor — Personal Dua Library</h1>
+  <p>
+    <strong>নূর — আপনার ব্যক্তিগত ইসলামি দোয়া লাইব্রেরি, ডিজিটাল তাসবিহ এবং দৈনিক নামাজের সময়সূচি</strong>
+  </p>
+  <p>
+    A peaceful, private, bilingual (<strong>বাংলা / English</strong>) full-stack Islamic web application built with Next.js App Router, Drizzle ORM, and Neon PostgreSQL.
+  </p>
+  <p>
+    <a href="https://noor197.vercel.app"><strong>Live Demo</strong></a> •
+    <a href="#visual-showcase"><strong>Screenshots</strong></a> •
+    <a href="#features"><strong>Features</strong></a> •
+    <a href="#local-development-setup"><strong>Setup Guide</strong></a>
+  </p>
+  <p>
+    <img src="https://img.shields.io/badge/Next.js-16-123D32?style=flat-square&logo=next.js&logoColor=white" alt="Next.js 16" />
+    <img src="https://img.shields.io/badge/TypeScript-5-123D32?style=flat-square&logo=typescript&logoColor=white" alt="TypeScript" />
+    <img src="https://img.shields.io/badge/Tailwind_CSS-4-123D32?style=flat-square&logo=tailwindcss&logoColor=white" alt="Tailwind CSS" />
+    <img src="https://img.shields.io/badge/Neon-PostgreSQL-123D32?style=flat-square&logo=postgresql&logoColor=white" alt="Neon PostgreSQL" />
+    <img src="https://img.shields.io/badge/Drizzle_ORM-Serverless-C6A76A?style=flat-square" alt="Drizzle ORM" />
+    <img src="https://img.shields.io/badge/Vitest-19_Passing-2A6A58?style=flat-square" alt="Vitest" />
+  </p>
+</div>
 
-**Noor** is a peaceful, private, full-stack Islamic Dua library, Digital Tasbih counter, and Daily Prayer Times web application built with **Next.js (App Router)**, **TypeScript**, **Tailwind CSS**, **Drizzle ORM**, and **Neon PostgreSQL**.
+---
+
+## Visual Showcase
+
+### Home Dashboard & Overview
+> Personalized greeting, live database stats, next prayer countdown, continue reading, 10 default categories, recently added duas, and favorites.
+
+| Dashboard — Prayer Countdown & Continue Reading | Dashboard — Categories, Recent Duas & Favorites |
+| :---: | :---: |
+| <img src="./docs/screenshots/home-dashboard.png" alt="Noor Home Dashboard Top" width="100%" /> | <img src="./docs/screenshots/home-categories-recent.png" alt="Noor Home Dashboard Categories and Recent Duas" width="100%" /> |
+
+### Dua Library, Categories, Favorites & History
+| My Duas (Search, Filter & CRUD) | Categories Management |
+| :---: | :---: |
+| <img src="./docs/screenshots/my-duas.png" alt="My Duas Page" width="100%" /> | <img src="./docs/screenshots/categories.png" alt="Categories Page" width="100%" /> |
+| **Favorites** | **Recently Read** |
+| <img src="./docs/screenshots/favorites.png" alt="Favorites Page" width="100%" /> | <img src="./docs/screenshots/recently-read.png" alt="Recently Read Page" width="100%" /> |
+
+### Digital Tasbih, Daily Prayer Times & Settings
+| Digital Tasbih Counter | Daily Prayer Times (Dhaka & Global) |
+| :---: | :---: |
+| <img src="./docs/screenshots/digital-tasbih.png" alt="Digital Tasbih Counter" width="100%" /> | <img src="./docs/screenshots/prayer-times.png" alt="Daily Prayer Times" width="100%" /> |
+
+<details>
+  <summary><strong>View Settings Screenshot (Appearance, Reading Preferences & Reminders)</strong></summary>
+  <br />
+  <img src="./docs/screenshots/settings.png" alt="Noor Settings Page" width="100%" />
+</details>
+
+---
 
 ## Features
 
-- **Personal Dua Library**: Save, edit, organize, search, and read duas with Original Arabic (RTL with Harakat), Bangla Pronunciation, Bangla Meaning, optional English Translation, Source & Reference, Tags, and Personal Notes.
+- **Personal Dua Library**: Save, edit, organize, search, and read duas with Original Arabic (`dir="rtl"` with Harakat), Bangla Pronunciation, Bangla Meaning, optional English Translation, Source & Reference, Tags, and Personal Notes.
 - **Distraction-Free Dua Reading**: Adjustable Arabic (`Amiri` / `Noto Naskh Arabic`), Bangla (`Noto Sans Bengali`), and English font sizes, section visibility toggles, one-click Copy (Arabic, Bangla Pronunciation, Bangla Meaning, or Complete Dua), optional Arabic browser TTS, and automatic Reading History tracking when a dua is opened.
 - **Categories, Favorites & Recently Read**: 10 default Islamic categories plus custom category CRUD with safe dua reassignment before deletion, Favorites filtering, and Recently Read history.
 - **Digital Tasbih & Dhikr Counter**: Interactive circular counter with progress ring, 5 default presets (`SubhanAllah`, `Alhamdulillah`, `Allahu Akbar`, `Astaghfirullah`, `La ilaha illallah`), custom presets, customizable targets, Undo, confirmation-protected Reset, optional vibration feedback, session persistence in Neon PostgreSQL, and daily/weekly statistics.
-- **Daily Prayer Times**: Live AlAdhan Prayer Times API integration with 1-second next-prayer countdown (excluding Sunrise from the five obligatory prayers, with automatic midnight/post-Isha rollover), Hijri date, browser geolocation or manual city/country selection (defaults to Dhaka, Bangladesh / `Asia/Dhaka`), calculation method & Asr madhhab (`Shafi'i` / `Hanafi`) settings, manual minute offsets, 12h/24h toggle, and Monthly Prayer Calendar.
-- **Security & Data Portability**: Encrypted HTTP-only JWT sessions (`jose`), `bcryptjs` password hashing, server-side user-ownership enforcement on every route & query, and Zod-validated JSON Backup Export & Import.
+- **Daily Prayer Times**: Live [AlAdhan Prayer Times API](https://aladhan.com/prayer-times-api) integration with 1-second next-prayer countdown (excluding Sunrise from the five obligatory prayers, with automatic midnight/post-Isha rollover), Hijri date, browser geolocation or manual city/country selection (defaults to Dhaka, Bangladesh / `Asia/Dhaka`), calculation method & Asr madhhab (`Shafi'i` / `Hanafi`) settings, manual minute offsets, 12h/24h toggle, and Monthly Prayer Calendar.
+- **Bilingual UI (`বাংলা | EN`) & Theme**: Bangla-first interface with instant switching to English (`user_settings.language` persisted per user account across logins and devices), plus Light, Dark, and System themes.
+- **Security & Data Portability**: Encrypted HTTP-only JWT sessions (`jose`), `bcryptjs` password hashing, show/hide password eye toggles, server-side user-ownership enforcement on every route & query, and Zod-validated JSON Backup Export & Import.
 
 ---
 
 ## Tech Stack
 
-- **Frontend**: Next.js (App Router), React, TypeScript, Tailwind CSS, Lucide React, Zod
-- **Backend & Database**: Next.js API Routes + Server Components, Drizzle ORM, Neon Serverless PostgreSQL (`@neondatabase/serverless`)
-- **Authentication**: Signed HTTP-only JWT session cookies (`jose`) + `bcryptjs`
-- **Prayer API**: [AlAdhan Prayer Times API](https://aladhan.com/prayer-times-api)
-- **Testing**: Vitest
+| Layer | Technology |
+| :--- | :--- |
+| **Framework** | Next.js 16 (App Router, Turbopack), React 19, TypeScript |
+| **Styling & UI** | Tailwind CSS v4, Lucide React, custom Islamic-inspired palette (`#123D32`, `#DDEBDD`, `#FAF8F2`, `#C6A76A`) |
+| **Typography** | `Amiri`, `Noto Naskh Arabic`, `Noto Sans Bengali`, `Playfair Display`, `Inter` |
+| **Database & ORM** | Neon Serverless PostgreSQL (`@neondatabase/serverless`) + Drizzle ORM |
+| **Authentication** | Signed HTTP-only JWT cookies (`jose`) + `bcryptjs` |
+| **Validation & Tests** | Zod + Vitest (`19` unit tests) |
+| **Prayer API** | AlAdhan Prayer Times API (cached in memory + `localStorage`) |
+| **Hosting** | Vercel (recommended Function Region: Singapore `sin1` alongside Neon `ap-southeast-1`) |
+
+---
+
+## Project Structure
+
+```text
+├── drizzle/
+│   ├── 0001_initial_neon_schema.sql   # Full Neon PostgreSQL schema & triggers
+│   └── 0002_add_user_language.sql     # Per-user UI language preference column
+├── docs/screenshots/                  # Repository showcase screenshots
+├── src/
+│   ├── app/
+│   │   ├── (auth)/                    # Login, Signup, Forgot & Reset Password
+│   │   ├── (dashboard)/               # Dashboard, My Duas, Categories, Favorites, Recently Read, Tasbih, Prayer Times, Settings
+│   │   ├── api/                       # User-scoped REST API routes (auth, duas, categories, tasbih, prayer-settings, settings)
+│   │   ├── dua/[id]/                  # Distraction-free Dua Reading page
+│   │   ├── icon.svg & apple-icon.tsx  # Custom Noor app icons
+│   │   └── page.tsx                   # Public landing page
+│   ├── components/                    # Reusable UI primitives, providers & feature clients
+│   ├── constants/                     # Default categories, presets, locations & bilingual i18n dictionary
+│   ├── db/                            # Drizzle schema, Neon connection, bootstrapping & cached queries
+│   └── lib/                           # Session auth, AlAdhan engine, Tasbih stats, Zod schemas & tests
+└── README.md
+```
 
 ---
 
@@ -60,8 +142,6 @@ NEXT_PUBLIC_SITE_URL=http://localhost:3000
 
 ### 4. Apply the Database Schema to Neon
 
-You have two options:
-
 - **Option A (Neon SQL Editor)**: Open your Neon project's **SQL Editor**, paste [`drizzle/0001_initial_neon_schema.sql`](./drizzle/0001_initial_neon_schema.sql), and click **Run**.
 - **Option B (Drizzle Kit CLI)**:
   ```bash
@@ -89,7 +169,8 @@ npm run build
 1. Push the repository to GitHub (`https://github.com/Nahin197/noor.git`).
 2. Import the repository in [Vercel](https://vercel.com).
 3. Add the environment variables (`DATABASE_URL`, `AUTH_SECRET`, `NEXT_PUBLIC_SITE_URL`, and optionally `RESEND_API_KEY` / `EMAIL_FROM`) in **Vercel Project Settings → Environment Variables**.
-4. Deploy!
+4. *(Recommended)* Set **Function Region** to match your Neon database region (e.g., Singapore `sin1` for Neon `ap-southeast-1`) for low-latency server rendering.
+5. Deploy!
 
 ---
 
