@@ -146,3 +146,20 @@ export const importBackupSchema = z.object({
 });
 
 export type ImportBackupPayload = z.infer<typeof importBackupSchema>;
+
+export const adhkarRoutineSchema = z.enum(["morning", "evening", "after_salah"]);
+
+export const adhkarUpdateSchema = z.object({
+  date_key: z.string().regex(/^\d{4}-\d{2}-\d{2}$/, "Date must be YYYY-MM-DD"),
+  routine: adhkarRoutineSchema,
+  item_key: z.string().trim().min(1).max(120),
+  action: z.enum(["increment", "decrement", "complete", "reset"]),
+});
+
+export const pushSubscriptionSchema = z.object({
+  endpoint: z.string().url("Valid push endpoint URL is required"),
+  keys: z.object({
+    p256dh: z.string().trim().min(1),
+    auth: z.string().trim().min(1),
+  }),
+});

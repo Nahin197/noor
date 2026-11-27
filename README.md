@@ -57,11 +57,12 @@
 ## Features
 
 - **Personal Dua Library**: Save, edit, organize, search, and read duas with Original Arabic (`dir="rtl"` with Harakat), Bangla Pronunciation, Bangla Meaning, optional English Translation, Source & Reference, Tags, and Personal Notes.
-- **Distraction-Free Dua Reading**: Adjustable Arabic (`Amiri` / `Noto Naskh Arabic`), Bangla (`Noto Sans Bengali`), and English font sizes, section visibility toggles, one-click Copy (Arabic, Bangla Pronunciation, Bangla Meaning, or Complete Dua), optional Arabic browser TTS, and automatic Reading History tracking when a dua is opened.
+- **Morning / Evening Adhkar Mode & Daily Checklist**: Curated Morning, Evening, and After-Salah routines with interactive tap counters, haptic feedback, repetition progress tracking, and multi-day completion streaks stored in Neon PostgreSQL.
+- **Distraction-Free Dua Reading & Shareable PNG Cards**: Adjustable Arabic (`Amiri` / `Noto Naskh Arabic`), Bangla (`Noto Sans Bengali`), and English font sizes, section visibility toggles, one-click Copy, optional Arabic browser TTS, Reading History tracking, and a customizable high-resolution PNG Card & WhatsApp exporter.
 - **Categories, Favorites & Recently Read**: 10 default Islamic categories plus custom category CRUD with safe dua reassignment before deletion, Favorites filtering, and Recently Read history.
-- **Digital Tasbih & Dhikr Counter**: Interactive circular counter with progress ring, 5 default presets (`SubhanAllah`, `Alhamdulillah`, `Allahu Akbar`, `Astaghfirullah`, `La ilaha illallah`), custom presets, customizable targets, Undo, confirmation-protected Reset, optional vibration feedback, session persistence in Neon PostgreSQL, and daily/weekly statistics.
-- **Daily Prayer Times**: Live [AlAdhan Prayer Times API](https://aladhan.com/prayer-times-api) integration with 1-second next-prayer countdown (excluding Sunrise from the five obligatory prayers, with automatic midnight/post-Isha rollover), Hijri date, browser geolocation or manual city/country selection (defaults to Dhaka, Bangladesh / `Asia/Dhaka`), calculation method & Asr madhhab (`Shafi'i` / `Hanafi`) settings, manual minute offsets, 12h/24h toggle, and Monthly Prayer Calendar.
-- **Bilingual UI (`বাংলা | EN`) & Theme**: Bangla-first interface with instant switching to English (`user_settings.language` persisted per user account across logins and devices), plus Light, Dark, and System themes.
+- **Digital Tasbih & Dhikr Counter**: Interactive circular counter with progress ring, 5 default presets, custom presets, customizable targets, Undo, confirmation-protected Reset, optional vibration feedback, automatic completed-round saving, and daily/weekly statistics.
+- **Daily Prayer Times & Qibla Compass**: Live [AlAdhan Prayer Times API](https://aladhan.com/prayer-times-api) integration with 1-second next-prayer countdown, Hijri date, geolocation or manual city/country selection, Qibla bearing & interactive live Compass finder, calculation method & Asr madhhab settings, and Monthly Prayer Calendar.
+- **Background Web Push (VAPID) Notifications & Bilingual UI (`বাংলা | EN`)**: Service Worker (`/sw.js`) + VAPID push subscription & `/api/push/dispatch` scheduler alongside open-tab notification fallback, Bangla-first interface with per-account Neon persistence, and Light/Dark/System themes.
 - **Security & Data Portability**: Encrypted HTTP-only JWT sessions (`jose`), `bcryptjs` password hashing, show/hide password eye toggles, server-side user-ownership enforcement on every route & query, and Zod-validated JSON Backup Export & Import.
 
 ---
@@ -174,6 +175,8 @@ npm run build
 
 ---
 
-## Notification Limitations & Future Enhancements
+## Web Push (VAPID) Background Notifications
 
-- **Browser Notifications**: Daily Dua reminders and Prayer Time reminders use the browser `Notification` API and fire while Noor is open in a browser tab. Notifications will not fire when the browser is completely closed. Supporting closed-browser delivery is planned as a future enhancement using Web Push (`VAPID`) + Service Workers and a scheduled server dispatcher.
+- Set `NEXT_PUBLIC_VAPID_PUBLIC_KEY`, `VAPID_PRIVATE_KEY`, `VAPID_SUBJECT`, and `CRON_SECRET` in your environment (generate VAPID keys with `npx web-push generate-vapid-keys`).
+- Call `GET /api/push/dispatch` (with `Authorization: Bearer <CRON_SECRET>`) from a scheduler (e.g., Vercel Pro Cron, GitHub Actions, or an external cron trigger every 1–5 minutes) to dispatch due Prayer Time and Daily Dua reminders even when Noor tabs are closed.
+- Without VAPID environment variables set, Noor automatically falls back to Service Worker / in-tab notifications while a browser tab is open.

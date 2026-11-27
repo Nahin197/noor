@@ -7,6 +7,7 @@ const PROTECTED_PREFIXES = [
   "/categories",
   "/favorites",
   "/recently-read",
+  "/adhkar",
   "/tasbih",
   "/prayer-times",
   "/settings",

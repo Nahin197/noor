@@ -18,6 +18,7 @@ import {
   Settings,
   Sparkles,
   Sun,
+  Sunrise,
   X,
 } from "lucide-react";
 import { cn } from "@/lib/utils/cn";
@@ -27,6 +28,10 @@ import { LanguageToggle } from "@/components/ui/language-toggle";
 import { useToast } from "@/components/ui/toast";
 import { Switch } from "@/components/ui/switch";
 import { ReminderScheduler } from "@/components/layout/reminder-scheduler";
+import {
+  subscribeBrowserToPush,
+  unsubscribeBrowserFromPush,
+} from "@/lib/push/client";
 import type { PrayerSettings, Profile, UserSettings } from "@/types/database";
 
 interface AppShellProps {
@@ -81,6 +86,7 @@ export function AppShell({
 
   const navItems = [
     { href: "/dashboard", label: t.nav.home, icon: Home },
+    { href: "/adhkar", label: t.nav.adhkar, icon: Sunrise },
     { href: "/duas", label: t.nav.myDuas, icon: BookOpen },
     { href: "/categories", label: t.nav.categories, icon: FolderHeart },
     { href: "/favorites", label: t.nav.favorites, icon: Heart },
@@ -136,6 +142,11 @@ export function AppShell({
       });
 
       if (!res.ok) throw new Error("Failed to update reminder");
+      if (next) {
+        void subscribeBrowserToPush();
+      } else {
+        void unsubscribeBrowserFromPush();
+      }
       setReminderOverride(next);
       toast({
         title: next ? "Daily reminder enabled" : "Daily reminder paused",

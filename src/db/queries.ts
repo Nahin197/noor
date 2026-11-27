@@ -3,16 +3,19 @@ import { and, asc, desc, eq, gte, sql } from "drizzle-orm";
 import { getDb } from "@/db";
 import { ensureUserBootstrapped } from "@/db/bootstrap";
 import {
+  adhkarProgress,
   categories,
   duas,
   prayerSettings,
   profiles,
+  pushSubscriptions,
   readingHistory,
   tasbihPresets,
   tasbihSessions,
   userSettings,
 } from "@/db/schema";
 import type {
+  AdhkarProgressRecord,
   Category,
   Dua,
   PrayerSettings,
@@ -242,5 +245,30 @@ export const getUserTasbihData = cache(
       presets: presets as TasbihPreset[],
       sessions: sessions as TasbihSession[],
     };
+  }
+);
+
+export const getUserAdhkarHistory = cache(
+  async (userId: string): Promise<AdhkarProgressRecord[]> => {
+    const db = getDb();
+    const rows = await db
+      .select()
+      .from(adhkarProgress)
+      .where(eq(adhkarProgress.user_id, userId))
+      .orderBy(desc(adhkarProgress.date_key));
+
+    return rows as AdhkarProgressRecord[];
+  }
+);
+
+export const getUserPushSubscriptionCount = cache(
+  async (userId: string): Promise<number> => {
+    const db = getDb();
+    const [row] = await db
+      .select({ count: sql<number>`count(*)::int` })
+      .from(pushSubscriptions)
+      .where(eq(pushSubscriptions.user_id, userId));
+
+    return row?.count ?? 0;
   }
 );

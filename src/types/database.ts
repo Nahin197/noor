@@ -138,3 +138,28 @@ export interface PrayerSettings {
   created_at: string;
   updated_at: string;
 }
+
+export type AdhkarRoutine = "morning" | "evening" | "after_salah";
+
+export interface AdhkarProgressRecord {
+  id: string;
+  user_id: string;
+  date_key: string;
+  routine: AdhkarRoutine;
+  item_key: string;
+  current_count: number;
+  target_count: number;
+  completed_at: string | null;
+  updated_at: string;
+}
+
+export interface PushSubscriptionRecord {
+  id: string;
+  user_id: string;
+  endpoint: string;
+  p256dh: string;
+  auth: string;
+  user_agent: string | null;
+  created_at: string;
+  updated_at: string;
+}

@@ -16,6 +16,7 @@ import {
   Search,
   Sparkles,
   Sun,
+  Sunrise,
 } from "lucide-react";
 import {
   calculateNextPrayer,
@@ -524,6 +525,12 @@ export function DashboardClient({
                 <Button size="sm" variant="secondary">
                   <Sparkles className="h-3.5 w-3.5" />
                   {t.dashboard.openTasbih} ({todayTasbihCount})
+                </Button>
+              </Link>
+              <Link href="/adhkar">
+                <Button size="sm" variant="outline">
+                  <Sunrise className="h-3.5 w-3.5 text-accent" />
+                  {t.nav.adhkar}
                 </Button>
               </Link>
             </div>

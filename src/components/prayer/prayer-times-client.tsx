@@ -49,6 +49,11 @@ import { useToast } from "@/components/ui/toast";
 import { cn } from "@/lib/utils/cn";
 import { localizePrayerName } from "@/constants/i18n";
 import { useLanguage } from "@/components/providers/language-provider";
+import { QiblaCompass } from "@/components/prayer/qibla-compass";
+import {
+  subscribeBrowserToPush,
+  unsubscribeBrowserFromPush,
+} from "@/lib/push/client";
 
 export function PrayerTimesClient({
   userId,
@@ -101,7 +106,7 @@ export function PrayerTimesClient({
   const [todayError, setTodayError] = React.useState<string | null>(null);
 
   const [activeTab, setActiveTab] = React.useState<
-    "today" | "calendar" | "settings"
+    "today" | "qibla" | "calendar" | "settings"
   >("today");
 
   // Monthly calendar state
@@ -372,6 +377,11 @@ export function PrayerTimesClient({
 
     const next = { ...settings, notifications_enabled: enabled };
     setSettings(next);
+    if (enabled) {
+      void subscribeBrowserToPush();
+    } else {
+      void unsubscribeBrowserFromPush();
+    }
     void persistPrayerSettings(next);
   };
 
@@ -433,6 +443,15 @@ export function PrayerTimesClient({
           >
             <Clock className="h-4 w-4" />
             {t.prayer.today}
+          </Button>
+          <Button
+            type="button"
+            variant={activeTab === "qibla" ? "default" : "outline"}
+            size="sm"
+            onClick={() => setActiveTab("qibla")}
+          >
+            <Compass className="h-4 w-4" />
+            {t.prayer.qiblaTab}
           </Button>
           <Button
             type="button"
@@ -567,6 +586,17 @@ export function PrayerTimesClient({
             );
           })}
         </section>
+      )}
+
+      {activeTab === "qibla" && (
+        <QiblaCompass
+          latitude={settings.latitude}
+          longitude={settings.longitude}
+          city={settings.city}
+          country={settings.country}
+          onDetectLocation={handleDetectLocation}
+          detectingLocation={detectingLoc}
+        />
       )}
 
       {activeTab === "calendar" && (

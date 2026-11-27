@@ -13,6 +13,7 @@ import {
   Heart,
   Minus,
   Plus,
+  Share2,
   SlidersHorizontal,
   Volume2,
   VolumeX,
@@ -27,6 +28,7 @@ import { Button } from "@/components/ui/button";
 import { Textarea } from "@/components/ui/form-controls";
 import { useToast } from "@/components/ui/toast";
 import { cn } from "@/lib/utils/cn";
+import { ShareDuaModal } from "@/components/duas/share-dua-modal";
 
 interface DuaReaderClientProps {
   userId: string;
@@ -67,6 +69,7 @@ export function DuaReaderClient({
   const arabicFont = initialSettings?.arabic_font ?? "amiri";
 
   const [showControls, setShowControls] = React.useState(false);
+  const [shareOpen, setShareOpen] = React.useState(false);
   const [copyMenuOpen, setCopyMenuOpen] = React.useState(false);
   const [copiedMode, setCopiedMode] = React.useState<string | null>(null);
   const [bookmarked, setBookmarked] = React.useState(false);
@@ -400,6 +403,16 @@ export function DuaReaderClient({
                 </div>
               )}
             </div>
+
+            <Button
+              type="button"
+              variant="outline"
+              size="sm"
+              onClick={() => setShareOpen(true)}
+            >
+              <Share2 className="h-4 w-4" />
+              {t.share.btn}
+            </Button>
 
             <Button
               type="button"
@@ -741,6 +754,14 @@ export function DuaReaderClient({
           </p>
         )}
       </section>
+
+      {shareOpen && (
+        <ShareDuaModal
+          open={shareOpen}
+          onClose={() => setShareOpen(false)}
+          dua={dua}
+        />
+      )}
     </div>
   );
 }

@@ -29,6 +29,10 @@ import { Input, Label, Select } from "@/components/ui/form-controls";
 import { PasswordInput } from "@/components/ui/password-input";
 import { Switch } from "@/components/ui/switch";
 import { useToast } from "@/components/ui/toast";
+import {
+  subscribeBrowserToPush,
+  unsubscribeBrowserFromPush,
+} from "@/lib/push/client";
 
 interface SettingsClientProps {
   userEmail: string;
@@ -99,8 +103,19 @@ export function SettingsClient({
   const [importing, setImporting] = React.useState(false);
   const [deleteDialogOpen, setDeleteDialogOpen] = React.useState(false);
   const [deletingAccount, setDeletingAccount] = React.useState(false);
+  const [pushConfigured, setPushConfigured] = React.useState<boolean | null>(
+    null
+  );
+  const [testingPush, setTestingPush] = React.useState(false);
 
   const fileInputRef = React.useRef<HTMLInputElement>(null);
+
+  React.useEffect(() => {
+    fetch("/api/push/vapid-key")
+      .then((r) => r.json())
+      .then((d) => setPushConfigured(Boolean(d.configured)))
+      .catch(() => setPushConfigured(false));
+  }, []);
 
   const handleToggleReminder = async (next: boolean) => {
     if (next && typeof window !== "undefined" && "Notification" in window) {
@@ -110,7 +125,7 @@ export function SettingsClient({
           toast({
             title: "Notification permission needed",
             description:
-              "Daily reminders require browser notification permission while Noor is open.",
+              "Daily reminders require notification permission.",
             variant: "error",
           });
           return;
@@ -125,6 +140,41 @@ export function SettingsClient({
       }
     }
     setReminderEnabled(next);
+    if (next) {
+      void subscribeBrowserToPush();
+    } else {
+      void unsubscribeBrowserFromPush();
+    }
+  };
+
+  const handleSendTestPush = async () => {
+    setTestingPush(true);
+    try {
+      const subRes = await subscribeBrowserToPush();
+      if (!subRes.vapidConfigured) {
+        toast({
+          title: t.settings.pushOpenTabBadge,
+          variant: "info",
+        });
+        return;
+      }
+      const res = await fetch("/api/push/test", { method: "POST" });
+      const json = await res.json();
+      if (!res.ok) throw new Error(json.error || "Test push failed");
+      toast({
+        title: t.settings.pushActiveBadge,
+        description: `Sent to ${json.delivered} device(s).`,
+        variant: "success",
+      });
+    } catch (err) {
+      toast({
+        title: "Push test failed",
+        description: err instanceof Error ? err.message : "Try again.",
+        variant: "error",
+      });
+    } finally {
+      setTestingPush(false);
+    }
   };
 
   const handleSavePreferences = async (e: React.FormEvent) => {
@@ -559,6 +609,23 @@ export function SettingsClient({
                 onChange={(e) => setReminderMessage(e.target.value)}
               />
             </div>
+          </div>
+
+          <div className="flex flex-wrap items-center justify-between gap-3 rounded-xl border border-border bg-card-soft px-4 py-3 text-xs">
+            <span className="font-medium text-muted-foreground">
+              {pushConfigured
+                ? t.settings.pushActiveBadge
+                : t.settings.pushOpenTabBadge}
+            </span>
+            <Button
+              type="button"
+              variant="outline"
+              size="sm"
+              onClick={() => void handleSendTestPush()}
+              disabled={testingPush}
+            >
+              {testingPush ? "..." : t.settings.sendTestPush}
+            </Button>
           </div>
         </section>
 

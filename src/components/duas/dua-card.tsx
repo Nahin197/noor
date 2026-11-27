@@ -1,13 +1,15 @@
 "use client";
 
+import * as React from "react";
 import Link from "next/link";
-import { BookOpen, Edit3, Heart, Trash2 } from "lucide-react";
+import { BookOpen, Edit3, Heart, Share2, Trash2 } from "lucide-react";
 import { cn } from "@/lib/utils/cn";
 import { localizeCategoryName } from "@/constants/i18n";
 import { useLanguage } from "@/components/providers/language-provider";
 import type { Dua } from "@/types/database";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
+import { ShareDuaModal } from "@/components/duas/share-dua-modal";
 
 interface DuaCardProps {
   dua: Dua;
@@ -25,9 +27,11 @@ export function DuaCard({
   onDelete,
 }: DuaCardProps) {
   const { lang, t } = useLanguage();
+  const [shareOpen, setShareOpen] = React.useState(false);
   const isList = viewMode === "list";
 
   return (
+    <>
     <article
       className={cn(
         "group rounded-2xl border border-border bg-card p-5 shadow-[0_2px_10px_rgba(18,61,50,0.03)] transition-all hover:border-primary/35 hover:shadow-md",
@@ -115,6 +119,14 @@ export function DuaCard({
               />
             </button>
           )}
+          <button
+            type="button"
+            onClick={() => setShareOpen(true)}
+            aria-label={`Share ${dua.title}`}
+            className="rounded-lg p-2 text-muted-foreground transition-colors hover:bg-muted hover:text-foreground"
+          >
+            <Share2 className="h-4 w-4" />
+          </button>
           {onEdit && (
             <button
               type="button"
@@ -138,5 +150,13 @@ export function DuaCard({
         </div>
       </div>
     </article>
+    {shareOpen && (
+      <ShareDuaModal
+        open={shareOpen}
+        onClose={() => setShareOpen(false)}
+        dua={dua}
+      />
+    )}
+    </>
   );
 }

@@ -29,7 +29,18 @@ import {
   UI_TEXT,
 } from "@/constants/i18n";
 import { DEFAULT_PRAYER_ADJUSTMENTS } from "@/constants/defaults";
-import type { Dua } from "@/types/database";
+import { getAdhkarItemsByRoutine } from "@/constants/adhkar";
+import {
+  computeAdhkarStats,
+  computeRoutineProgress,
+} from "@/lib/adhkar/streaks";
+import {
+  calculateDistanceToKaabaKm,
+  calculateQiblaBearing,
+  getCardinalDirection,
+} from "@/lib/prayer/qibla";
+import { isTargetWithinDispatchWindow } from "@/lib/push/dispatch-logic";
+import type { AdhkarProgressRecord, Dua } from "@/types/database";
 
 const SAMPLE_TIMINGS = {
   Fajr: "05:00",
@@ -315,5 +326,78 @@ describe("Bilingual i18n (English / Bangla)", () => {
     expect(userSettingsSchema.safeParse({ language: "bn" }).success).toBe(true);
     expect(userSettingsSchema.safeParse({ language: "en" }).success).toBe(true);
     expect(userSettingsSchema.safeParse({ language: "fr" }).success).toBe(false);
+  });
+
+  it("keeps new adhkar, share, and settings i18n keys aligned between English and Bangla", () => {
+    expect(Object.keys(UI_TEXT.bn.adhkar)).toEqual(Object.keys(UI_TEXT.en.adhkar));
+    expect(Object.keys(UI_TEXT.bn.share)).toEqual(Object.keys(UI_TEXT.en.share));
+    expect(Object.keys(UI_TEXT.bn.settings)).toEqual(Object.keys(UI_TEXT.en.settings));
+  });
+});
+
+describe("Qibla Direction Finder", () => {
+  it("computes accurate great-circle Qibla bearing for Dhaka, London, and New York", () => {
+    const dhakaBearing = calculateQiblaBearing(23.8103, 90.4125);
+    expect(dhakaBearing).toBeGreaterThan(275);
+    expect(dhakaBearing).toBeLessThan(280);
+    expect(getCardinalDirection(dhakaBearing, "en")).toBe("W");
+
+    const londonBearing = calculateQiblaBearing(51.5074, -0.1278);
+    expect(londonBearing).toBeGreaterThan(117);
+    expect(londonBearing).toBeLessThan(121);
+
+    const nycBearing = calculateQiblaBearing(40.7128, -74.006);
+    expect(nycBearing).toBeGreaterThan(56);
+    expect(nycBearing).toBeLessThan(61);
+  });
+
+  it("computes approximate distance to Kaaba in km", () => {
+    const dhakaKm = calculateDistanceToKaabaKm(23.8103, 90.4125);
+    expect(dhakaKm).toBeGreaterThan(5000);
+    expect(dhakaKm).toBeLessThan(5300);
+    expect(calculateDistanceToKaabaKm(21.422487, 39.826206)).toBe(0);
+  });
+});
+
+describe("Adhkar Progress & Streaks", () => {
+  it("computes routine progress and multi-day streaks accurately", () => {
+    const morningItems = getAdhkarItemsByRoutine("morning");
+    const makeDoneRows = (dateKey: string): AdhkarProgressRecord[] =>
+      morningItems.map((item, idx) => ({
+        id: `${dateKey}-${idx}`,
+        user_id: SAMPLE_USER_ID,
+        date_key: dateKey,
+        routine: "morning",
+        item_key: item.key,
+        current_count: item.targetCount,
+        target_count: item.targetCount,
+        completed_at: `${dateKey}T06:00:00Z`,
+        updated_at: `${dateKey}T06:00:00Z`,
+      }));
+
+    const rows = [
+      ...makeDoneRows("2026-11-26"),
+      ...makeDoneRows("2026-11-27"),
+      ...makeDoneRows("2026-11-28"),
+    ];
+
+    const todayRows = rows.filter((r) => r.date_key === "2026-11-28");
+    const morningSummary = computeRoutineProgress("morning", todayRows);
+    expect(morningSummary.isComplete).toBe(true);
+    expect(morningSummary.percent).toBe(100);
+
+    const stats = computeAdhkarStats(rows, "2026-11-28");
+    expect(stats.currentStreak).toBe(3);
+    expect(stats.bestStreak).toBe(3);
+    expect(stats.todayCompletedRoutines).toContain("morning");
+  });
+});
+
+describe("Web Push Dispatch Window", () => {
+  it("matches reminder window safely including midnight rollover", () => {
+    expect(isTargetWithinDispatchWindow(300, 240, 180)).toBe(true);
+    expect(isTargetWithinDispatchWindow(3600, 240, 180)).toBe(false);
+    // 23:59:00 vs 00:00:30 wraps around midnight within 90s
+    expect(isTargetWithinDispatchWindow(86340, 30, 180)).toBe(true);
   });
 });

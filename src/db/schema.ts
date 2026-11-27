@@ -294,3 +294,79 @@ export const prayerSettings = pgTable("prayer_settings", {
     .defaultNow()
     .notNull(),
 });
+
+export const adhkarProgress = pgTable(
+  "adhkar_progress",
+  {
+    id: uuid("id").defaultRandom().primaryKey(),
+    user_id: uuid("user_id")
+      .notNull()
+      .references(() => users.id, { onDelete: "cascade" }),
+    date_key: text("date_key").notNull(),
+    routine: text("routine")
+      .$type<"morning" | "evening" | "after_salah">()
+      .notNull(),
+    item_key: text("item_key").notNull(),
+    current_count: integer("current_count").notNull().default(0),
+    target_count: integer("target_count").notNull(),
+    completed_at: timestamp("completed_at", {
+      withTimezone: true,
+      mode: "string",
+    }),
+    updated_at: timestamp("updated_at", { withTimezone: true, mode: "string" })
+      .defaultNow()
+      .notNull(),
+  },
+  (t) => [
+    uniqueIndex("adhkar_progress_user_date_item_unique").on(
+      t.user_id,
+      t.date_key,
+      t.item_key
+    ),
+    index("idx_adhkar_progress_user_date").on(t.user_id, t.date_key),
+  ]
+);
+
+export const pushSubscriptions = pgTable(
+  "push_subscriptions",
+  {
+    id: uuid("id").defaultRandom().primaryKey(),
+    user_id: uuid("user_id")
+      .notNull()
+      .references(() => users.id, { onDelete: "cascade" }),
+    endpoint: text("endpoint").notNull(),
+    p256dh: text("p256dh").notNull(),
+    auth: text("auth").notNull(),
+    user_agent: text("user_agent"),
+    created_at: timestamp("created_at", { withTimezone: true, mode: "string" })
+      .defaultNow()
+      .notNull(),
+    updated_at: timestamp("updated_at", { withTimezone: true, mode: "string" })
+      .defaultNow()
+      .notNull(),
+  },
+  (t) => [
+    uniqueIndex("push_subscriptions_endpoint_unique").on(t.endpoint),
+    index("idx_push_subscriptions_user_id").on(t.user_id),
+  ]
+);
+
+export const notificationDispatchLogs = pgTable(
+  "notification_dispatch_logs",
+  {
+    id: uuid("id").defaultRandom().primaryKey(),
+    user_id: uuid("user_id")
+      .notNull()
+      .references(() => users.id, { onDelete: "cascade" }),
+    dispatch_key: text("dispatch_key").notNull(),
+    sent_at: timestamp("sent_at", { withTimezone: true, mode: "string" })
+      .defaultNow()
+      .notNull(),
+  },
+  (t) => [
+    uniqueIndex("notification_dispatch_user_key_unique").on(
+      t.user_id,
+      t.dispatch_key
+    ),
+  ]
+);
