@@ -47,6 +47,8 @@ import {
 import { isTargetWithinDispatchWindow } from "@/lib/push/dispatch-logic";
 import {
   buildQuranAudioUrl,
+  buildTtsAudioUrl,
+  fromGlobalAyahNumber,
   parseQuranReferenceToTracks,
   resolveRecitationSource,
   toGlobalAyahNumber,
@@ -440,10 +442,25 @@ describe("Curated Arabic Audio Recitations", () => {
     const threeQuls = parseQuranReferenceToTracks(null, "morning:three-quls");
     expect(threeQuls).toHaveLength(15);
 
+    const eveningKursi = resolveRecitationSource({
+      sourceReference: "Al-Hakim 1/562",
+      itemKey: "evening:ayat-al-kursi",
+      reciterId: "ar.alafasy",
+    });
+    expect(eveningKursi.kind).toBe("quran");
+    expect(eveningKursi.tracks[0].url).toBe(
+      buildQuranAudioUrl("ar.alafasy", 262)
+    );
+    expect(fromGlobalAyahNumber(262)).toEqual({ surah: 2, ayah: 255 });
+    expect(fromGlobalAyahNumber(6236)).toEqual({ surah: 114, ayah: 6 });
+
     const hadithFallback = resolveRecitationSource({
       sourceReference: "Sahih al-Bukhari 6324",
     });
     expect(hadithFallback.kind).toBe("tts");
+    expect(buildTtsAudioUrl("سُبْحَانَ اللَّهِ")).toContain(
+      "/api/audio/tts?text="
+    );
   });
 
   it("prefers valid custom audio URLs over fallback rules", () => {

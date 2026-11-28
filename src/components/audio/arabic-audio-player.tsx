@@ -15,6 +15,7 @@ import {
 } from "lucide-react";
 import {
   AUDIO_CACHE_NAME,
+  buildTtsAudioUrl,
   CURATED_RECITERS,
   isValidCustomAudioUrl,
   resolveRecitationSource,
@@ -50,6 +51,7 @@ export function ArabicAudioPlayer({
 }: ArabicAudioPlayerProps) {
   const { lang, t } = useLanguage();
   const { toast } = useToast();
+  const playerId = React.useId();
 
   const [reciterId, setReciterId] = React.useState<ReciterId>("ar.alafasy");
   const [customUrl, setCustomUrl] = React.useState<string>("");
@@ -64,6 +66,7 @@ export function ArabicAudioPlayer({
   const [cachingAudio, setCachingAudio] = React.useState(false);
 
   const audioRef = React.useRef<HTMLAudioElement | null>(null);
+  const ttsTimerRef = React.useRef<number | null>(null);
   const tracksRef = React.useRef<{ url: string; label: string }[]>([]);
   const currentIndexRef = React.useRef(0);
   const playTrackAtRef = React.useRef<(index: number) => Promise<void>>(
@@ -106,9 +109,17 @@ export function ArabicAudioPlayer({
     [sourceReference, itemKey, customUrl, reciterId]
   );
 
+  const playbackTracks = React.useMemo(
+    () =>
+      resolved.tracks.length > 0
+        ? resolved.tracks
+        : [{ url: buildTtsAudioUrl(arabicText), label: "Arabic Audio" }],
+    [resolved.tracks, arabicText]
+  );
+
   React.useEffect(() => {
-    tracksRef.current = resolved.tracks;
-  }, [resolved.tracks]);
+    tracksRef.current = playbackTracks;
+  }, [playbackTracks]);
 
   React.useEffect(() => {
     let cancelled = false;
@@ -139,12 +150,24 @@ export function ArabicAudioPlayer({
   }, [resolved.tracks]);
 
   const stopAll = React.useCallback(() => {
-    if (audioRef.current) {
-      audioRef.current.pause();
-      audioRef.current.src = "";
-      audioRef.current = null;
+    if (ttsTimerRef.current !== null) {
+      window.clearTimeout(ttsTimerRef.current);
+      ttsTimerRef.current = null;
     }
-    if (typeof window !== "undefined" && "speechSynthesis" in window) {
+    if (audioRef.current) {
+      const active = audioRef.current;
+      audioRef.current = null;
+      active.oncanplay = null;
+      active.onended = null;
+      active.onerror = null;
+      active.pause();
+      active.removeAttribute("src");
+    }
+    if (
+      typeof window !== "undefined" &&
+      "speechSynthesis" in window &&
+      (window.speechSynthesis.speaking || window.speechSynthesis.pending)
+    ) {
       window.speechSynthesis.cancel();
     }
     currentIndexRef.current = 0;
@@ -153,10 +176,18 @@ export function ArabicAudioPlayer({
   }, []);
 
   React.useEffect(() => {
+    const handleOtherPlayer = (event: Event) => {
+      const custom = event as CustomEvent<string>;
+      if (custom.detail !== playerId) {
+        stopAll();
+      }
+    };
+    window.addEventListener("noor:audio-play", handleOtherPlayer);
     return () => {
+      window.removeEventListener("noor:audio-play", handleOtherPlayer);
       stopAll();
     };
-  }, [stopAll]);
+  }, [playerId, stopAll]);
 
   const speakWithTtsFallback = React.useCallback(() => {
     if (typeof window === "undefined" || !("speechSynthesis" in window)) {
@@ -168,20 +199,46 @@ export function ArabicAudioPlayer({
       return;
     }
 
-    const voices = window.speechSynthesis.getVoices();
-    const arabicVoice = voices.find((v) =>
-      v.lang.toLowerCase().startsWith("ar")
-    );
-    const utterance = new SpeechSynthesisUtterance(arabicText);
-    utterance.lang = arabicVoice?.lang ?? "ar-SA";
-    if (arabicVoice) utterance.voice = arabicVoice;
-    utterance.rate = 0.85;
-    utterance.onend = () => setStatus("idle");
-    utterance.onerror = () => setStatus("idle");
+    const startSpeech = () => {
+      const voices = window.speechSynthesis.getVoices();
+      const arabicVoice = voices.find((v) =>
+        v.lang.toLowerCase().startsWith("ar")
+      );
+      if (!arabicVoice && voices.length > 0) {
+        setStatus("idle");
+        toast({
+          title: t.audio.unavailable,
+          variant: "info",
+        });
+        return;
+      }
 
-    window.speechSynthesis.cancel();
-    setStatus("playing");
-    window.speechSynthesis.speak(utterance);
+      const utterance = new SpeechSynthesisUtterance(arabicText);
+      utterance.lang = arabicVoice?.lang ?? "ar-SA";
+      if (arabicVoice) utterance.voice = arabicVoice;
+      utterance.rate = 0.85;
+      utterance.onend = () => setStatus("idle");
+      utterance.onerror = () => {
+        setStatus("idle");
+        toast({
+          title: t.audio.unavailable,
+          variant: "info",
+        });
+      };
+
+      setStatus("playing");
+      window.speechSynthesis.speak(utterance);
+    };
+
+    if (window.speechSynthesis.speaking || window.speechSynthesis.pending) {
+      window.speechSynthesis.cancel();
+      ttsTimerRef.current = window.setTimeout(() => {
+        ttsTimerRef.current = null;
+        startSpeech();
+      }, 60);
+    } else {
+      startSpeech();
+    }
   }, [arabicText, t.audio.unavailable, toast]);
 
   const playTrackAt = React.useCallback(
@@ -193,9 +250,18 @@ export function ArabicAudioPlayer({
       }
 
       if (audioRef.current) {
-        audioRef.current.pause();
+        const prev = audioRef.current;
         audioRef.current = null;
+        prev.oncanplay = null;
+        prev.onended = null;
+        prev.onerror = null;
+        prev.pause();
+        prev.removeAttribute("src");
       }
+
+      window.dispatchEvent(
+        new CustomEvent("noor:audio-play", { detail: playerId })
+      );
 
       currentIndexRef.current = index;
       setTrackIndex(index);
@@ -203,6 +269,17 @@ export function ArabicAudioPlayer({
 
       const audio = new Audio(tracks[index].url);
       audioRef.current = audio;
+      let fallbackTriggered = false;
+
+      const triggerFallback = () => {
+        if (fallbackTriggered || audioRef.current !== audio) return;
+        fallbackTriggered = true;
+        audioRef.current = null;
+        audio.oncanplay = null;
+        audio.onended = null;
+        audio.onerror = null;
+        speakWithTtsFallback();
+      };
 
       audio.oncanplay = () => {
         if (audioRef.current === audio) {
@@ -220,11 +297,7 @@ export function ArabicAudioPlayer({
         }
       };
 
-      audio.onerror = () => {
-        if (audioRef.current !== audio) return;
-        audioRef.current = null;
-        speakWithTtsFallback();
-      };
+      audio.onerror = triggerFallback;
 
       try {
         await audio.play();
@@ -232,10 +305,10 @@ export function ArabicAudioPlayer({
           setStatus("playing");
         }
       } catch {
-        speakWithTtsFallback();
+        triggerFallback();
       }
     },
-    [speakWithTtsFallback, stopAll]
+    [playerId, speakWithTtsFallback, stopAll]
   );
 
   React.useEffect(() => {
@@ -254,12 +327,15 @@ export function ArabicAudioPlayer({
     }
 
     if (status === "paused" && audioRef.current) {
+      window.dispatchEvent(
+        new CustomEvent("noor:audio-play", { detail: playerId })
+      );
       setStatus("playing");
       void audioRef.current.play().catch(() => stopAll());
       return;
     }
 
-    if (resolved.tracks.length > 0) {
+    if (playbackTracks.length > 0) {
       void playTrackAt(0);
     } else {
       speakWithTtsFallback();

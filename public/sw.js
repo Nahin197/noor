@@ -1,6 +1,6 @@
-const STATIC_CACHE = "noor-static-v1";
-const PAGES_CACHE = "noor-pages-v1";
-const AUDIO_CACHE = "noor-audio-v1";
+const STATIC_CACHE = "noor-static-v2";
+const PAGES_CACHE = "noor-pages-v2";
+const AUDIO_CACHE = "noor-audio-v2";
 
 const PRECACHE_URLS = [
   "/",
@@ -54,7 +54,9 @@ self.addEventListener("message", (event) => {
 
 function isAudioRequest(url) {
   return (
+    url.hostname === "everyayah.com" ||
     url.hostname === "cdn.islamic.network" ||
+    url.pathname === "/api/audio/tts" ||
     url.pathname.endsWith(".mp3") ||
     url.pathname.endsWith(".m4a")
   );
@@ -77,18 +79,61 @@ self.addEventListener("fetch", (event) => {
 
   const url = new URL(request.url);
 
-  // Cache-first for Quran/Dua audio recitations (cross-origin or same-origin MP3s)
+  // Cache-first only for cached non-opaque audio; never interfere with live Range streaming
   if (isAudioRequest(url)) {
+    const rangeHeader = request.headers.get("range");
+    if (rangeHeader) {
+      event.respondWith(
+        (async () => {
+          try {
+            const cache = await caches.open(AUDIO_CACHE);
+            const cached = await cache.match(request.url);
+            if (cached && cached.type !== "opaque" && cached.status === 200) {
+              const buffer = await cached.arrayBuffer();
+              const match = /^bytes=(\d*)-(\d*)$/.exec(rangeHeader.trim());
+              if (match) {
+                const start = match[1] ? Number.parseInt(match[1], 10) : 0;
+                const end = match[2]
+                  ? Math.min(Number.parseInt(match[2], 10), buffer.byteLength - 1)
+                  : buffer.byteLength - 1;
+                if (start >= 0 && start <= end && start < buffer.byteLength) {
+                  return new Response(buffer.slice(start, end + 1), {
+                    status: 206,
+                    statusText: "Partial Content",
+                    headers: {
+                      "Content-Type":
+                        cached.headers.get("Content-Type") || "audio/mpeg",
+                      "Content-Range": `bytes ${start}-${end}/${buffer.byteLength}`,
+                      "Content-Length": String(end - start + 1),
+                      "Accept-Ranges": "bytes",
+                    },
+                  });
+                }
+              }
+            }
+          } catch {
+            // Fall through to native network request
+          }
+          return fetch(request);
+        })()
+      );
+      return;
+    }
+
     event.respondWith(
       (async () => {
-        const cache = await caches.open(AUDIO_CACHE);
-        const cached = await cache.match(request);
-        if (cached) return cached;
-        const response = await fetch(request);
-        if (response.ok || response.type === "opaque") {
-          cache.put(request, response.clone()).catch(() => {});
+        try {
+          const cache = await caches.open(AUDIO_CACHE);
+          const cached = await cache.match(request);
+          if (cached) return cached;
+          const response = await fetch(request);
+          if (response.ok && response.type !== "opaque") {
+            cache.put(request, response.clone()).catch(() => {});
+          }
+          return response;
+        } catch {
+          return Response.error();
         }
-        return response;
       })()
     );
     return;

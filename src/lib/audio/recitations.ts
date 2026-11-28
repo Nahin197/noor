@@ -37,7 +37,13 @@ export const SURAH_AYAH_COUNTS = [
   8, 19, 5, 8, 8, 11, 11, 8, 3, 9, 5, 4, 7, 3, 6, 3, 5, 4, 5, 6,
 ] as const;
 
-export const AUDIO_CACHE_NAME = "noor-audio-v1";
+export const AUDIO_CACHE_NAME = "noor-audio-v2";
+
+const EVERYAYAH_RECITER_FOLDERS: Record<ReciterId, string> = {
+  "ar.alafasy": "Alafasy_128kbps",
+  "ar.husary": "Husary_128kbps",
+  "ar.abdulbasitmurattal": "Abdul_Basit_Murattal_192kbps",
+};
 
 export function toGlobalAyahNumber(surah: number, ayah: number): number | null {
   if (!Number.isInteger(surah) || !Number.isInteger(ayah)) return null;
@@ -50,6 +56,22 @@ export function toGlobalAyahNumber(surah: number, ayah: number): number | null {
     offset += SURAH_AYAH_COUNTS[i];
   }
   return offset + ayah;
+}
+
+export function fromGlobalAyahNumber(
+  globalAyah: number
+): { surah: number; ayah: number } | null {
+  if (!Number.isInteger(globalAyah) || globalAyah < 1) return null;
+
+  let remaining = globalAyah;
+  for (let i = 0; i < SURAH_AYAH_COUNTS.length; i += 1) {
+    const count = SURAH_AYAH_COUNTS[i];
+    if (remaining <= count) {
+      return { surah: i + 1, ayah: remaining };
+    }
+    remaining -= count;
+  }
+  return null;
 }
 
 function expandSurahRange(
@@ -94,6 +116,14 @@ export function parseQuranReferenceToTracks(
     return list;
   }
 
+  if (
+    itemKey === "morning:ayat-al-kursi" ||
+    itemKey === "evening:ayat-al-kursi"
+  ) {
+    const globalAyah = toGlobalAyahNumber(2, 255);
+    return globalAyah ? [{ surah: 2, ayah: 255, globalAyah }] : [];
+  }
+
   if (itemKey === "morning:hasbiyallah") {
     const globalAyah = toGlobalAyahNumber(9, 129);
     return globalAyah ? [{ surah: 9, ayah: 129, globalAyah }] : [];
@@ -127,7 +157,30 @@ export function buildQuranAudioUrl(
   reciterId: ReciterId,
   globalAyah: number
 ): string {
+  const ref = fromGlobalAyahNumber(globalAyah);
+  if (ref) {
+    const folder = EVERYAYAH_RECITER_FOLDERS[reciterId] ?? "Alafasy_128kbps";
+    const surahPad = String(ref.surah).padStart(3, "0");
+    const ayahPad = String(ref.ayah).padStart(3, "0");
+    return `https://everyayah.com/data/${folder}/${surahPad}${ayahPad}.mp3`;
+  }
   return `https://cdn.islamic.network/quran/audio/128/${reciterId}/${globalAyah}.mp3`;
+}
+
+export function buildFallbackQuranCdnUrl(
+  reciterId: ReciterId,
+  globalAyah: number
+): string {
+  return `https://cdn.islamic.network/quran/audio/128/${reciterId}/${globalAyah}.mp3`;
+}
+
+export function buildTtsAudioUrl(arabicText: string): string {
+  const cleaned = arabicText
+    .replace(/[۝•]/g, "، ")
+    .replace(/\s+/g, " ")
+    .trim()
+    .slice(0, 1200);
+  return `/api/audio/tts?text=${encodeURIComponent(cleaned)}`;
 }
 
 export interface ResolvedRecitation {
