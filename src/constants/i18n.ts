@@ -203,6 +203,34 @@ export const DUA_TITLE_BN_MAP: Record<string, string> = {
     "অলসতা, বার্ধক্য ও কবরের আজাব থেকে আশ্রয়ের দোয়া",
   "Dua Seeking Allah's Love & Pleasure":
     "আল্লাহর ভালোবাসা ও সন্তুষ্টি অর্জনের দোয়া",
+
+  // Protection from Evil Eye (Bad Nazar)
+  "Surah Al-Falaq (Refuge from Envy & Evil Eye)":
+    "সূরা আল-ফালাক (হিংসা ও বদনজর থেকে আশ্রয়)",
+  "Surah An-Nas (Refuge from Waswas & Harm)":
+    "সূরা আন-নাস (কুমন্ত্রণা ও অনিষ্ট থেকে আশ্রয়)",
+  "Surah Al-Ikhlas (Shield of Pure Tawhid)":
+    "সূরা আল-ইখলাস (তাওহীদের সুরক্ষা ও মর্যাদা)",
+  "Saying MashaAllah & Allahumma Barik Against Evil Eye":
+    "বদনজর থেকে বাঁচতে মাশাআল্লাহ ও বরকতের দোয়া",
+  "Protection from the Envious Gaze (Surah Al-Qalam)":
+    "হিংসুকদের কুদৃষ্টি থেকে সুরক্ষার আয়াত (সূরা কলম)",
+  "Complete Night & Day Shield Against Sihr & Harm":
+    "জাদু, বদনজর ও রাত-দিনের সর্ববিধ ক্ষতি থেকে সুরক্ষার দোয়া",
+
+  // Ruqyah Shariah & Spiritual Cure
+  "Ruqyah of Angel Jibril (AS) for Every Illness & Envy":
+    "হযরত জিবরীল (আ.)-এর রুকইয়াহ (রোগ ও বদনজর থেকে আরোগ্য)",
+  "Ruqyah for Pain in the Body (Bismillah 3x, A'udhu 7x)":
+    "শরীরের যেকোনো ব্যথায় রুকইয়াহ (বিসমিল্লাহ ৩ বার, আউযু ৭ বার)",
+  "Surah Al-Fatihah (The Greatest Ruqyah & Cure)":
+    "সূরা আল-ফাতিহা (শ্রেষ্ঠ রুকইয়াহ ও শিফা)",
+  "Seeking Refuge from Shaytan's Whispers in Salah & Heart":
+    "নামাজ ও অন্তরে শয়তানের কুমন্ত্রণা থেকে আশ্রয় প্রার্থনা",
+  "Prophetic Ruqyah for Wounds, Fever & Illness":
+    "ক্ষত, জ্বর ও অসুস্থতায় নববী রুকইয়াহ",
+  "Quranic Verse of Spiritual Healing (Wa Nunazzilu Minal-Quran)":
+    "কুরআনের শিফা ও রহমতের আয়াত (ওয়া নুনাযযিলু মিনাল কুরআন)",
 };
 
 export function localizeDuaTitle(title: string, lang: AppLanguage): string {

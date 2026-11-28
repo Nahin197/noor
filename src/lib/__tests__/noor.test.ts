@@ -473,6 +473,8 @@ describe("Curated Starter Packs", () => {
       "travel_weather",
       "family_character",
       "hajj_protection",
+      "evil_eye",
+      "ruqyah",
     ]);
     const rabbana = getStarterPackById("rabbana");
     expect(rabbana?.duas.length).toBe(15);

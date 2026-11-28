@@ -12,7 +12,9 @@ export type StarterPackId =
   | "sleep_night"
   | "travel_weather"
   | "family_character"
-  | "hajj_protection";
+  | "hajj_protection"
+  | "evil_eye"
+  | "ruqyah";
 
 export interface StarterPackDefinition {
   id: StarterPackId;
@@ -1496,6 +1498,225 @@ export const STARTER_PACKS: StarterPackDefinition[] = [
         source_reference: "Jami` at-Tirmidhi 3490",
         tags: ["love", "faith", "sincerity"],
         personal_notes: "Known as the heartfelt dua of Prophet Dawud (AS) shared by the Prophet (SAW).",
+      },
+    ],
+  },
+  {
+    id: "evil_eye",
+    titleEn: "Protection from Evil Eye (Bad Nazar)",
+    titleBn: "বদনজর ও হিংসা থেকে সুরক্ষার দোয়া",
+    descriptionEn:
+      "Authentic Quranic Mu'awwidhat (3 Quls), blessing others with Allahumma Barik, and Prophetic shields against envy and the evil eye.",
+    descriptionBn:
+      "বদনজর, হিংসা ও কুদৃষ্টি থেকে আত্মরক্ষার জন্য সূরা ইখলাস, ফালাক, নাস এবং কুরআন-সুন্নাহর নির্বাচিত দোয়াসমূহ।",
+    badgeEn: "Evil Eye Shield",
+    badgeBn: "বদনজর সুরক্ষা",
+    duas: [
+      {
+        title: "Surah Al-Falaq (Refuge from Envy & Evil Eye)",
+        categoryName: "Protection",
+        arabic_text:
+          "قُلْ أَعُوذُ بِرَبِّ الْفَلَقِ ۝ مِنْ شَرِّ مَا خَلَقَ ۝ وَمِنْ شَرِّ غَاسِقٍ إِذَا وَقَبَ ۝ وَمِنْ شَرِّ النَّفَّاثَاتِ فِي الْعُقَدِ ۝ وَمِنْ شَرِّ حَاسِدٍ إِذَا حَسَدَ",
+        bangla_pronunciation:
+          "কুল আউযু বিরাব্বিল ফালাক, মিন শাররি মা খালাক, ওয়া মিন শাররি গাসিকিন ইযা ওয়াকাব, ওয়া মিন শাররিন নাফফাসাতি ফিল উকাদ, ওয়া মিন শাররি হাসিদিন ইযা হাসাদ।",
+        bangla_meaning:
+          "বলুন, আমি ভোরের প্রতিপালকের কাছে আশ্রয় চাই—তাঁর সৃষ্ট সকল কিছুর অনিষ্ট থেকে, রাতের অন্ধকারের অনিষ্ট থেকে যখন তা গভীর হয়, গ্রন্থিতে ফুঁকদানকারী জাদুকরদের অনিষ্ট থেকে এবং হিংসুকের হিংসার অনিষ্ট থেকে যখন সে হিংসা করে।",
+        english_translation:
+          "Say: I seek refuge in the Lord of daybreak, from the evil of that which He created, and from the evil of darkness when it settles, and from the evil of the blowers in knots, and from the evil of an envier when he envies.",
+        source_type: "Quran",
+        source_reference: "Surah Al-Falaq (113:1-5)",
+        tags: ["evil-eye", "envy", "protection", "quran"],
+        personal_notes: "Recite 3 times morning, evening, and before sleep; blow gently into palms and wipe over body.",
+      },
+      {
+        title: "Surah An-Nas (Refuge from Waswas & Harm)",
+        categoryName: "Protection",
+        arabic_text:
+          "قُلْ أَعُوذُ بِرَبِّ النَّاسِ ۝ مَلِكِ النَّاسِ ۝ إِلَٰهِ النَّاسِ ۝ مِنْ شَرِّ الْوَسْوَاسِ الْخَنَّاسِ ۝ الَّذِي يُوَسْوِسُ فِي صُدُورِ النَّاسِ ۝ مِنَ الْجِنَّةِ وَالنَّاسِ",
+        bangla_pronunciation:
+          "কুল আউযু বিরাব্বিন্নাস, মালিকিন্নাস, ইলাহিন্নাস, মিন শাররিল ওয়াসওয়াসিল খান্নাস, আল্লাযী ইউওয়াসউইসু ফী সুদূরিন্নাস, মিনাল জিন্নাতি ওয়ান্নাস।",
+        bangla_meaning:
+          "বলুন, আমি মানুষের প্রতিপালক, মানুষের অধিপতি এবং মানুষের ইলাহের কাছে আশ্রয় চাই—আত্মগোপনকারী কুমন্ত্রণাদাতার অনিষ্ট থেকে, যে মানুষের অন্তরে কুমন্ত্রণা দেয়, জিন ও মানুষের মধ্য থেকে।",
+        english_translation:
+          "Say: I seek refuge in the Lord of mankind, the Sovereign of mankind, the God of mankind, from the evil of the retreating whisperer who whispers into the breasts of mankind, from among the jinn and mankind.",
+        source_type: "Quran",
+        source_reference: "Surah An-Nas (114:1-6)",
+        tags: ["evil-eye", "waswas", "protection", "quran"],
+        personal_notes: "Paired with Al-Falaq as Al-Mu'awwidhatayn—the unmatched Prophetic protection.",
+      },
+      {
+        title: "Surah Al-Ikhlas (Shield of Pure Tawhid)",
+        categoryName: "Protection",
+        arabic_text:
+          "قُلْ هُوَ اللَّهُ أَحَدٌ ۝ اللَّهُ الصَّمَدُ ۝ لَمْ يَلِدْ وَلَمْ يُولَدْ ۝ وَلَمْ يَكُنْ لَهُ كُفُوًا أَحَدٌ",
+        bangla_pronunciation:
+          "কুল হুওয়াল্লাহু আহাদ, আল্লাহুস সামাদ, লাম ইয়ালিদ ওয়া লাম ইঊলাদ, ওয়া লাম ইয়াকুল্লাহু কুফুওয়ান আহাদ।",
+        bangla_meaning:
+          "বলুন, তিনি আল্লাহ এক ও অদ্বিতীয়; আল্লাহ অমুখাপেক্ষী; তিনি কাউকে জন্ম দেননি এবং তাঁকেও জন্ম দেওয়া হয়নি; এবং তাঁর সমকক্ষ কেউ নেই।",
+        english_translation:
+          "Say: He is Allah, Who is One. Allah, the Eternal Refuge. He neither begets nor is born, nor is there to Him any equivalent.",
+        source_type: "Quran",
+        source_reference: "Surah Al-Ikhlas (112:1-4)",
+        tags: ["tawhid", "protection", "three-quls", "quran"],
+        personal_notes: "Recite along with Al-Falaq and An-Nas three times every morning and evening.",
+      },
+      {
+        title: "Saying MashaAllah & Allahumma Barik Against Evil Eye",
+        categoryName: "Daily Life",
+        arabic_text: "مَا شَاءَ اللَّهُ لَا قُوَّةَ إِلَّا بِاللَّهِ ۚ اللَّهُمَّ بَارِكْ عَلَيْهِ",
+        bangla_pronunciation:
+          "মাশাআল্লাহু লা কুওয়্যাতা ইল্লা বিল্লাহ; আল্লাহুম্মা বারিক আলাইহ।",
+        bangla_meaning:
+          "আল্লাহ যা চেয়েছেন তাই হয়েছে; আল্লাহর সাহায্য ছাড়া কোনো শক্তি নেই। হে আল্লাহ! এতে বরকত দান করুন।",
+        english_translation:
+          "What Allah has willed! There is no power except through Allah. O Allah, bless them.",
+        source_type: "Hadith",
+        source_reference: "Surah Al-Kahf (18:39) & Sunan Ibn Majah 3509",
+        tags: ["evil-eye", "barakah", "daily"],
+        personal_notes:
+          "Whenever admiring something in yourself, your family, or others, say Allahumma Barik so evil eye does not harm.",
+      },
+      {
+        title: "Protection from the Envious Gaze (Surah Al-Qalam)",
+        categoryName: "Protection",
+        arabic_text:
+          "وَإِنْ يَكَادُ الَّذِينَ كَفَرُوا لَيُزْلِقُونَكَ بِأَبْصَارِهِمْ لَمَّا سَمِعُوا الذِّكْرَ وَيَقُولُونَ إِنَّهُ لَمَجْنُونٌ ۝ وَمَا هُوَ إِلَّا ذِكْرٌ لِلْعَالَمِينَ",
+        bangla_pronunciation:
+          "ওয়া ইঁয় ইয়াকাদুল্লাযীনা কাফারূ লাইউযলিকূনাকা বিআবসারিহিম লাম্মা সামিঊয যিকরা ওয়া ইয়াকূলূনা ইন্নাহু লামাজনূন; ওয়া মা হুয়া ইল্লা যিকরুল লিলআলামীন।",
+        bangla_meaning:
+          "কাফেররা যখন কুরআন শোনে তখন তারা যেন তাদের দৃষ্টি দ্বারা আপনাকে আছড়ে ফেলতে চায় এবং বলে, সে তো নিশ্চয়ই পাগল। অথচ এটি তো বিশ্বজগতের জন্য উপদেশ ছাড়া আর কিছুই নয়।",
+        english_translation:
+          "And indeed, those who disbelieve would almost make you slip with their eyes when they hear the message, and they say, 'Indeed, he is mad.' But it is not except a reminder to the worlds.",
+        source_type: "Quran",
+        source_reference: "Surah Al-Qalam (68:51-52)",
+        tags: ["evil-eye", "protection", "quran"],
+        personal_notes: "Widely recited alongside Mu'awwidhat when seeking protection from harsh gazes.",
+      },
+      {
+        title: "Complete Night & Day Shield Against Sihr & Harm",
+        categoryName: "Protection",
+        arabic_text:
+          "أَعُوذُ بِكَلِمَاتِ اللَّهِ التَّامَّاتِ الَّتِي لَا يُجَاوِزُهُنَّ بَرٌّ وَلَا فَاجِرٌ مِنْ شَرِّ مَا خَلَقَ وَذَرَأَ وَبَرَأَ، وَمِنْ شَرِّ مَا يَنْزِلُ مِنَ السَّمَاءِ وَمِنْ شَرِّ مَا يَعْرُجُ فِيهَا، وَمِنْ شَرِّ طَوَارِقِ اللَّيْلِ وَالنَّهَارِ إِلَّا طَارِقًا يَطْرُقُ بِخَيْرٍ يَا رَحْمَنُ",
+        bangla_pronunciation:
+          "আউযু বিকালিমাতিল্লাহিত তাম্মাতিল্লাতী লা ইউজাউইযুহুন্না বাররুওঁ ওয়া লা ফাজিরুন মিন শাররি মা খালাকা ওয়া দ্বারাআ ওয়া বারাআ, ওয়া মিন শাররি মা ইয়ানযিলু মিনাস সামা-ই ওয়া মিন শাররি মা ইয়া'রুজু ফীহা, ওয়া মিন শাররি তাওয়ারিকিল লাইলি ওয়ান্নাহারি ইল্লা তারিকান ইয়াতরুকু বিখাইরিন ইয়া রাহমান।",
+        bangla_meaning:
+          "আমি আল্লাহর সেই পরিপূর্ণ বাণীসমূহের আশ্রয় নিচ্ছি, যা কোনো নেককার বা পাপাচারী অতিক্রম করতে পারে না—তাঁর সৃষ্ট সবকিছুর অনিষ্ট থেকে, আসমান থেকে যা অবতীর্ণ হয় ও আসমানে যা ওঠে তার অনিষ্ট থেকে এবং রাত ও দিনের আকস্মিক বিপদ থেকে, তবে যা কল্যাণ নিয়ে আসে তা ব্যতীত, হে পরম করুণাময়।",
+        english_translation:
+          "I seek refuge in the perfect words of Allah, which neither the righteous nor the wicked can surpass, from the evil of what He created and brought into existence, from the evil that descends from the sky and ascends into it, and from the evil of night and day visitors except one who comes with good, O Most Merciful.",
+        source_type: "Hadith",
+        source_reference: "Musnad Ahmad 15460 / Sahih al-Jami 74",
+        tags: ["evil-eye", "sihr", "protection", "ruqyah"],
+        personal_notes: "Taught to the Prophet (SAW) by Jibril (AS) for protection against Shayatin and unseen harm.",
+      },
+    ],
+  },
+  {
+    id: "ruqyah",
+    titleEn: "Ruqyah Shariah & Spiritual Cure",
+    titleBn: "রুকইয়াহ শারইয়াহ ও আধ্যাত্মিক আরোগ্য",
+    descriptionEn:
+      "Authentic Quranic and Sunnah Ruqyah—including Al-Fatihah, Jibril's Ruqyah, pain relief formula (Bismillah 3x, A'udhu 7x), and inner peace.",
+    descriptionBn:
+      "কুরআন ও সহীহ সুন্নাহ ভিত্তিক রুকইয়াহ—সূরা ফাতিহা, জিবরীল (আ.)-এর রুকইয়াহ, শরীরের ব্যথার আমল ও আত্মিক শিফার দোয়া।",
+    badgeEn: "Ruqyah Shariah",
+    badgeBn: "রুকইয়াহ",
+    duas: [
+      {
+        title: "Ruqyah of Angel Jibril (AS) for Every Illness & Envy",
+        categoryName: "Protection",
+        arabic_text:
+          "بِسْمِ اللَّهِ أَرْقِيكَ، مِنْ كُلِّ شَيْءٍ يُؤْذِيكَ، مِنْ شَرِّ كُلِّ نَفْسٍ أَوْ عَيْنِ حَاسِدٍ، اللَّهُ يَشْفِيكَ، بِسْمِ اللَّهِ أَرْقِيكَ",
+        bangla_pronunciation:
+          "বিসমিল্লাহি আরকীকা মিন কুল্লি শাইয়িন ইউ'যীকা, মিন শাররি কুল্লি নাফসিন আও আইনি হাসিদিন, আল্লাহু ইয়াশফীকা, বিসমিল্লাহি আরকীক।",
+        bangla_meaning:
+          "আল্লাহর নামে আমি আপনাকে ঝাড়ফুঁক করছি—যেকোনো কষ্টদায়ক বস্তু থেকে এবং প্রত্যেক ব্যক্তির বা হিংসুকের বদনজরের অনিষ্ট থেকে। আল্লাহ আপনাকে আরোগ্য দান করুন। আল্লাহর নামে আমি আপনাকে রুকইয়াহ করছি।",
+        english_translation:
+          "In the name of Allah I perform Ruqyah for you, from everything that harms you, from the evil of every soul or envious eye. May Allah heal you; in the name of Allah I perform Ruqyah for you.",
+        source_type: "Hadith",
+        source_reference: "Sahih Muslim 2186",
+        tags: ["ruqyah", "evil-eye", "healing"],
+        personal_notes:
+          "Recite over yourself (replacing -ka with -ni) or over a loved one/child seeking Allah's cure.",
+      },
+      {
+        title: "Ruqyah for Pain in the Body (Bismillah 3x, A'udhu 7x)",
+        categoryName: "Protection",
+        arabic_text:
+          "بِسْمِ اللَّهِ (ثَلَاثًا) • أَعُوذُ بِاللَّهِ وَقُدْرَتِهِ مِنْ شَرِّ مَا أَجِدُ وَأُحَاذِرُ (سَبْعًا)",
+        bangla_pronunciation:
+          "বিসমিল্লাহ (৩ বার) • আউযু বিল্লাহি ওয়া কুদরাতিহী মিন শাররি মা আজিদু ওয়া উহাযিরু (৭ বার)।",
+        bangla_meaning:
+          "আল্লাহর নামে (৩ বার)। আমি যে ব্যথা অনুভব করছি এবং যার আশঙ্কা করছি, তার অনিষ্ট থেকে আমি আল্লাহ ও তাঁর কুদরতের আশ্রয় নিচ্ছি (৭ বার)।",
+        english_translation:
+          "In the name of Allah (three times). I seek refuge in Allah and His power from the evil of what I feel and fear (seven times).",
+        source_type: "Hadith",
+        source_reference: "Sahih Muslim 2202",
+        tags: ["ruqyah", "pain", "healing"],
+        personal_notes: "Place your right hand directly on the area of pain while reciting.",
+      },
+      {
+        title: "Surah Al-Fatihah (The Greatest Ruqyah & Cure)",
+        categoryName: "Salah",
+        arabic_text:
+          "بِسْمِ اللَّهِ الرَّحْمَٰنِ الرَّحِيمِ ۝ الْحَمْدُ لِلَّهِ رَبِّ الْعَالَمِينَ ۝ الرَّحْمَٰنِ الرَّحِيمِ ۝ مَالِكِ يَوْمِ الدِّينِ ۝ إِيَّاكَ نَعْبُدُ وَإِيَّاكَ نَسْتَعِينُ ۝ اهْدِنَا الصِّرَاطَ الْمُسْتَقِيمَ ۝ صِرَاطَ الَّذِينَ أَنْعَمْتَ عَلَيْهِمْ غَيْرِ الْمَغْضُوبِ عَلَيْهِمْ وَلَا الضَّالِّينَ",
+        bangla_pronunciation:
+          "বিসমিল্লাহির রাহমানির রাহীম। আলহামদু লিল্লাহি রাব্বিল আলামীন। আর রাহমানির রাহীম। মালিকি ইয়াওমিদ্দীন। ইয়্যাকা না'বুদু ওয়া ইয়্যাকা নাসতাঈন। ইহদিনাস সিরাতাল মুস্তাকীম। সিরাতাল্লাযীনা আনআমতা আলাইহিম, গাইরিল মাগদূবি আলাইহিম ওয়া লাদ দোয়াল্লীন।",
+        bangla_meaning:
+          "পরম করুণাময় ও অসীম দয়ালু আল্লাহর নামে। সকল প্রশংসা জগতসমূহের প্রতিপালক আল্লাহর জন্য। যিনি পরম করুণাময়, অতি দয়ালু। প্রতিদান দিবসের মালিক। আমরা কেবল আপনারই ইবাদত করি এবং কেবল আপনারই সাহায্য চাই। আমাদেরকে সরল পথ দেখান—তাদের পথ, যাদেরকে আপনি অনুগ্রহ করেছেন; তাদের পথ নয় যারা ক্রোধের শিকার ও পথভ্রষ্ট।",
+        english_translation:
+          "In the name of Allah, the Entirely Merciful, the Especially Merciful. All praise is due to Allah, Lord of the worlds... Guide us to the straight path.",
+        source_type: "Quran",
+        source_reference: "Surah Al-Fatihah (1:1-7) / Sahih al-Bukhari 5736",
+        tags: ["ruqyah", "fatihah", "healing", "quran"],
+        personal_notes: "Confirmed by the Prophet (SAW) as the greatest Ruqyah of the Quran (recite 7 times with conviction).",
+      },
+      {
+        title: "Seeking Refuge from Shaytan's Whispers in Salah & Heart",
+        categoryName: "Protection",
+        arabic_text:
+          "أَعُوذُ بِاللَّهِ السَّمِيعِ الْعَلِيمِ مِنَ الشَّيْطَانِ الرَّجِيمِ، مِنْ هَمْزِهِ وَنَفْخِهِ وَنَفْثِهِ",
+        bangla_pronunciation:
+          "আউযু বিল্লাহিস সামীইল আলীমি মিনাশ শাইতানির রাজীম, মিন হামযিহী ওয়া নাফখিহী ওয়া নাফসিহ।",
+        bangla_meaning:
+          "আমি সর্বশ্রোতা ও সর্বজ্ঞ আল্লাহর কাছে বিতাড়িত শয়তানের প্ররোচনা, অহংকার ও কুমন্ত্রণা থেকে আশ্রয় প্রার্থনা করছি।",
+        english_translation:
+          "I seek refuge in Allah, the All-Hearing, the All-Knowing, from the accursed devil, from his madness, his arrogance, and his harmful whispers.",
+        source_type: "Hadith",
+        source_reference: "Sunan Abi Dawud 775",
+        tags: ["ruqyah", "waswas", "salah", "protection"],
+        personal_notes: "Recite before reading Quran or whenever intrusive thoughts try to distract the heart.",
+      },
+      {
+        title: "Prophetic Ruqyah for Wounds, Fever & Illness",
+        categoryName: "Protection",
+        arabic_text:
+          "بِسْمِ اللَّهِ، تُرْبَةُ أَرْضِنَا، بِرِيقَةِ بَعْضِنَا، يُشْفَى سَقِيمُنَا، بِإِذْنِ رَبِّنَا",
+        bangla_pronunciation:
+          "বিসমিল্লাহি তুরবাতু আরদিনা বিরীকাতি বা'দিনা ইউশফা সাকীমুনা বিইযনি রাব্বিনা।",
+        bangla_meaning:
+          "আল্লাহর নামে—আমাদের জমিনের মাটি ও আমাদের কারও লালার বরকতে, আমাদের প্রতিপালকের অনুমতিক্রমে আমাদের অসুস্থ ব্যক্তি সুস্থ হয়ে উঠুক।",
+        english_translation:
+          "In the name of Allah, the dust of our earth with the saliva of one of us—our sick one will be cured by the permission of our Lord.",
+        source_type: "Hadith",
+        source_reference: "Sahih al-Bukhari 5745",
+        tags: ["ruqyah", "healing", "sunnah"],
+        personal_notes: "Authentic Sunnah supplication reminding us that cure (Shifa) is solely by Allah's permission.",
+      },
+      {
+        title: "Quranic Verse of Spiritual Healing (Wa Nunazzilu Minal-Quran)",
+        categoryName: "Personal Duas",
+        arabic_text:
+          "وَنُنَزِّلُ مِنَ الْقُرْآنِ مَا هُوَ شِفَاءٌ وَرَحْمَةٌ لِلْمُؤْمِنِينَ",
+        bangla_pronunciation:
+          "ওয়া নুনাযযিলু মিনাল কুরআনি মা হুয়া শিফাউওঁ ওয়া রাহমাতুল লিলমু'মিনীন।",
+        bangla_meaning:
+          "আর আমি কুরআন থেকে এমন কিছু নাযিল করি, যা মুমিনদের জন্য শিফা (আরোগ্য) এবং রহমত।",
+        english_translation:
+          "And We send down of the Quran that which is healing and mercy for the believers.",
+        source_type: "Quran",
+        source_reference: "Surah Al-Isra (17:82)",
+        tags: ["ruqyah", "shifa", "quran"],
+        personal_notes: "Reflect on this verse during Ruqyah sessions to strengthen yaqin (certainty) in the Quran.",
       },
     ],
   },
